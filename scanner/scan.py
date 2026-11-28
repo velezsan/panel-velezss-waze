@@ -1113,6 +1113,24 @@ def cargar_ancho():
     return info
 
 
+# Cómo se reconoce una caseta por su nombre, y qué otros nombres delatan peaje
+_RE_CASETA = re.compile(r"\bcasetas?\b|\bplaza de cobro\b", re.I)
+_RE_NOMBRE_PEAJE = re.compile(r"\bcasetas?\b|\bplaza de cobro\b|\btelepeaje\b|\bpeaje\b", re.I)
+# hasta dónde se busca el place "Caseta…" que le da nombre a un segmento de peaje
+RADIO_CASETA_M = 300
+
+
+def caseta_cercana(lon, lat, casetas):
+    """Nombre del place tipo caseta más cercano (dentro de RADIO_CASETA_M) o ""."""
+    cos_lat = math.cos(math.radians(lat)) or 1.0
+    mejor, nombre = None, ""
+    for (clon, clat, cnom) in casetas:
+        d = math.hypot((clon - lon) * cos_lat, clat - lat) * 111320.0
+        if d <= RADIO_CASETA_M and (mejor is None or d < mejor):
+            mejor, nombre = d, cnom
+    return nombre
+
+
 def pases_de_segmento(seg):
     """Suscripciones de peaje que trae la restricción del segmento."""
     subs = set()
@@ -1444,22 +1462,67 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
                 reg_m["conv"] = conv[:60]  # hilos larguísimos se recortan
             _comentarios_celda[str(com.get("id"))] = reg_m
 
-    # segmentos con restricción de pases de peaje (IAVE, PASE, TELEVía, VIAPASS…)
-    for seg in segs:
+    # Segmentos de peaje: los que tienen marcada la casilla de peaje en algún
+    # sentido, los que por su nombre son caseta o telepeaje, y los que traen
+    # restricción de pases (IAVE, PASE, TELEVía, VIAPASS…). También se miran las
+    # vías apartadas para los places: hay carriles de telepeaje puestos como
+    # camino privado.
+    _segs_peaje = segs
+    if _restr != "TODO":
+        _ya_p = {id(s) for s in segs}
+        _aparte_p = [s for s in _segs_para_places if id(s) not in _ya_p
+                     and s.get("roadType") in TIPOS_SOLO_PLACES]
+        if _restr:
+            _aparte_p = [s for s in _aparte_p
+                         if punto_medio(s)[0] is None
+                         or not en_area_restringida(_restr, *punto_medio(s))]
+        if _aparte_p:
+            _segs_peaje = list(segs) + _aparte_p
+    _casetas_pl = None  # places que se llaman "Caseta…": se arma solo si hace falta
+    for seg in _segs_peaje:
         subs = pases_de_segmento(seg)
-        if not subs:
+        # peaje marcado: 1 = sentido A→B, 2 = sentido B→A, 3 = los dos
+        pj = (1 if seg.get("fwdToll") else 0) | (2 if seg.get("revToll") else 0)
+        stp, ciudad_p, edo_p = _ciudad_estado(seg, streets, cities, states)
+        nombre_p = nombre_de_calle(stp) or ""
+        if not subs and not pj and not _RE_NOMBRE_PEAJE.search(nombre_p):
             continue
         lon_p, lat_p = punto_medio(seg)
         if lon_p is None:
             continue
-        stp, ciudad_p, edo_p = _ciudad_estado(seg, streets, cities, states)
-        _pases_celda[seg.get("id")] = {
+        reg_p = {
             "id": seg.get("id"), "lat": round(lat_p, 6), "lon": round(lon_p, 6),
             "rt": seg.get("roadType"), "pases": subs,
             "lk": (seg.get("lockRank") + 1) if isinstance(seg.get("lockRank"), int) else 1,
             "ciudad": ciudad_p, "edo": edo_p,
-            "nombre": nombre_de_calle(stp) or "",
+            "nombre": nombre_p,
+            "pj": pj,
         }
+        # nombre de la caseta: el del propio segmento si se llama así; si no,
+        # el del place "Caseta…" que quede cerca
+        caseta_p = nombre_p if _RE_CASETA.search(nombre_p) else ""
+        if not caseta_p and PEDIR_PLACES:
+            if _casetas_pl is None:
+                _casetas_pl = []
+                for _v in _objetos(data, "venues"):
+                    _nv = (_v.get("name") or "").strip()
+                    if _nv and _RE_CASETA.search(_nv):
+                        _lv, _av = centro_geometria(_v.get("geometry"))
+                        if _lv is not None:
+                            _casetas_pl.append((_lv, _av, _nv))
+            if _casetas_pl:
+                caseta_p = caseta_cercana(lon_p, lat_p, _casetas_pl)
+        if caseta_p:
+            reg_p["cas"] = caseta_p[:120]
+        # nombres alternos (ahí suele venir la carretera: "MEX-15D")
+        _alt_p = []
+        for _sid in (seg.get("streetIDs") or [])[:6]:
+            _na = nombre_de_calle(streets.get(_sid))
+            if _na and _na != nombre_p and _na not in _alt_p:
+                _alt_p.append(_na[:80])
+        if _alt_p:
+            reg_p["alt"] = _alt_p[:3]
+        _pases_celda[seg.get("id")] = reg_p
 
     # segmentos con límite de velocidad mal puesto (no termina en 0 ni en 5)
     for seg in segs:
@@ -2350,13 +2413,15 @@ def main():
             slugs_p.add(slug_p)
             save_json(os.path.join(PASES_DIR, f"{slug_p}.json"),
                       {"estado": est_p, "segmentos": segs_p}, compact=True)
-            lista_p.append({"estado": est_p, "slug": slug_p, "total": len(segs_p)})
+            lista_p.append({"estado": est_p, "slug": slug_p, "total": len(segs_p),
+                            "con_pases": len([1 for s in segs_p.values() if s.get("pases")])})
         for fn in os.listdir(PASES_DIR):
             if fn.endswith(".json") and fn[:-5] != "index" and fn[:-5] not in slugs_p:
                 os.remove(os.path.join(PASES_DIR, fn))
         save_json(os.path.join(PASES_DIR, "index.json"), {
             "actualizado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "total": sum(e["total"] for e in lista_p),
+            "con_pases": sum(e["con_pases"] for e in lista_p),
             "estados": lista_p,
             "tipos": {str(k): v for k, v in ROAD_TYPE_NAMES.items()},
             "nombres_pases": PASES_CONOCIDOS,
