@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-11-28T21:13:11+00:00",
+ "actualizado": "2026-11-28T21:17:42+00:00",
  "env": "row",
- "total": 108577,
+ "total": 108572,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -36,7 +36,7 @@
   {
    "estado": "Chihuahua",
    "slug": "chihuahua",
-   "total": 1568,
+   "total": 1563,
    "ciudades": 117
   },
   {
