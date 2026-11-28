@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pases de peaje · velezss NA</title>
+<title>Casetas y pases de peaje · velezss NA</title>
 <style>
   :root{
     --bg:#0f1420; --panel:#171e2e; --panel2:#1d2639; --line:#2a3550;
@@ -12,26 +12,44 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
        background:var(--bg);color:var(--text);line-height:1.45}
-  header{padding:24px 20px 8px;max-width:1100px;margin:0 auto}
+  header{padding:24px 20px 8px;max-width:1240px;margin:0 auto}
   h1{margin:0 0 4px;font-size:1.3rem;font-weight:700}
   .sub{color:var(--muted);font-size:.92rem;margin:0}
   .sub a{color:var(--accent);text-decoration:none}
-  main{max-width:1100px;margin:0 auto;padding:14px 20px 60px}
-  .tarjetas{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 4px}
+  main{max-width:1240px;margin:0 auto;padding:14px 20px 60px}
+  .tarjetas{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 12px}
   .tar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;
-       color:var(--text);font:inherit;text-align:left;cursor:pointer;min-width:112px;
+       color:var(--text);font:inherit;text-align:left;cursor:pointer;min-width:118px;
        transition:border-color .15s,background .15s,transform .15s}
   .tar:hover{border-color:var(--accent);transform:translateY(-1px)}
   .tar b{display:block;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .tar span{display:block;color:var(--muted);font-size:.8rem}
   .tar.on{border-color:var(--accent);background:rgba(77,163,255,.12)}
   .tar.on span{color:var(--text)}
-  .tar.us b{color:var(--warn)}
-  .tar.us.on{border-color:var(--warn);background:rgba(255,180,84,.12)}
+  .tar.aviso b{color:var(--warn)}
+  .tar.aviso.on{border-color:var(--warn);background:rgba(255,180,84,.12)}
+  .tar.bien b{color:var(--accent2)}
+  .pases-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px}
+  .pases-fila .et{color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-right:2px}
+  .pf{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;
+      padding:6px 12px;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;white-space:nowrap;
+      transition:border-color .15s,background .15s}
+  .pf:hover{border-color:var(--accent)}
+  .pf i{font-style:normal;color:var(--muted);font-weight:500;margin-left:6px;font-variant-numeric:tabular-nums}
+  .pf.si{background:#1d3550;border-color:var(--accent);color:#cfe4fb}
+  .pf.si i{color:#a9cdf5}
+  .pf.no{background:rgba(255,180,84,.10);border:1px dashed var(--warn);color:#ffd9a0}
+  .pf.no i{color:#ffd9a0}
+  .pf.us{border-color:#5a4520}
+  .pf.limpiar{background:none;border-color:transparent;color:var(--accent);font-weight:500;padding:6px 4px}
   .controls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;align-items:center}
   select,input[type=search]{background:var(--panel2);color:var(--text);border:1px solid var(--line);
          border-radius:8px;padding:8px 10px;font-size:.92rem;min-width:150px}
-  input[type=search]{flex:1 1 200px;max-width:320px}
+  input[type=search]{flex:1 1 200px;max-width:300px}
+  .vista{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel2)}
+  .vista button{background:none;border:0;color:var(--muted);font:inherit;font-size:.88rem;font-weight:600;
+      padding:8px 14px;cursor:pointer}
+  .vista button.on{background:var(--accent);color:#08131f}
   table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
         border-radius:12px;overflow:hidden;font-size:.92rem}
   th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -42,17 +60,50 @@
   a.wme:hover{filter:brightness(1.1)}
   tr.visitado td{opacity:.45}
   a.wme.hecho{background:var(--accent2)}
+  a.lm{display:inline-block;border:1px solid var(--line);color:var(--muted);
+       padding:5px 9px;border-radius:7px;text-decoration:none;font-size:.85rem;
+       white-space:nowrap;margin-left:6px}
+  a.lm:hover{border-color:var(--accent);color:var(--accent)}
   .quitar{color:var(--muted);cursor:pointer;margin-left:7px;font-size:.85rem}
   .quitar:hover{color:var(--text)}
   .chip{display:inline-block;background:#243049;border-radius:6px;padding:2px 8px;font-size:.8rem;color:var(--muted)}
   .chip.nuevo{background:#1e3a24;color:#7fd18c}
-  .ciudad{color:var(--muted);font-size:.85rem;margin-top:2px}
+  .chip.caseta{background:#2a2440;color:#c9b8f5}
+  .ciudad,.alt{color:var(--muted);font-size:.85rem;margin-top:2px}
   .pase{display:inline-block;background:#1d3550;color:#a9cdf5;border-radius:6px;font-weight:600;
         padding:3px 8px;font-size:.78rem;margin:2px 4px 2px 0;white-space:nowrap}
   .pase.us{background:#3a2c14;color:#ffd9a0}
-  .falta{display:inline-block;color:#ffb454;border:1px dashed var(--warn);
+  .falta,.sinpases{display:inline-block;color:#ffb454;border:1px dashed var(--warn);
          border-radius:6px;padding:2px 7px;font-size:.78rem;margin:2px 4px 2px 0;white-space:nowrap}
+  .sinpases{color:var(--muted);border-color:var(--line)}
+  .pj{display:inline-block;border-radius:6px;padding:2px 8px;font-size:.78rem;font-weight:600;white-space:nowrap}
+  .pj.si{background:#1e3a24;color:#7fd18c}
+  .pj.no{color:#ffb454;border:1px dashed var(--warn)}
+  .pj.nd{color:var(--muted)}
   .lk{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--warn);font-weight:600}
+  .acc{white-space:nowrap}
+  /* vista por caseta */
+  .grupos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .grupo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+         display:flex;flex-direction:column;gap:9px;min-width:0}
+  .grupo.abierto{grid-column:1/-1}
+  .grupo.listo{border-color:#2b4a33}
+  .g-tit{font-weight:700;font-size:1rem;line-height:1.3;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+  .g-sub{color:var(--muted);font-size:.85rem;margin-top:2px}
+  .g-barra{height:7px;background:var(--panel2);border-radius:4px;overflow:hidden}
+  .g-barra i{display:block;height:100%;background:var(--accent);border-radius:4px}
+  .grupo.listo .g-barra i{background:var(--accent2)}
+  .g-num{font-size:.86rem;color:var(--muted)}
+  .g-num b{color:var(--text);font-variant-numeric:tabular-nums}
+  .g-num .av{color:#ffb454}
+  .g-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:2px}
+  .g-acc a.lm{margin-left:0}
+  .ver{background:none;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:5px 10px;
+       font:inherit;font-size:.85rem;cursor:pointer;margin-left:auto}
+  .ver:hover{border-color:var(--accent);color:var(--accent)}
+  .g-segs,.t-scroll{overflow-x:auto}
+  .g-segs{margin-top:4px}
+  .g-segs table{font-size:.88rem;background:var(--panel2);box-shadow:none}
   .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:16px 0}
   .pager button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
         border-radius:8px;padding:7px 14px;cursor:pointer;font-size:.9rem}
@@ -61,24 +112,37 @@
         padding:7px 6px;width:64px;font-size:.9rem;text-align:center}
   .pager #pg-total{color:var(--muted);font-size:.9rem}
   .cargando{color:var(--muted);padding:40px;text-align:center}
-  @media (max-width:640px){ th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6){display:none} }
+  @media (max-width:760px){
+    .grupos{grid-template-columns:1fr}
+    .o-m{display:none}
+    .tar{flex:1 1 30%;min-width:0;padding:9px 10px}
+    .tar b{font-size:1.15rem}
+    .ver{margin-left:0}
+  }
 </style>
 <link rel="stylesheet" href="../estilo.css">
 <script src="../barra.js" defer></script>
 </head>
 <body>
 <header>
-  <h1>🎫 Pases de peaje</h1>
-  <p class="sub">Segmentos de la franja con carril SENTRI, FAST o Ready Lane, o con telepeaje, y qué pases acepta cada uno ·
+  <h1>🎫 Casetas y pases de peaje</h1>
+  <p class="sub">Segmentos de peaje de la franja y qué pases acepta cada uno ·
     <a href="index.html">← Volver al panel</a></p>
 </header>
 <main>
   <div class="tarjetas" id="tarjetas"></div>
+  <div class="pases-fila" id="pases-fila"></div>
   <div class="controls" id="controles" style="display:none">
-    <select id="sel-estado"></select>
-    <select id="sel-tipo"></select>
-    <select id="sel-estatus"></select>
-    <input type="search" id="buscar" placeholder="Buscar nombre, ciudad o pase…">
+    <select id="sel-estado" aria-label="Estado"></select>
+    <select id="sel-que" aria-label="Casetas o vías de cuota"></select>
+    <select id="sel-tipo" aria-label="Tipo de vía"></select>
+    <select id="sel-orden" aria-label="Orden">
+      <option value="">Orden: estado y nombre</option>
+      <option value="pend">Orden: más segmentos sin pases</option>
+      <option value="n">Orden: más segmentos</option>
+    </select>
+    <input type="search" id="buscar" placeholder="Buscar caseta, vía, ciudad o pase…">
+    <div class="vista"><button data-v="grupo">Por caseta</button><button data-v="seg">Por segmento</button></div>
     <span class="chip" id="resumen-chip"></span>
   </div>
   <div id="contenido"><div class="cargando">Cargando segmentos…</div></div>
@@ -109,160 +173,341 @@
     return p.replace(/-(mexico|us)$/,'').replace(/-/g,' ').replace(/\b[a-z]/g,function(c){return c.toUpperCase();});
   };
   var esUS=function(p){return /-us$/.test(p);};
+  var ordenPases=function(l){return l.slice().sort(function(a,b){
+    var ia=ORDEN.indexOf(a),ib=ORDEN.indexOf(b);return (ia===-1?99:ia)-(ib===-1?99:ib)||a.localeCompare(b);});};
+  // pases de México que le faltan a un segmento que ya tiene alguno
   var faltan=function(r){
     var tiene=MX.filter(function(p){return r.pases.indexOf(p)!==-1;});
     if(!tiene.length||tiene.length===MX.length)return [];
     return MX.filter(function(p){return r.pases.indexOf(p)===-1;});
   };
 
-  var indice=null, todos=[], lista=[], pagina=0, porPagina=100, paseSel='';
+  var indice=null, todos=[], lista=[], grupos=[], pagina=0;
+  var estatus='', vista='grupo', filtroPase={}, abiertos={};
+  var POR_PAG={seg:100,grupo:40};
   var visitados={};
   try{JSON.parse(localStorage.getItem(LLAVE)||'[]').forEach(function(x){visitados[x]=1;});}catch(e){}
   var guardar=function(){try{localStorage.setItem(LLAVE,JSON.stringify(Object.keys(visitados)));}catch(e){}};
+  try{var v0=localStorage.getItem(LLAVE+'_vista');if(v0==='seg'||v0==='grupo')vista=v0;}catch(e){}
   var tipoNombre=function(rt){return (indice&&indice.tipos&&indice.tipos[String(rt)])||('Tipo '+rt);};
   var permalink=function(r){return 'https://www.waze.com/editor?env='+ENV+'&lat='+r.lat+'&lon='+r.lon+'&zoomLevel=17&segments='+r.id;};
+  var permalinkLive=function(r){return 'https://www.waze.com/es/live-map/directions?to=ll.'+r.lat+','+r.lon;};
   var fechaDe=function(v){return v.indexOf('T')!==-1?new Date(v+':00Z'):new Date(v+'T12:00:00Z');};
 
+  // ---------- filtros
+  function pasa(r,sin){
+    var e=$('sel-estado').value,t=$('sel-tipo').value,q=$('sel-que').value;
+    if(e&&r.est!==e)return false;
+    if(t&&String(r.rt)!==t)return false;
+    if(q==='casetas'&&!r.cas)return false;
+    if(q==='otras'&&r.cas)return false;
+    if(sin!=='estatus'){
+      if(estatus==='con'&&!r.pases.length)return false;
+      if(estatus==='sin'&&r.pases.length)return false;
+      if(estatus==='inc'&&!faltan(r).length)return false;
+      if(estatus==='marca'&&r.pj!==0)return false;
+    }
+    if(sin!=='pases'){
+      for(var p in filtroPase){
+        var tiene=r.pases.indexOf(p)!==-1;
+        if(filtroPase[p]===1&&!tiene)return false;
+        if(filtroPase[p]===2&&tiene)return false;
+      }
+    }
+    var b=$('buscar').value.trim().toLowerCase();
+    if(b&&r.txt.indexOf(b)===-1)return false;
+    return true;
+  }
+
   function pintarTarjetas(){
+    var base=todos.filter(function(r){return pasa(r,'estatus');});
+    var n={con:0,sin:0,inc:0,marca:0};
+    base.forEach(function(r){
+      if(r.pases.length)n.con++;else n.sin++;
+      if(faltan(r).length)n.inc++;
+      if(r.pj===0)n.marca++;
+    });
+    var t=function(k,num,txt,cls){return '<button class="tar'+(cls?' '+cls:'')+(estatus===k?' on':'')+'" data-e="'+k+'"><b>'+fmt(num)+'</b><span>'+txt+'</span></button>';};
+    $('tarjetas').innerHTML=t('',base.length,'Segmentos de peaje')+t('con',n.con,'Con pases','bien')+t('sin',n.sin,'Sin pases')+
+      t('inc',n.inc,'Pases incompletos','aviso')+t('marca',n.marca,'Sin marcar peaje','aviso');
+  }
+
+  function pintarPases(){
+    var base=todos.filter(function(r){return pasa(r,'pases');});
     var cuenta={};
-    todos.forEach(function(r){r.pases.forEach(function(p){cuenta[p]=(cuenta[p]||0)+1;});});
-    var llaves=Object.keys(cuenta).sort(function(a,b){
-      var ia=ORDEN.indexOf(a),ib=ORDEN.indexOf(b);
-      return (ia===-1?99:ia)-(ib===-1?99:ib)||a.localeCompare(b);
+    todos.forEach(function(r){r.pases.forEach(function(p){if(!(p in cuenta))cuenta[p]=0;});});
+    MX.forEach(function(p){if(!(p in cuenta)&&ENV==='row')cuenta[p]=0;});
+    // cada pase cuenta lo que quedaría con los demás filtros de pase ya puestos
+    var otros=function(r,p){
+      for(var x in filtroPase){
+        if(x===p)continue;
+        var t=r.pases.indexOf(x)!==-1;
+        if((filtroPase[x]===1&&!t)||(filtroPase[x]===2&&t))return false;
+      }
+      return true;
+    };
+    var html='<span class="et">Pase</span>';
+    ordenPases(Object.keys(cuenta)).forEach(function(p){
+      var f=filtroPase[p]||0, n=0;
+      base.forEach(function(r){
+        if(!otros(r,p))return;
+        var t=r.pases.indexOf(p)!==-1;
+        if(f===2?!t:t)n++;
+      });
+      html+='<button class="pf'+(esUS(p)?' us':'')+(f===1?' si':f===2?' no':'')+'" data-p="'+esc(p)+'" title="Un clic: los que lo aceptan. Otro clic: los que no lo tienen.">'+
+        (f===2?'sin ':'')+esc(nombrePase(p))+'<i>'+fmt(n)+'</i></button>';
     });
-    var html='<button class="tar'+(paseSel===''?' on':'')+'" data-pase=""><b>'+fmt(todos.length)+'</b><span>Todos los segmentos</span></button>';
-    llaves.forEach(function(p){
-      html+='<button class="tar'+(esUS(p)?' us':'')+(paseSel===p?' on':'')+'" data-pase="'+esc(p)+'"><b>'+fmt(cuenta[p])+'</b><span>'+esc(nombrePase(p))+'</span></button>';
-    });
-    $('tarjetas').innerHTML=html;
+    if(Object.keys(filtroPase).length)html+='<button class="pf limpiar" data-p="">quitar</button>';
+    $('pases-fila').innerHTML=html;
   }
 
   function llenarSelects(){
-    var porEstado={},porTipo={};
-    todos.forEach(function(r){porEstado[r.est]=(porEstado[r.est]||0)+1;porTipo[r.rt]=(porTipo[r.rt]||0)+1;});
+    var porEstado={},porTipo={},cas=0;
+    todos.forEach(function(r){porEstado[r.est]=(porEstado[r.est]||0)+1;porTipo[r.rt]=(porTipo[r.rt]||0)+1;if(r.cas)cas++;});
     $('sel-estado').innerHTML='<option value="">Todos los estados ('+fmt(todos.length)+')</option>'+
       Object.keys(porEstado).sort(function(a,b){return a.localeCompare(b,'es');}).map(function(e){
         return '<option value="'+esc(e)+'">'+esc(e)+' ('+fmt(porEstado[e])+')</option>';}).join('');
     $('sel-tipo').innerHTML='<option value="">Todos los tipos de vía</option>'+
       Object.keys(porTipo).sort(function(a,b){return a-b;}).map(function(t){
         return '<option value="'+t+'">'+esc(tipoNombre(t))+' ('+fmt(porTipo[t])+')</option>';}).join('');
-    var inc=todos.filter(function(r){return faltan(r).length;}).length;
-    $('sel-estatus').innerHTML='<option value="">Completos e incompletos</option>'+
-      '<option value="incompletos">Les falta algún pase de México ('+fmt(inc)+')</option>';
+    $('sel-que').innerHTML='<option value="">Casetas y vías de cuota</option>'+
+      '<option value="casetas">Solo casetas ('+fmt(cas)+')</option>'+
+      '<option value="otras">Solo vías de cuota sin caseta ('+fmt(todos.length-cas)+')</option>';
+  }
+
+  // ---------- agrupar por caseta (o por vía, cuando no hay caseta)
+  // Mismo estado y mismo nombre no basta: "Carril Telepeaje" se repite en muchas
+  // casetas. Se juntan solo los segmentos que quedan a menos de 3 km de otro del grupo.
+  function agrupar(segs){
+    var cubetas={};
+    segs.forEach(function(r){var k=r.est+'|'+(r.cas||r.nombre||'');(cubetas[k]=cubetas[k]||[]).push(r);});
+    var out=[];
+    Object.keys(cubetas).forEach(function(k){
+      var l=cubetas[k], padre=l.map(function(_,i){return i;});
+      var raiz=function(i){while(padre[i]!==i){padre[i]=padre[padre[i]];i=padre[i];}return i;};
+      for(var i=0;i<l.length;i++)for(var j=i+1;j<l.length;j++){
+        var dy=(l[i].lat-l[j].lat)*111.3, dx=(l[i].lon-l[j].lon)*111.3*Math.cos(l[i].lat*Math.PI/180);
+        if(dx*dx+dy*dy<9){var a=raiz(i),b=raiz(j);if(a!==b)padre[a]=b;}
+      }
+      var partes={};
+      l.forEach(function(r,i){var p=raiz(i);(partes[p]=partes[p]||[]).push(r);});
+      Object.keys(partes).forEach(function(p){
+        var s=partes[p], g={segs:s,est:s[0].est,nombre:s[0].cas||s[0].nombre||'(sin nombre)',esCaseta:!!s[0].cas};
+        g.id=k+'|'+Math.min.apply(null,s.map(function(r){return r.id;}));
+        g.con=s.filter(function(r){return r.pases.length;}).length;
+        g.marca=s.filter(function(r){return r.pj===0;}).length;
+        var u={},ciu={},vias={},tipos={};
+        s.forEach(function(r){
+          r.pases.forEach(function(x){u[x]=(u[x]||0)+1;});
+          if(r.ciudad)ciu[r.ciudad]=(ciu[r.ciudad]||0)+1;
+          (r.alt||[]).concat(r.cas&&r.nombre!==r.cas?[r.nombre]:[]).forEach(function(v){if(v&&v!==g.nombre)vias[v]=(vias[v]||0)+1;});
+          tipos[r.rt]=1;
+        });
+        g.pases=u;
+        var mas=function(o){return Object.keys(o).sort(function(a,b){return o[b]-o[a]||a.localeCompare(b,'es');});};
+        g.ciudad=mas(ciu)[0]||'';
+        g.vias=mas(vias).slice(0,3);
+        g.tipos=Object.keys(tipos).sort(function(a,b){return a-b;});
+        g.lat=s.reduce(function(a,r){return a+r.lat;},0)/s.length;
+        g.lon=s.reduce(function(a,r){return a+r.lon;},0)/s.length;
+        out.push(g);
+      });
+    });
+    return out;
   }
 
   function filtrar(){
-    var e=$('sel-estado').value,t=$('sel-tipo').value,s=$('sel-estatus').value;
-    var q=$('buscar').value.trim().toLowerCase();
-    lista=todos.filter(function(r){
-      if(paseSel&&r.pases.indexOf(paseSel)===-1)return false;
-      if(e&&r.est!==e)return false;
-      if(t&&String(r.rt)!==t)return false;
-      if(s==='incompletos'&&!faltan(r).length)return false;
-      if(q){
-        var txt=(r.id+' '+(r.nombre||'')+' '+(r.ciudad||'')+' '+r.est+' '+r.pases.map(nombrePase).join(' ')).toLowerCase();
-        if(txt.indexOf(q)===-1)return false;
-      }
-      return true;
-    });
+    lista=todos.filter(function(r){return pasa(r);});
+    var o=$('sel-orden').value;
     lista.sort(function(a,b){
-      return a.est.localeCompare(b.est,'es')||(a.ciudad||'zzz').localeCompare(b.ciudad||'zzz','es')||
+      return a.est.localeCompare(b.est,'es')||(a.cas||a.nombre||'zzz').localeCompare(b.cas||b.nombre||'zzz','es')||
         (a.nombre||'zzz').localeCompare(b.nombre||'zzz','es')||a.id-b.id;
     });
-    pagina=0;pintar();
+    grupos=agrupar(lista);
+    grupos.sort(function(a,b){
+      if(o==='pend'){var d=(b.segs.length-b.con)-(a.segs.length-a.con);if(d)return d;}
+      if(o==='n'){var d2=b.segs.length-a.segs.length;if(d2)return d2;}
+      return a.est.localeCompare(b.est,'es')||a.nombre.localeCompare(b.nombre,'es')||a.lat-b.lat;
+    });
+    pagina=0;pintarTarjetas();pintarPases();pintar();
+  }
+
+  // ---------- pintar
+  var chipsPases=function(r){
+    if(!r.pases.length)return '<span class="sinpases">sin pases</span>';
+    return ordenPases(r.pases).map(function(p){return '<span class="pase'+(esUS(p)?' us':'')+'">'+esc(nombrePase(p))+'</span>';}).join('')+
+      faltan(r).map(function(p){return '<span class="falta">falta '+esc(nombrePase(p))+'</span>';}).join('');
+  };
+  var peaje=function(r){
+    if(r.pj===3)return '<span class="pj si">Ambos sentidos</span>';
+    if(r.pj===1)return '<span class="pj si">Solo A→B</span>';
+    if(r.pj===2)return '<span class="pj si">Solo B→A</span>';
+    if(r.pj===0)return '<span class="pj no">sin marcar</span>';
+    return '<span class="pj nd" title="Este dato se llena cuando el escáner vuelva a pasar por aquí">—</span>';
+  };
+  var acciones=function(r){
+    var vis=visitados[String(r.id)];
+    return '<a class="wme'+(vis?' hecho':'')+'" data-id="'+r.id+'" target="wme" href="'+permalink(r)+'">'+(vis?'✓ Abierto':'Abrir en WME')+'</a>'+
+      '<a class="lm" target="livemap" href="'+permalinkLive(r)+'">Live Map</a>'+
+      (vis?'<span class="quitar" data-quitar="'+r.id+'" title="Desmarcar">✕</span>':'');
+  };
+  var revisado=function(r){
+    var marca=r.r||r.v, det='—';
+    if(marca)det=fechaDe(marca).toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+    var nuevo=r.v&&(Date.now()-fechaDe(r.v).getTime())<48*3600*1000;
+    return det+(nuevo?' <span class="chip nuevo">nuevo</span>':'');
+  };
+  var via=function(r,conCaseta){
+    var h=r.nombre?esc(r.nombre):'<span class="chip">sin nombre</span>';
+    if(conCaseta&&r.cas&&r.cas!==r.nombre)h+=' <span class="chip caseta">'+esc(r.cas)+'</span>';
+    if(r.alt&&r.alt.length)h+='<div class="alt">'+r.alt.map(esc).join(' · ')+'</div>';
+    return h;
+  };
+
+  function tablaSegs(l,enGrupo){
+    var html='<table><thead><tr><th>Vía</th>'+(enGrupo?'':'<th>Dónde</th>')+'<th class="o-m">Tipo</th><th>Peaje</th><th>Pases que acepta</th><th class="o-m">Candado</th><th class="o-m">Revisado</th><th></th></tr></thead><tbody>';
+    if(!l.length)html+='<tr><td colspan="8" class="cargando">No hay segmentos con esos filtros.</td></tr>';
+    l.forEach(function(r){
+      html+='<tr'+(visitados[String(r.id)]?' class="visitado"':'')+'><td>'+via(r,!enGrupo)+'</td>'+
+        (enGrupo?'':'<td><span class="chip">'+esc(r.est)+'</span>'+(r.ciudad?'<div class="ciudad">'+esc(r.ciudad)+'</div>':'')+'</td>')+
+        '<td class="o-m"><span class="chip">'+esc(tipoNombre(r.rt))+'</span></td>'+
+        '<td>'+peaje(r)+'</td><td>'+chipsPases(r)+'</td>'+
+        '<td class="lk o-m">'+(r.lk||'—')+'</td><td class="o-m" style="white-space:nowrap">'+revisado(r)+'</td>'+
+        '<td class="acc">'+acciones(r)+'</td></tr>';
+    });
+    return html+'</tbody></table>';
+  }
+
+  function tarjetaGrupo(g){
+    var n=g.segs.length, abierto=!!abiertos[g.id], listo=g.con===n;
+    var ids=g.segs.slice(0,80).map(function(r){return r.id;});
+    var todosVistos=g.segs.every(function(r){return visitados[String(r.id)];});
+    var sub=[];
+    if(g.ciudad)sub.push(esc(g.ciudad));
+    g.vias.forEach(function(v){sub.push(esc(v));});
+    sub.push(g.tipos.map(function(t){return esc(tipoNombre(t));}).join(', '));
+    var u=ordenPases(Object.keys(g.pases));
+    var chips=u.length?u.map(function(p){
+        return '<span class="pase'+(esUS(p)?' us':'')+'">'+esc(nombrePase(p))+(g.pases[p]<n?' · '+g.pases[p]:'')+'</span>';}).join(''):'<span class="sinpases">ningún pase configurado</span>';
+    var enlace='https://www.waze.com/editor?env='+ENV+'&lat='+g.lat.toFixed(6)+'&lon='+g.lon.toFixed(6)+'&zoomLevel='+(n>12?15:17)+'&segments='+ids.join(',');
+    return '<div class="grupo'+(abierto?' abierto':'')+(listo?' listo':'')+'">'+
+      '<div><div class="g-tit">'+(g.esCaseta?'':'<span class="chip">vía de cuota</span>')+esc(g.nombre)+' <span class="chip">'+esc(g.est)+'</span></div>'+
+      '<div class="g-sub">'+sub.join(' · ')+'</div></div>'+
+      '<div class="g-barra"><i style="width:'+Math.round(100*g.con/n)+'%"></i></div>'+
+      '<div class="g-num"><b>'+fmt(g.con)+'</b> de <b>'+fmt(n)+'</b> '+(n===1?'segmento':'segmentos')+' con pases'+
+        (g.marca?' · <span class="av">'+fmt(g.marca)+' sin marcar peaje</span>':'')+'</div>'+
+      '<div>'+chips+'</div>'+
+      '<div class="g-acc"><a class="wme'+(todosVistos?' hecho':'')+'" data-grupo="'+esc(g.id)+'" target="wme" href="'+enlace+'">'+
+        (todosVistos?'✓ Abierto':(n===1?'Abrir en WME':'Abrir los '+ids.length+' en WME'))+'</a>'+
+        '<a class="lm" target="livemap" href="'+permalinkLive({lat:g.lat.toFixed(6),lon:g.lon.toFixed(6)})+'">Live Map</a>'+
+        '<button class="ver" data-ver="'+esc(g.id)+'">'+(abierto?'Ocultar segmentos ▴':'Ver segmentos ▾')+'</button></div>'+
+      (abierto?'<div class="g-segs">'+tablaSegs(g.segs,true)+'</div>':'')+
+      '</div>';
   }
 
   function pintar(){
-    var total=lista.length, ini=pagina*porPagina, fin=Math.min(ini+porPagina,total);
-    var html='<table><thead><tr><th>Tipo de vía</th><th>Nombre</th><th>Dónde</th><th>Pases que acepta</th><th>Candado</th><th>Revisado</th><th></th></tr></thead><tbody>';
-    if(!total)html+='<tr><td colspan="7" class="cargando">No hay segmentos con esos filtros.</td></tr>';
-    lista.slice(ini,fin).forEach(function(r){
-      var vis=visitados[String(r.id)];
-      var det='—', esNuevo=false, marca=r.r||r.v;
-      if(marca){
-        var d=fechaDe(marca);
-        det=d.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
-      }
-      if(r.v)esNuevo=(Date.now()-fechaDe(r.v).getTime())<48*3600*1000;
-      var orden=r.pases.slice().sort(function(a,b){
-        var ia=ORDEN.indexOf(a),ib=ORDEN.indexOf(b);return (ia===-1?99:ia)-(ib===-1?99:ib);});
-      var chips=orden.map(function(p){return '<span class="pase'+(esUS(p)?' us':'')+'">'+esc(nombrePase(p))+'</span>';}).join('')+
-        faltan(r).map(function(p){return '<span class="falta">falta '+esc(nombrePase(p))+'</span>';}).join('');
-      html+='<tr'+(vis?' class="visitado"':'')+'><td><span class="chip">'+esc(tipoNombre(r.rt))+'</span></td>'+
-        '<td>'+(r.nombre?esc(r.nombre):'<span class="chip">sin nombre</span>')+'</td>'+
-        '<td><span class="chip">'+esc(r.est)+'</span>'+(r.ciudad?'<div class="ciudad">'+esc(r.ciudad)+'</div>':'')+'</td>'+
-        '<td>'+chips+'</td>'+
-        '<td class="lk">'+(r.lk||'—')+'</td>'+
-        '<td style="white-space:nowrap">'+det+(esNuevo?' <span class="chip nuevo">nuevo</span>':'')+'</td>'+
-        '<td><a class="wme'+(vis?' hecho':'')+'" data-id="'+r.id+'" target="wme" href="'+permalink(r)+'">'+(vis?'✓ Abierto':'Abrir en WME')+'</a>'+
-        (vis?'<span class="quitar" data-quitar="'+r.id+'" title="Desmarcar">✕</span>':'')+'</td></tr>';
-    });
-    html+='</tbody></table>';
-    $('contenido').innerHTML=html;
+    var porPagina=POR_PAG[vista], fuente=vista==='grupo'?grupos:lista;
+    var total=fuente.length, ini=pagina*porPagina, fin=Math.min(ini+porPagina,total);
+    if(vista==='grupo'){
+      $('contenido').innerHTML=total?'<div class="grupos">'+grupos.slice(ini,fin).map(tarjetaGrupo).join('')+'</div>'
+        :'<div class="cargando">No hay casetas ni vías de cuota con esos filtros.</div>';
+    }else{
+      $('contenido').innerHTML='<div class="t-scroll">'+tablaSegs(lista.slice(ini,fin),false)+'</div>';
+    }
     var pgs=Math.max(1,Math.ceil(total/porPagina));
     $('pager').style.display=total>porPagina?'flex':'none';
     $('pg-info').textContent=fmt(ini+1)+'–'+fmt(fin)+' de '+fmt(total)+' · pág.';
     $('pg-num').value=pagina+1;$('pg-num').max=pgs;$('pg-total').textContent='/ '+pgs;
     $('pg-first').disabled=$('pg-prev').disabled=pagina===0;
     $('pg-next').disabled=$('pg-last').disabled=pagina>=pgs-1;
-    var chip=$('resumen-chip');
-    chip.textContent=fmt(total)+(total===1?' segmento':' segmentos')+(total!==todos.length?' de '+fmt(todos.length):'')+
+    var nc=grupos.filter(function(g){return g.esCaseta;}).length;
+    $('resumen-chip').textContent=fmt(lista.length)+(lista.length===1?' segmento':' segmentos')+' en '+fmt(nc)+(nc===1?' caseta':' casetas')+
+      (grupos.length-nc?' y '+fmt(grupos.length-nc)+(grupos.length-nc===1?' vía de cuota':' vías de cuota'):'')+
       (indice&&indice.actualizado?' · actualizado '+new Date(indice.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'');
+    [].forEach.call(document.querySelectorAll('.vista button'),function(b){b.className=b.dataset.v===vista?'on':'';});
   }
 
+  // ---------- eventos
   function marcarVisto(e){
     var a=e.target.closest('a.wme');
-    if(a&&a.dataset.id){visitados[String(a.dataset.id)]=1;guardar();setTimeout(pintar,150);}
+    if(!a)return;
+    if(a.dataset.id){visitados[String(a.dataset.id)]=1;}
+    else if(a.dataset.grupo){
+      grupos.forEach(function(g){if(g.id===a.dataset.grupo)g.segs.forEach(function(r){visitados[String(r.id)]=1;});});
+    }else return;
+    guardar();setTimeout(pintar,150);
   }
   $('contenido').addEventListener('click',function(e){
     var q=e.target.closest('.quitar');
     if(q){delete visitados[String(q.dataset.quitar)];guardar();pintar();return;}
+    var v=e.target.closest('.ver');
+    if(v){if(abiertos[v.dataset.ver])delete abiertos[v.dataset.ver];else abiertos[v.dataset.ver]=1;pintar();return;}
     marcarVisto(e);
   });
   $('contenido').addEventListener('contextmenu',marcarVisto);
   $('contenido').addEventListener('auxclick',marcarVisto);
   $('tarjetas').addEventListener('click',function(e){
     var b=e.target.closest('.tar');if(!b)return;
-    paseSel=(paseSel===b.dataset.pase)?'':b.dataset.pase;
-    pintarTarjetas();filtrar();
+    estatus=(estatus===b.dataset.e)?'':b.dataset.e;filtrar();
+  });
+  $('pases-fila').addEventListener('click',function(e){
+    var b=e.target.closest('.pf');if(!b)return;
+    var p=b.dataset.p;
+    if(!p){filtroPase={};}
+    else{var f=((filtroPase[p]||0)+1)%3;if(f)filtroPase[p]=f;else delete filtroPase[p];}
+    filtrar();
+  });
+  document.querySelector('.vista').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    vista=b.dataset.v;pagina=0;try{localStorage.setItem(LLAVE+'_vista',vista);}catch(x){}
+    $('sel-orden').style.display=vista==='grupo'?'':'none';pintar();
   });
   var ir=function(n){pagina=n;pintar();window.scrollTo(0,0);};
+  var paginas=function(){return Math.max(1,Math.ceil((vista==='grupo'?grupos:lista).length/POR_PAG[vista]));};
   $('pg-prev').addEventListener('click',function(){ir(pagina-1);});
   $('pg-next').addEventListener('click',function(){ir(pagina+1);});
   $('pg-first').addEventListener('click',function(){ir(0);});
-  $('pg-last').addEventListener('click',function(){ir(Math.max(0,Math.ceil(lista.length/porPagina)-1));});
+  $('pg-last').addEventListener('click',function(){ir(paginas()-1);});
   var irAPagina=function(){
-    var pgs=Math.max(1,Math.ceil(lista.length/porPagina)),v=parseInt($('pg-num').value,10);
+    var v=parseInt($('pg-num').value,10);
     if(isNaN(v))v=pagina+1;
-    ir(Math.min(Math.max(v,1),pgs)-1);
+    ir(Math.min(Math.max(v,1),paginas())-1);
   };
   $('pg-num').addEventListener('change',irAPagina);
   $('pg-num').addEventListener('keydown',function(e){if(e.key==='Enter')irAPagina();});
-  ['sel-estado','sel-tipo','sel-estatus'].forEach(function(id){$(id).addEventListener('change',filtrar);});
-  $('buscar').addEventListener('input',filtrar);
+  ['sel-estado','sel-tipo','sel-que','sel-orden'].forEach(function(id){$(id).addEventListener('change',filtrar);});
+  var espera=null;
+  $('buscar').addEventListener('input',function(){clearTimeout(espera);espera=setTimeout(filtrar,200);});
 
+  // ---------- carga
   var json=function(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});};
   json(DATOS+'index.json').then(function(d){
     indice=d;
     if(!d.estados||!d.estados.length){
-      $('contenido').innerHTML='<div class="cargando">Todavía no se ha encontrado ningún segmento con pases.</div>';return;
+      $('contenido').innerHTML='<div class="cargando">Todavía no se ha encontrado ningún segmento de peaje.</div>';return;
     }
     return Promise.all(d.estados.map(function(e){
       return json(DATOS+e.slug+'.json').then(function(x){
         return Object.keys(x.segmentos||{}).map(function(k){
           var s=x.segmentos[k];
           var pases=[];(s.pases||[]).forEach(function(p){p=canon(p);if(pases.indexOf(p)===-1)pases.push(p);});
-          return {id:s.id,lat:s.lat,lon:s.lon,rt:s.rt,lk:s.lk,ciudad:s.ciudad,nombre:s.nombre,v:s.v,r:s.r,pases:pases,est:e.estado};
+          var r={id:s.id,lat:s.lat,lon:s.lon,rt:s.rt,lk:s.lk,ciudad:s.ciudad||'',nombre:s.nombre||'',v:s.v,r:s.r,pases:pases,est:e.estado,
+            pj:(typeof s.pj==='number'?s.pj:null),cas:s.cas||'',alt:s.alt||[]};
+          // los datos de antes de este cambio no traen la caseta: se toma del nombre
+          if(!r.cas&&/\bcasetas?\b|\bplaza de cobro\b/i.test(r.nombre))r.cas=r.nombre;
+          r.txt=(r.id+' '+r.nombre+' '+r.cas+' '+r.alt.join(' ')+' '+r.ciudad+' '+r.est+' '+pases.map(nombrePase).join(' ')).toLowerCase();
+          return r;
         });
       }).catch(function(){return [];});
     })).then(function(listas){
       var visto={};
       listas.forEach(function(l){l.forEach(function(s){if(!visto[s.id]){visto[s.id]=1;todos.push(s);}});});
       $('controles').style.display='flex';
-      pintarTarjetas();llenarSelects();filtrar();
+      $('sel-orden').style.display=vista==='grupo'?'':'none';
+      llenarSelects();filtrar();
     });
   }).catch(function(){
-    $('contenido').innerHTML='<div class="cargando">Los datos se generan con las corridas del escáner. Si esta sección es nueva, estará disponible después de la próxima corrida.</div>';
+    $('contenido').innerHTML='<div class="cargando">Los datos se generan con las corridas del escáner. Estarán disponibles después de la próxima corrida.</div>';
   });
 })();
 </script>
