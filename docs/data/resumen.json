@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-11-28T17:36:22+00:00",
+ "actualizado": "2026-11-28T18:27:38+00:00",
  "env": "row",
- "total": 108596,
+ "total": 108585,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -36,7 +36,7 @@
   {
    "estado": "Chihuahua",
    "slug": "chihuahua",
-   "total": 1586,
+   "total": 1575,
    "ciudades": 115
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 77.5,
+  "porcentaje_vuelta": 78.1,
   "modo": "completo"
  },
  "aviso": "",
