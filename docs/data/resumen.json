@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-29T11:49:05+00:00",
+ "actualizado": "2026-11-29T11:55:03+00:00",
  "env": "row",
  "total": 108590,
  "estados": [
@@ -31,7 +31,7 @@
    "estado": "Chiapas",
    "slug": "chiapas",
    "total": 1664,
-   "ciudades": 170
+   "ciudades": 171
   },
   {
    "estado": "Chihuahua",
