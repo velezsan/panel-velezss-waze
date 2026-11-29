@@ -3,185 +3,247 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Local Champs · velezss NA</title>
+<meta name="color-scheme" content="dark">
+<title>Editores · velezss NA</title>
 <style>
   :root{
     --bg:#0f1420; --panel:#171e2e; --panel2:#1d2639; --line:#2a3550;
-    --text:#e8ecf4; --muted:#93a0b8; --accent:#4da3ff; --accent2:#7fd18c;
+    --text:#e8ecf4; --muted:#93a0b8; --accent:#4da3ff; --accent2:#7fd18c; --warn:#ffb454;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
        background:var(--bg);color:var(--text);line-height:1.45}
-  header{padding:24px 20px 8px;max-width:900px;margin:0 auto}
-  h1{margin:0 0 4px;font-size:1.3rem;font-weight:700}
-  .sub{color:var(--muted);font-size:.92rem;margin:0}
-  .sub a{color:var(--accent);text-decoration:none}
-  main{max-width:900px;margin:0 auto;padding:14px 20px 50px}
+  a{color:var(--accent)}
+  header{max-width:1000px;margin:0 auto}
+  main{max-width:1000px;margin:0 auto;padding:4px 20px 90px}
+  .cob-datos .fila{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding:3px 0;color:var(--muted)}
+  .cob-datos .fila b{color:var(--text);font-variant-numeric:tabular-nums}
+  .filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border-radius:16px;
+    background:rgba(23,30,46,.72);border:1px solid var(--line)}
+  .filtros select{background-color:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+    padding:0 34px 0 12px;font-size:.92rem;min-width:150px}
+  .filtros input[type=search]{background-color:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+    padding:8px 10px;font-size:.92rem;flex:1 1 180px;min-width:150px}
+  .vista{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel2);flex:none}
+  .vista button{background:none;border:0;color:var(--muted);font:inherit;font-size:.88rem;font-weight:600;
+      padding:9px 14px;cursor:pointer;transition:color .15s,background .15s}
+  .vista button:hover{color:var(--text)}
+  .vista button.on{background:var(--accent);color:#06121f}
+  .resumen{color:var(--muted);font-size:.86rem;margin:12px 2px 14px}
+  .resumen b{color:var(--text);font-weight:600}
+  .t-scroll{overflow-x:auto}
   table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
-        border-radius:12px;overflow:hidden;font-size:.95rem}
-  th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
-  th{background:var(--panel2);color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+        border-radius:12px;overflow:hidden;font-size:.94rem}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{background:var(--panel2);color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+  th .aclara{display:block;font-weight:500;text-transform:none;letter-spacing:0;font-size:.72rem;opacity:.8}
   tr:last-child td{border-bottom:none}
-  .num{text-align:right;font-variant-numeric:tabular-nums}
-  .barra{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;min-width:120px}
-  .barra i{display:block;height:100%;background:var(--accent);border-radius:4px}
-  .chip{display:inline-block;background:#243049;border-radius:6px;padding:2px 8px;font-size:.78rem;color:var(--muted);margin-left:8px}
-  .cargando{color:var(--muted);padding:40px;text-align:center}
-  .nota{color:var(--muted);font-size:.85rem;margin-top:14px}
-  .pos{color:var(--muted);width:36px}
-  td.foro{color:var(--muted);font-size:.88rem;white-space:nowrap;text-align:right}
-  td.foro b{color:var(--text);font-weight:600}
-  td.foro.cero{opacity:.35}
-  th .aclara{display:block;font-weight:400;font-size:.72rem;color:var(--muted);text-transform:none}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pos{color:var(--muted);width:34px;font-variant-numeric:tabular-nums}
+  .cero{color:#5d6a85}
+  td.ed a{color:var(--text);text-decoration:none;font-weight:600}
+  td.ed a:hover{color:var(--accent)}
+  .chip{display:inline-block;background:#243049;border-radius:6px;padding:2px 8px;font-size:.78rem;color:var(--muted)}
+  .chip.champ{background:rgba(255,180,84,.14);color:#ffd9a0;margin-left:8px;font-weight:600}
+  .barra{height:8px;border-radius:99px;background:#0e1422;border:1px solid rgba(42,53,80,.8);overflow:hidden;min-width:90px}
+  .barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2f7fe0,#6db6ff)}
+  tr.champ .barra i{background:linear-gradient(90deg,#c98a2b,#ffb454)}
+  .foro b{color:var(--text)}
+  .vacio{border:1px dashed var(--line);border-radius:16px;color:var(--muted);padding:44px 20px;text-align:center}
+  @media (max-width:640px){
+    main{padding-left:14px;padding-right:14px}
+    .vista{width:100%}
+    .vista button{flex:1}
+    .o-m{display:none}
+    th,td{padding:9px 8px}
+  }
 </style>
 <link rel="stylesheet" href="../estilo.css">
 <script src="../barra.js" defer></script>
 </head>
-<body>
-<header>
-  <h1>🏆 Local Champs</h1>
-  <p class="sub">Lo que cada Local Champ hizo en los últimos 60 días: segmentos editados en el mapa
-    y actividad en el foro de México ·
-    <a href="index.html">← Volver al panel</a></p>
+<body class="sec editores">
+<header class="hero con-tarjeta">
+  <div>
+    <div class="eyebrow">Servidor NA · Frontera</div>
+    <h1>Editores de la frontera</h1>
+    <p class="sub">Quién editó más segmentos y places en los últimos 60 días.
+      <span class="ligas"><a href="index.html">← Volver al panel</a></span></p>
+  </div>
+  <div class="cobertura">
+    <div class="cob-datos">
+      <div class="l" id="ed-titulo">Toda la franja</div>
+      <div class="grande"><b id="ed-n">—</b><span>editores activos</span></div>
+      <div class="fila"><span>Segmentos editados</span><b id="ed-seg">—</b></div>
+      <div class="fila"><span>Places editados</span><b id="ed-pl">—</b></div>
+      <div class="pie">Actualizado <b id="ed-fecha">—</b></div>
+    </div>
+  </div>
 </header>
 <main>
-  <div id="contenido"><div class="cargando">Cargando datos…</div></div>
-  <p class="nota" id="nota" style="display:none"></p>
+  <section class="bloque verde">
+    <h2>Estado</h2>
+    <div class="estados" id="estados"><div class="vacio">Cargando…</div></div>
+  </section>
+  <section class="bloque naranja">
+    <h2>Editores</h2>
+    <div class="filtros">
+      <div class="vista" id="vista"><button data-v="todos">Todos</button><button data-v="champs">Local Champs</button></div>
+      <select id="sel-orden" aria-label="Orden">
+        <option value="seg">Orden: segmentos</option>
+        <option value="places">Orden: places</option>
+        <option value="urs">Orden: URs cerrados</option>
+      </select>
+      <input type="search" id="buscar" placeholder="Buscar editor…">
+      <span class="chip" id="exactitud" style="display:none"></span>
+    </div>
+    <div class="resumen" id="resumen"></div>
+    <div id="contenido" class="t-scroll"></div>
+  </section>
 </main>
 <script>
 (function(){
-  const $=id=>document.getElementById(id);
-  const fmt=n=>n.toLocaleString('es-MX');
-  const pide=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
-  Promise.all([pide('../data-na/champs.json'), pide('../data/foro.json')])
-    .then(([d,f])=>{
-      if(!d){
-        $('contenido').innerHTML='<div class="cargando">Los datos se generan con las corridas del escáner. Si esta sección es nueva, estará disponible después de la próxima corrida.</div>';
-        return;
-      }
-      const ediciones=d.totales||{};
-      const foro=(f&&f.champs)||{};
-      // los dos lados usan el mismo apodo, pero no siempre con las mismas mayúsculas
-      const porClave={};
-      Object.keys(ediciones).forEach(n=>{porClave[n.toLowerCase()]={nombre:n, seg:ediciones[n], foro:null};});
-      Object.keys(foro).forEach(n=>{
-        const k=n.toLowerCase();
-        if(!porClave[k]) porClave[k]={nombre:n, seg:0, foro:null};
-        porClave[k].foro=foro[n];
-      });
-      const filas=Object.values(porClave).sort((a,b)=>b.seg-a.seg||a.nombre.localeCompare(b.nombre,'es'));
-      if(!filas.length){
-        $('contenido').innerHTML='<div class="cargando">Aún no hay actividad registrada. El conteo crece con cada corrida del escáner.</div>';
-        return;
-      }
-      const max=filas[0].seg||1;
-      const suma=filas.reduce((a,x)=>a+x.seg,0);
-      const celdaForo=s=>{
-        if(!s) return '<td class="foro cero" title="Sin datos del foro todavía">—</td>';
-        const vacia=(s.temas||0)+(s.respuestas||0)===0;
-        return `<td class="foro${vacia?' cero':''}" title="${s.temas||0} tema${(s.temas||0)===1?'':'s'} · ${s.respuestas||0} respuesta${(s.respuestas||0)===1?'':'s'}">`+
-               `<b>${fmt(s.temas||0)}</b> · ${fmt(s.respuestas||0)}</td>`;
-      };
-      let html='<table><thead><tr><th></th><th>Local Champ</th><th class="num">Segmentos editados</th>'+
-        '<th class="num">Desbloqueos<span class="aclara">temas · respuestas</span></th>'+
-        '<th class="num">Otras secciones<span class="aclara">temas · respuestas</span></th>'+
-        '<th></th></tr></thead><tbody>';
-      filas.forEach((r,i)=>{
-        html+=`<tr><td class="pos">${i+1}</td>`+
-          `<td><a href="https://www.waze.com/user/editor/${encodeURIComponent(r.nombre)}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${r.nombre}</a>${i===0&&r.seg>0?' <span class="chip">líder</span>':''}</td>`+
-          `<td class="num">${fmt(r.seg)}</td>`+
-          celdaForo(r.foro&&r.foro.desbloqueos)+
-          celdaForo(r.foro&&r.foro.otras)+
-          `<td><div class="barra"><i style="width:${Math.max(3,Math.round(100*r.seg/max))}%"></i></div></td></tr>`;
-      });
-      html+='</tbody></table>';
-      $('contenido').innerHTML=html;
-      const act=d.actualizado?new Date(d.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
-      const actF=f&&f.actualizado?new Date(f.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):null;
-      $('nota').textContent=`Total: ${fmt(suma)} segmentos editados por Local Champs (últimos ${d.ventana_dias||60} días) · `+
-        `cobertura: ${d.porcentaje_pais!=null?d.porcentaje_pais+'% del país escaneado':'en construcción'} · actualizado ${act} (tu hora)`+
-        (actF?` · foro revisado ${actF}`:' · el foro se revisa una vez al día.');
-    });
-})();
-</script>
-<script>
-// columnas extra: places editados (escaner) y URs cerrados (cosecha de URs)
-(async () => {
-  const fmt = n => (n === undefined || n === null) ? "\u2014" : Number(n).toLocaleString("es-MX");
-  const baja = async u => { try { const r = await fetch(u + "?v=" + Date.now(), {cache:"no-store"}); return r.ok ? await r.json() : null; } catch (e) { return null; } };
-  const [cj, uj] = await Promise.all([baja("../data-na/champs.json"), baja("urs-datos.json")]);
-  const mapa = o => { const m = {}; for (const k in (o || {})) m[k.toLowerCase()] = o[k]; return m; };
-  const places = mapa(cj && cj.places);
-  const cerrados = mapa(uj && uj.cerradosPorChamp);
-  let intentos = 0;
-  const reloj = setInterval(() => {
-    const filas = document.querySelectorAll("tbody tr");
-    if (!filas.length) { if (++intentos > 40) clearInterval(reloj); return; }
-    clearInterval(reloj);
-    const cab = document.querySelector("thead tr");
-    if (!cab || cab.children.length < 3 || cab.dataset.extra) return;
-    cab.dataset.extra = "1";
-    const modelo = cab.children[2];
-    let refTh = modelo;
-    ["Places editados", "URs cerrados (40 d)"].forEach(txt => {
-      const th = document.createElement("th");
-      th.className = modelo.className;
-      th.textContent = txt;
-      refTh.parentNode.insertBefore(th, refTh.nextSibling);
-      refTh = th;
-    });
-    filas.forEach(tr => {
-      const celdaSeg = tr.children[2];
-      if (!celdaSeg) return;
-      const nombre = (tr.children[1].textContent || "").trim().split(/\s+/)[0].toLowerCase();
-      let ref = celdaSeg;
-      [places[nombre], cerrados[nombre]].forEach(v => {
-        const td = document.createElement("td");
-        td.className = celdaSeg.className;
-        td.textContent = fmt(v);
-        ref.parentNode.insertBefore(td, ref.nextSibling);
-        ref = td;
-      });
-    });
-    const nota = document.getElementById("nota");
-    if (nota) nota.append(" Los places editados salen del mismo recorrido del escáner, con la misma ventana y el mismo criterio que los segmentos: cuentan los places cuya última edición es del champ. Los URs cerrados salen de la cosecha de URs, que solo alcanza a ver los últimos 30 días, y se cuentan por el último editor del UR.");
-  }, 300);
-})();
-</script>
-<style>
-  #por-estado{margin-top:34px}
-  #por-estado h2{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:.78rem;font-weight:700;
-    letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
-  #por-estado h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
-  #por-estado .edos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  @media (max-width:760px){#por-estado .edos{grid-template-columns:repeat(2,1fr);gap:8px}
-    #por-estado a{padding:10px 11px}#por-estado a span,#por-estado a b{font-size:.86rem}}
-  #por-estado a{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;
-    color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;
-    transition:border-color .15s,transform .15s,background .15s}
-  #por-estado a:hover{border-color:var(--accent);background:var(--panel2);transform:translateY(-2px)}
-  #por-estado a span{font-weight:600;font-size:.93rem}
-  #por-estado a b{color:var(--accent);font-variant-numeric:tabular-nums;font-size:.93rem}
-  #por-estado a.vacio b{color:var(--muted);font-weight:500}
-</style>
-<script>
-(function(){
+  var DATOS='../data-na/', FORO_URL='../data/foro.json', TODO='Toda la franja', LLAVE='svs_editores_vista_na';
+  // respaldo, por si el escáner todavía no publica la lista de Local Champs
+  var CHAMPS0=['arielorellana','arturoae','camachista','carloslaso','davidabarca','drysoft','editorbcmx','eumirgarciac2','maalrivba','manufc212','gwm_','hector_hf'];
+  var $=function(id){return document.getElementById(id);};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   var slug=function(s){return String(s).normalize('NFD').replace(/[^ -~]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');};
   var fmt=function(n){return Number(n||0).toLocaleString('es-MX');};
   var json=function(u){return fetch(u,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});};
   var suma=function(o){var t=0;Object.keys(o||{}).forEach(function(k){t+=o[k]||0;});return t;};
-  json('../data-na/champs-estados.json').then(function(d){
-    if(!d||!d.estados)return;
-    var nombres=Object.keys(d.estados).sort(function(a,b){return suma(d.estados[b].seg)-suma(d.estados[a].seg)||a.localeCompare(b,'es');});
-    if(!nombres.length)return;
-    var sec=document.createElement('section');sec.id='por-estado';
-    var html='<h2>Segmentos editados por estado</h2><div class="edos">';
-    nombres.forEach(function(e){
-      var n=suma(d.estados[e].seg);
-      html+='<a href="champs-estado.html#'+slug(e)+'"'+(n?'':' class="vacio"')+'><span>'+e.replace(/[&<>]/g,'')+'</span><b>'+(n?fmt(n):'—')+'</b></a>';
+  var C=null, CE=null, FORO={}, URS={}, URS_EDO={}, hayUrs=false, champs={}, estados=[];
+  var actual='', vista='todos', abierto=false;
+  try{var v0=localStorage.getItem(LLAVE);if(v0==='champs'||v0==='todos')vista=v0;}catch(e){}
+
+  // lo que se sabe de un estado, o del país entero si no hay estado elegido
+  function datosDe(e){
+    if(!e)return {seg:C.totales||{},places:C.places||{},editores:C.editores,total_seg:C.total_seg,total_places:C.total_places,urs:URS};
+    var d=(CE&&CE.estados&&CE.estados[e])||{};
+    return {seg:d.seg||{},places:d.places||{},editores:d.editores,total_seg:d.total_seg,total_places:d.total_places,urs:URS_EDO[e]||{}};
+  }
+  function filasDe(d){
+    var f={};
+    var meter=function(o,campo){Object.keys(o||{}).forEach(function(k){
+      var id=k.toLowerCase();
+      f[id]=f[id]||{nombre:k,seg:0,places:0,urs:0,champ:!!champs[id]};
+      f[id][campo]+=o[k]||0;});};
+    meter(d.seg,'seg');meter(d.places,'places');meter(d.urs,'urs');
+    // en la vista del país los Local Champs salen siempre, aunque no hayan editado
+    if(!actual)Object.keys(champs).forEach(function(id){if(!f[id])f[id]={nombre:champs[id],seg:0,places:0,urs:0,champ:true};});
+    return Object.keys(f).map(function(k){return f[k];});
+  }
+
+  function pintarEstados(){
+    var caja=$('estados'), plegado=!abierto;
+    var n=function(e){var d=(CE&&CE.estados&&CE.estados[e])||{};return d.total_seg!=null?d.total_seg:suma(d.seg);};
+    var todo=C.total_seg!=null?C.total_seg:suma(C.totales), tope=1;
+    estados.forEach(function(e){tope=Math.max(tope,n(e));});
+    var tarjeta=function(clave,nombre,num,ancho,cls){
+      return '<button class="edo'+(cls?' '+cls:'')+(clave===actual?' on':'')+(num?'':' cero')+'" data-s="'+esc(clave)+'">'+
+        '<span class="cab"><span class="nom">'+esc(nombre)+'</span><span class="n">'+fmt(num)+'</span></span>'+
+        '<span class="barra"><i style="width:'+ancho+'%"></i></span></button>';
+    };
+    var html='';
+    if(!plegado||actual==='')html+=tarjeta('',TODO,todo,todo?100:0,'todo');
+    estados.forEach(function(e){
+      if(plegado&&e!==actual)return;
+      html+=tarjeta(e,e,n(e),Math.round(100*n(e)/tope),'');
     });
-    sec.innerHTML=html+'</div>';
-    var main=document.querySelector('main');if(main)main.appendChild(sec);
+    if(plegado)html+='<button class="cambiar" id="ver-estados">'+(actual?'Cambiar de estado':'Ver por estado')+'</button>';
+    caja.className='estados'+(plegado?' plegado':'');
+    caja.innerHTML=html;
+  }
+
+  var celdaForo=function(s){
+    if(!s)return '<td class="num foro cero o-m">—</td>';
+    var t=s.temas||0, r=s.respuestas||0;
+    return '<td class="num foro o-m'+(t+r?'':' cero')+'" title="'+t+(t===1?' tema':' temas')+' · '+r+(r===1?' respuesta':' respuestas')+'"><b>'+fmt(t)+'</b> · '+fmt(r)+'</td>';
+  };
+
+  function pintar(){
+    var d=datosDe(actual), todas=filasDe(d), orden=$('sel-orden').value;
+    var lista=todas.filter(function(f){return vista==='todos'||f.champ;});
+    var b=$('buscar').value.trim().toLowerCase();
+    if(b)lista=lista.filter(function(f){return f.nombre.toLowerCase().indexOf(b)!==-1;});
+    lista.sort(function(x,y){return y[orden]-x[orden]||y.seg-x.seg||y.places-x.places||x.nombre.localeCompare(y.nombre,'es');});
+    // tarjeta de arriba
+    $('ed-titulo').textContent=actual||TODO;
+    $('ed-n').textContent=fmt(d.editores!=null?d.editores:todas.filter(function(f){return f.seg||f.places;}).length);
+    $('ed-seg').textContent=fmt(d.total_seg!=null?d.total_seg:suma(d.seg));
+    $('ed-pl').textContent=fmt(d.total_places!=null?d.total_places:suma(d.places));
+    [].forEach.call(document.querySelectorAll('#vista button'),function(x){x.className=x.dataset.v===vista?'on':'';});
+    var listados=todas.length;
+    $('resumen').innerHTML=vista==='champs'
+      ?'<b>'+fmt(lista.length)+'</b>'+(lista.length===1?' Local Champ':' Local Champs')+' · últimos '+(C.ventana_dias||60)+' días'
+      :'<b>'+fmt(lista.length)+'</b>'+(d.editores!=null&&d.editores>listados?' de <b>'+fmt(d.editores)+'</b>':'')+(lista.length===1?' editor':' editores')+' · últimos '+(C.ventana_dias||60)+' días';
+    var ex=$('exactitud');
+    if(actual&&CE&&CE.celdas_aproximadas){
+      var pct=Math.round(100*(CE.celdas_exactas||0)/((CE.celdas_exactas||0)+CE.celdas_aproximadas));
+      ex.style.display=pct<100?'':'none';
+      ex.textContent='Aproximado por ahora · exacto en '+pct+'% de las celdas';
+    }else ex.style.display='none';
+    if(!lista.length){
+      $('contenido').innerHTML='<div class="vacio">'+(b?'Nadie con ese nombre.':(vista==='champs'?'Ningún Local Champ editó aquí en este periodo.':'Todavía no hay ediciones registradas.'))+'</div>';
+      return;
+    }
+    var conForo=vista==='champs'&&!actual&&Object.keys(FORO).length>0;
+    var max=Math.max.apply(null,lista.map(function(f){return f[orden];}))||1;
+    var celda=function(n,cls){return '<td class="num'+(cls?' '+cls:'')+(n?'':' cero')+'">'+(n?fmt(n):'—')+'</td>';};
+    var html='<table><thead><tr><th></th><th>Editor</th><th class="num">Segmentos</th><th class="num">Places</th>'+
+      (hayUrs?'<th class="num o-m">URs cerrados<span class="aclara">40 días</span></th>':'')+
+      (conForo?'<th class="num o-m">Desbloqueos<span class="aclara">temas · respuestas</span></th><th class="num o-m">Otras secciones<span class="aclara">temas · respuestas</span></th>':'')+
+      '<th></th></tr></thead><tbody>';
+    lista.forEach(function(f,i){
+      var fo=FORO[f.nombre.toLowerCase()];
+      html+='<tr'+(f.champ?' class="champ"':'')+'><td class="pos">'+(i+1)+'</td>'+
+        '<td class="ed"><a href="https://www.waze.com/user/editor/'+encodeURIComponent(f.nombre)+'" target="_blank" rel="noopener">'+esc(f.nombre)+'</a>'+
+        (f.champ&&vista==='todos'?'<span class="chip champ">Local Champ</span>':'')+'</td>'+
+        celda(f.seg)+celda(f.places)+
+        (hayUrs?(f.champ?celda(f.urs,'o-m'):'<td class="num cero o-m">—</td>'):'')+
+        (conForo?celdaForo(fo&&fo.desbloqueos)+celdaForo(fo&&fo.otras):'')+
+        '<td><div class="barra"><i style="width:'+(f[orden]?Math.max(3,Math.round(100*f[orden]/max)):0)+'%"></i></div></td></tr>';
+    });
+    $('contenido').innerHTML=html+'</tbody></table>';
+  }
+
+  function elegir(e){
+    actual=e;abierto=false;
+    try{history.replaceState(null,'',e?'#'+slug(e):location.pathname+location.search);}catch(x){}
+    pintarEstados();pintar();
+  }
+  $('estados').addEventListener('click',function(e){
+    if(e.target.closest('#ver-estados')){abierto=true;pintarEstados();return;}
+    var x=e.target.closest('.edo');if(!x)return;
+    if(x.dataset.s===actual&&!abierto){abierto=true;pintarEstados();return;}
+    elegir(x.dataset.s);
+  });
+  $('vista').addEventListener('click',function(e){
+    var x=e.target.closest('button');if(!x)return;
+    vista=x.dataset.v;try{localStorage.setItem(LLAVE,vista);}catch(y){}
+    pintar();
+  });
+  $('sel-orden').addEventListener('change',pintar);
+  var espera=null;
+  $('buscar').addEventListener('input',function(){clearTimeout(espera);espera=setTimeout(pintar,150);});
+
+  Promise.all([json(DATOS+'champs.json'),json(DATOS+'champs-estados.json'),json(FORO_URL),json('urs-datos.json')]).then(function(r){
+    C=r[0];CE=r[1];var f=r[2],u=r[3];
+    if(!C){
+      $('estados').innerHTML='';
+      $('contenido').innerHTML='<div class="vacio">Los datos se generan con las corridas del escáner. Estarán disponibles después de la próxima corrida.</div>';return;
+    }
+    // quiénes son Local Champs, con su nombre tal como lo escriben
+    (C.champs||CHAMPS0).forEach(function(n){champs[String(n).toLowerCase()]=n;});
+    var bautizar=function(o){Object.keys(o||{}).forEach(function(n){if(champs[n.toLowerCase()]!==undefined)champs[n.toLowerCase()]=n;});};
+    if(f&&f.champs){Object.keys(f.champs).forEach(function(n){FORO[n.toLowerCase()]=f.champs[n];});bautizar(f.champs);}
+    if(u&&u.cerradosPorChamp){URS=u.cerradosPorChamp;hayUrs=true;bautizar(URS);}
+    if(u&&u.cerradosPorChampEstado)URS_EDO=u.cerradosPorChampEstado;
+    bautizar(C.totales);bautizar(C.places);
+    estados=Object.keys((CE&&CE.estados)||{}).sort(function(a,b){return a.localeCompare(b,'es');});
+    if(C.actualizado)$('ed-fecha').textContent=new Date(C.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+    var h=decodeURIComponent(location.hash.replace(/^#/,''));
+    estados.forEach(function(e){if(slug(e)===h){actual=e;abierto=false;}});
+    pintarEstados();pintar();
   });
 })();
 </script>
