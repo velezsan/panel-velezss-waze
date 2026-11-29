@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-11-29T11:07:49+00:00",
+ "actualizado": "2026-11-29T11:49:05+00:00",
  "env": "row",
- "total": 108572,
+ "total": 108590,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -12,8 +12,8 @@
   {
    "estado": "Baja California",
    "slug": "baja-california",
-   "total": 720,
-   "ciudades": 35
+   "total": 719,
+   "ciudades": 34
   },
   {
    "estado": "Baja California Sur",
@@ -30,8 +30,8 @@
   {
    "estado": "Chiapas",
    "slug": "chiapas",
-   "total": 1645,
-   "ciudades": 167
+   "total": 1664,
+   "ciudades": 170
   },
   {
    "estado": "Chihuahua",
@@ -197,11 +197,11 @@
   }
  ],
  "progreso": {
-  "ciclo": 8,
+  "ciclo": 9,
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 96.4,
+  "porcentaje_vuelta": 2.2,
   "modo": "completo"
  },
  "aviso": "",
