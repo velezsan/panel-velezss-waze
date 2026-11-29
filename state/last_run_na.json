@@ -1,9 +1,9 @@
 {
  "ok": true,
- "fecha": "2026-11-29T08:18:45.406870+00:00",
+ "fecha": "2026-11-29T10:10:21.726830+00:00",
  "modo": "completo",
- "celdas": 789,
- "peticiones": 789,
+ "celdas": 775,
+ "peticiones": 775,
  "segmentos_vistos": 505600,
  "sin_nombre_en_corrida": 108,
  "total_acumulado": 96,
@@ -15,5 +15,5 @@
  "inegi_en_paralelo": 1,
  "inegi_tandas_paralelas": 0,
  "inegi_paralelo_apagado": "",
- "minutos": 105.2
+ "minutos": 103.4
 }
