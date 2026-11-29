@@ -88,7 +88,7 @@
   const permalink=r=>`https://www.waze.com/editor?env=row&lat=${r.lat}&lon=${r.lon}&zoomLevel=17&segments=${r.id}`;
   const fechaDe=v=>v.includes('T')?new Date(v+':00Z'):new Date(v+'T12:00:00Z');
   // cada segmento llega como lista: id, lat, lon, tipo, falta (1=A→B, 2=B→A, 3=los dos), sentidos, ciudad, nombre
-  const aObj=d=>(d.segmentos||[]).map(f=>({id:f[0],lat:f[1],lon:f[2],rt:f[3],f:f[4],s:f[5],ciudad:f[6],nombre:f[7]}));
+  const aObj=d=>(d.segmentos||[]).map(f=>({id:f[0],lat:f[1],lon:f[2],rt:f[3],f:f[4],s:f[5],ciudad:f[6],nombre:f[7],ed:f[9],ef:f[10]}));
   const faltaTxt=r=>r.s===1?'Un sentido':(r.f===3?'Ambos sentidos':(r.f===1?'Sentido A→B':'Sentido B→A'));
 
   async function cargarEstado(slug){
@@ -155,9 +155,9 @@
   function pintar(){
     const total=lista.length;
     const ini=pagina*porPagina, fin=Math.min(ini+porPagina,total);
-    let html=`<table><thead><tr><th>Tipo de vía</th><th>Nombre</th><th>Ciudad</th><th>Falta en</th><th></th></tr></thead><tbody>`;
+    let html=`<table><thead><tr><th>Tipo de vía</th><th>Nombre</th><th>Ciudad</th><th>Falta en</th><th>Última edición</th><th></th></tr></thead><tbody>`;
     if(!total){
-      html+='<tr><td colspan="5" class="cargando">No hay segmentos con esos filtros. 🎉</td></tr>';
+      html+='<tr><td colspan="6" class="cargando">No hay segmentos con esos filtros. 🎉</td></tr>';
     }
     lista.slice(ini,fin).forEach(r=>{
       const vis=visitados.has(String(r.id));
@@ -173,6 +173,7 @@
         <td>${r.nombre||'<span class="chip">sin nombre</span>'}${r.est?' <span class="chip">'+r.est+'</span>':''}</td>
         <td>${r.ciudad||'<span class="chip">sin ciudad</span>'}</td>
         <td style="white-space:nowrap">${faltaTxt(r)}</td>
+        <td>${window.ultEd?ultEd(r):''}</td>
         <td><a class="wme${vis?' hecho':''}" data-id="${r.id}" target="wme" href="${permalink(r)}">${vis?'✓ Abierto':'Abrir en WME'}</a>${vis?`<span class="quitar" data-quitar="${r.id}" title="Desmarcar">✕</span>`:''}</td></tr>`;
     });
     html+='</tbody></table>';

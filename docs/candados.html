@@ -449,13 +449,13 @@
   var conEstado=function(){return slugSel==='__todos';};
 
   function tablaSegs(l,enGrupo){
-    var html='<table><thead><tr><th>Vía</th>'+(enGrupo?'':'<th>Ciudad</th>')+'<th>Candado</th><th class="o-m">Revisado</th><th></th></tr></thead><tbody>';
-    if(!l.length)html+='<tr><td colspan="5" class="cargando">No hay segmentos con esos filtros.</td></tr>';
+    var html='<table><thead><tr><th>Vía</th>'+(enGrupo?'':'<th>Ciudad</th>')+'<th>Candado</th><th class="o-m">Última edición</th><th class="o-m">Escaneado</th><th></th></tr></thead><tbody>';
+    if(!l.length)html+='<tr><td colspan="6" class="cargando">No hay segmentos con esos filtros.</td></tr>';
     l.forEach(function(r){
       html+='<tr class="t'+r.rt+(visitados[String(r.id)]?' visitado':'')+'"><td>'+(r.nombre?esc(r.nombre):'<span class="chip">sin nombre</span>')+
         '<div class="tipo">'+esc(tipoNombre(r.rt))+'</div></td>'+
         (enGrupo?'':'<td>'+(r.ciudad?esc(r.ciudad):'<span class="chip">sin ciudad</span>')+(conEstado()?'<div class="ciudad">'+esc(r.est)+'</div>':'')+'</td>')+
-        '<td>'+candado(r.lk,r.lk,r.req)+'</td><td class="o-m" style="white-space:nowrap">'+revisado(r)+'</td>'+
+        '<td>'+candado(r.lk,r.lk,r.req)+'</td><td class="o-m">'+(window.ultEd?ultEd(r):'')+'</td><td class="o-m" style="white-space:nowrap">'+revisado(r)+'</td>'+
         '<td class="acc">'+acciones(r)+'</td></tr>';
     });
     return html+'</tbody></table>';
@@ -517,7 +517,7 @@
       return json(DATOS+e.slug+'.json').then(function(d){
         return Object.keys(d.segmentos||{}).map(function(k){
           var s=d.segmentos[k];
-          return {id:s.id,lat:s.lat,lon:s.lon,rt:s.rt,lk:s.lk,req:s.req,ciudad:s.ciudad||'',nombre:s.nombre||'',v:s.v,r:s.r,est:e.estado,
+          return {id:s.id,lat:s.lat,lon:s.lon,rt:s.rt,lk:s.lk,req:s.req,ciudad:s.ciudad||'',nombre:s.nombre||'',v:s.v,r:s.r,ed:s.ed,ef:s.ef,est:e.estado,
             txt:(s.id+' '+(s.nombre||'')+' '+(s.ciudad||'')).toLowerCase()};
         });
       }).catch(function(){return null;});

@@ -284,9 +284,9 @@
     // el encabezado de fecha ordena la lista con un clic (▼ reciente, ▲ antiguo)
     const ordAct=$('sel-orden').value;
     const flecha=ordAct==='rec'?' <span class="flecha">▼</span>':(ordAct==='ant'?' <span class="flecha">▲</span>':'');
-    let html=`<table><thead><tr><th>Tipo de vía</th><th>Ciudad</th><th>Nombre sugerido</th><th class="orden" title="Clic para ordenar por fecha de escaneo">Revisado${flecha}</th><th></th></tr></thead><tbody>`;
+    let html=`<table><thead><tr><th>Tipo de vía</th><th>Ciudad</th><th>Nombre sugerido</th><th>Última edición</th><th class="orden" title="Clic para ordenar por fecha de escaneo">Escaneado${flecha}</th><th></th></tr></thead><tbody>`;
     if(!total){
-      html+='<tr><td colspan="5" class="cargando">No hay segmentos con esos filtros. 🎉</td></tr>';
+      html+='<tr><td colspan="6" class="cargando">No hay segmentos con esos filtros. 🎉</td></tr>';
     }
     lista.slice(ini,fin).forEach(r=>{
       let sug;
@@ -309,6 +309,7 @@
       html+=`<tr${vis?' class="visitado"':''}><td><span class="chip">${tipoNombre(r.rt)}</span></td>
         <td>${r.ciudad||'<span class="chip">sin ciudad</span>'}${r.est?' <span class="chip">'+r.est+'</span>':''}</td>
         <td>${sug}</td>
+        <td>${window.ultEd?ultEd(r):''}</td>
         <td class="fecha">${det}${esNuevo?' <span class="chip nuevo">nuevo</span>':''}</td>
         <td><a class="wme${vis?' hecho':''}" data-id="${r.id}" target="wme" href="${permalink(r)}">${vis?'✓ Abierto':'Abrir en WME'}</a><a class="lm" data-id="${r.id}" target="livemap" href="${permalinkLive(r)}" title="Abrir el punto en el Live Map, para informar el nombre desde ahí">Live Map</a>${vis?`<span class="quitar" data-quitar="${r.id}" title="Desmarcar">✕</span>`:''}</td></tr>`;
     });

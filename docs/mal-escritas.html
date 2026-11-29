@@ -245,6 +245,7 @@
         <td class="bien">${pinta(r.sug,r.pal,'ok')}
           <span class="copiar" data-copia="${esc(r.sug)}" title="Copiar el nombre correcto">⧉</span></td>
         <td class="ciudad">${esc(r.ciudad)||'—'}</td>
+        <td>${window.ultEd?ultEd(r):''}</td>
         <td class="fecha">${revisado(r)}</td>
         <td><a class="wme ${hecho?'hecho':''}" href="${permalink(r)}" target="wme">Abrir</a>
           ${hecho?'<span class="quitar" title="Marcar como pendiente">↺</span>':''}</td>
@@ -254,7 +255,7 @@
     const ordAct=$('sel-orden').value;
     const flecha=ordAct==='rec'?' <span class="flecha">▼</span>':(ordAct==='ant'?' <span class="flecha">▲</span>':'');
     $('contenido').innerHTML=`<table><thead><tr>
-        <th>Como está escrita</th><th>Como debería estar</th><th>Ciudad</th><th class="orden" title="Clic para ordenar por fecha de escaneo">Revisado${flecha}</th><th></th>
+        <th>Como está escrita</th><th>Como debería estar</th><th>Ciudad</th><th>Última edición</th><th class="orden" title="Clic para ordenar por fecha de escaneo">Escaneado${flecha}</th><th></th>
       </tr></thead><tbody>${filas}</tbody></table>`;
     const thOrden=$('contenido').querySelector('th.orden');
     if(thOrden) thOrden.addEventListener('click',()=>{  // reciente -> antiguo -> por nombre

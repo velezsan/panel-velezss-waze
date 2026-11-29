@@ -205,9 +205,9 @@
   function pintar(){
     const total=lista.length;
     const ini=pagina*porPagina, fin=Math.min(ini+porPagina,total);
-    let html=`<table><thead><tr><th>Nombre</th><th>Tipo</th><th>Ciudad</th><th>Candado</th><th>Revisado</th><th></th></tr></thead><tbody>`;
+    let html=`<table><thead><tr><th>Nombre</th><th>Tipo</th><th>Ciudad</th><th>Candado</th><th>Última edición</th><th>Escaneado</th><th></th></tr></thead><tbody>`;
     if(!total){
-      html+='<tr><td colspan="6" class="cargando">No hay places con esos filtros. 🎉</td></tr>';
+      html+='<tr><td colspan="7" class="cargando">No hay places con esos filtros. 🎉</td></tr>';
     }
     lista.slice(ini,fin).forEach(r=>{
       const vis=visitados.has(String(r.id));
@@ -224,6 +224,7 @@
         <td><span class="chip">${esc(cat(r))||'—'}</span></td>
         <td>${esc(r.ciudad)||'<span class="chip">sin ciudad</span>'}</td>
         <td class="lk">${r.lk||'—'}</td>
+        <td>${window.ultEd?ultEd(r):''}</td>
         <td style="white-space:nowrap">${det}${esNuevo?' <span class="chip nuevo">nuevo</span>':''}</td>
         <td><a class="wme${vis?' hecho':''}" data-id="${esc(r.id)}" target="wme" href="${permalink(r)}">${vis?'✓ Abierto':'Abrir en WME'}</a>${vis?`<span class="quitar" data-quitar="${esc(r.id)}" title="Desmarcar">✕</span>`:''}</td></tr>`;
     });
