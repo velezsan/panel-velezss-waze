@@ -1034,6 +1034,20 @@ CHAMPS_MX = {
     "gwm_", "hector_hf",
 }
 VENTANA_CHAMPS_DIAS = 60
+# La página de editores cuenta a todos, pero solo publica a los que más editaron
+# (y siempre a los Local Champs): así el archivo no crece con cada usuario nuevo.
+TOP_EDITORES = 50
+TOP_EDITORES_ESTADO = 25
+
+
+def editores_a_publicar(seg, places, cuantos):
+    """Usuarios que salen en la página: los `cuantos` con más ediciones y los Local Champs."""
+    puntos = {}
+    for _tabla in (seg, places):
+        for _u, _n in _tabla.items():
+            puntos[_u] = puntos.get(_u, 0) + _n
+    orden = sorted(puntos, key=lambda u: (-puntos[u], u.lower()))
+    return set(orden[:cuantos]) | {u for u in puntos if u.lower() in CHAMPS_MX}
 _champs_celda = {}  # userName -> ids de segmentos editados (se vacía por celda)
 _champs_places_celda = {}  # userName -> ids de places editados (se vacía por celda)
 # lo mismo pero sabiendo el estado: (estado según Waze, userName) -> ids
@@ -1381,13 +1395,13 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
     cities = {c.get("id"): c for c in _objetos(data, "cities")}
     states = {s.get("id"): s for s in _objetos(data, "states")}
 
-    # conteo de ediciones recientes de los Local Champs (cualquier tipo de vía)
+    # conteo de ediciones recientes de cada editor (cualquier tipo de vía)
     usuarios = {u.get("id"): (u.get("userName") or "") for u in _objetos(data, "users")}
     corte = (time.time() - VENTANA_CHAMPS_DIAS * 86400) * 1000
     for seg in segs:
         if (seg.get("updatedOn") or 0) >= corte:
             un = usuarios.get(seg.get("updatedBy"), "")
-            if un and un.lower() in CHAMPS_MX:
+            if un:
                 _champs_celda.setdefault(un, set()).add(seg.get("id"))
                 _edo_ch = _ciudad_estado(seg, streets, cities, states)[2]
                 _champs_edo_celda.setdefault((_edo_ch, un), set()).add(seg.get("id"))
@@ -1397,7 +1411,7 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
         for ven in _objetos(data, "venues"):
             if (ven.get("updatedOn") or 0) >= corte:
                 un_pl = usuarios.get(ven.get("updatedBy"), "")
-                if un_pl and un_pl.lower() in CHAMPS_MX:
+                if un_pl:
                     _champs_places_celda.setdefault(un_pl, set()).add(ven.get("id"))
                     _edo_pl = _ciudad_estado({"primaryStreetID": ven.get("streetID")},
                                              streets, cities, states)[2]
@@ -2308,14 +2322,20 @@ def main():
         for _m in champs_places_info.values():
             for _k, _v in _m.items():
                 tot_places[_k] = tot_places.get(_k, 0) + _v
+        _pub = editores_a_publicar(tot_champs, tot_places, TOP_EDITORES)
         save_json(os.path.join(DATA_DIR, "champs.json"), {
             "actualizado": datetime.now(timezone.utc).isoformat(),
             "ventana_dias": VENTANA_CHAMPS_DIAS,
             "celdas_con_ediciones": len(champs_info),
             "porcentaje_pais": progreso.get("porcentaje"),
-            "totales": tot_champs,
-            "places": tot_places,
+            "totales": {u: n for u, n in tot_champs.items() if u in _pub},
+            "places": {u: n for u, n in tot_places.items() if u in _pub},
             "celdas_con_places": len(champs_places_info),
+            # lo que la lista corta deja fuera, en números
+            "champs": sorted(CHAMPS_MX),
+            "editores": len(set(tot_champs) | set(tot_places)),
+            "total_seg": sum(tot_champs.values()),
+            "total_places": sum(tot_places.values()),
         }, compact=True)
         # lo mismo por estado, para las subpáginas de Local Champs. Las celdas
         # recorridas con este código traen el estado exacto de cada edición;
@@ -2343,12 +2363,22 @@ def main():
                     _d = champs_por_edo.setdefault(_est, {"seg": {}, "places": {}})[_clave]
                     for _u, _n in _usuarios.items():
                         _d[_u] = _d.get(_u, 0) + _n
+        _edos_pub = {}
+        for _est, _d in champs_por_edo.items():
+            _pub = editores_a_publicar(_d["seg"], _d["places"], TOP_EDITORES_ESTADO)
+            _edos_pub[_est] = {
+                "seg": {u: n for u, n in _d["seg"].items() if u in _pub},
+                "places": {u: n for u, n in _d["places"].items() if u in _pub},
+                "editores": len(set(_d["seg"]) | set(_d["places"])),
+                "total_seg": sum(_d["seg"].values()),
+                "total_places": sum(_d["places"].values()),
+            }
         save_json(os.path.join(DATA_DIR, "champs-estados.json"), {
             "actualizado": datetime.now(timezone.utc).isoformat(),
             "ventana_dias": VENTANA_CHAMPS_DIAS,
             "celdas_exactas": celdas_exactas,
             "celdas_aproximadas": celdas_aprox,
-            "estados": {k: champs_por_edo[k] for k in sorted(champs_por_edo)},
+            "estados": {k: _edos_pub[k] for k in sorted(_edos_pub)},
         }, compact=True)
         # panel de candados bajos: reagrupar por estado
         cand_por_estado = {}
