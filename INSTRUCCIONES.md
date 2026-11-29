@@ -77,7 +77,7 @@ Al final tendrás una página pública que se actualiza sola todos los días.
 Sí. Edita `scanner/config.json` (en GitHub: abre el archivo → ícono de lápiz)
 y cambia `bbox` por las coordenadas de tu zona
 `[lon_oeste, lat_sur, lon_este, lat_norte]`. Borra también el archivo
-`state/scan_state.json` para que empiece de cero.
+`state/scan_state.json.gz` para que empiece de cero.
 
 **¿Cómo cambio la hora o frecuencia?**
 Edita `.github/workflows/escaneo.yml`, línea del `cron`. Está en hora UTC
