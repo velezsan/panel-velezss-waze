@@ -1113,9 +1113,13 @@ def cargar_ancho():
     return info
 
 
-# Cómo se reconoce una caseta por su nombre, y qué otros nombres delatan peaje
-_RE_CASETA = re.compile(r"\bcasetas?\b|\bplaza de cobro\b", re.I)
-_RE_NOMBRE_PEAJE = re.compile(r"\bcasetas?\b|\bplaza de cobro\b|\btelepeaje\b|\bpeaje\b", re.I)
+# Cómo se reconoce una caseta de cobro por su nombre. "Caseta" a secas no basta:
+# así se llaman también las casetas de vigilancia de los fraccionamientos.
+_RE_CASETA_COBRO = re.compile(r"\bcasetas? de (?:cobro|peaje|cuota)\b|\bplaza de cobro\b", re.I)
+_RE_CASETA = re.compile(r"\bcasetas?\b", re.I)
+# nombres que por sí solos meten un segmento a la lista aunque no esté marcado
+_RE_NOMBRE_PEAJE = re.compile(
+    r"\bcasetas? de (?:cobro|peaje|cuota)\b|\bplaza de cobro\b|\btelepeaje\b|\bpeaje\b", re.I)
 # hasta dónde se busca el place "Caseta…" que le da nombre a un segmento de peaje
 RADIO_CASETA_M = 300
 
@@ -1500,13 +1504,17 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
         }
         # nombre de la caseta: el del propio segmento si se llama así; si no,
         # el del place "Caseta…" que quede cerca
-        caseta_p = nombre_p if _RE_CASETA.search(nombre_p) else ""
+        # ("Caseta X" a secas solo vale si el segmento sí es de peaje o tiene pases)
+        caseta_p = nombre_p if (_RE_CASETA_COBRO.search(nombre_p)
+                                or ((pj or subs) and _RE_CASETA.search(nombre_p))) else ""
         if not caseta_p and PEDIR_PLACES:
             if _casetas_pl is None:
                 _casetas_pl = []
                 for _v in _objetos(data, "venues"):
                     _nv = (_v.get("name") or "").strip()
-                    if _nv and _RE_CASETA.search(_nv):
+                    if _nv and (_RE_CASETA_COBRO.search(_nv)
+                                or (_RE_CASETA.search(_nv) and "JUNCTION_INTERCHANGE"
+                                    in (_v.get("categories") or []))):
                         _lv, _av = centro_geometria(_v.get("geometry"))
                         if _lv is not None:
                             _casetas_pl.append((_lv, _av, _nv))
