@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
 <title>Bloqueo bajo · velezss NA</title>
 <style>
   :root{
@@ -12,32 +13,145 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
        background:var(--bg);color:var(--text);line-height:1.45}
-  header{padding:24px 20px 8px;max-width:1100px;margin:0 auto}
-  h1{margin:0 0 4px;font-size:1.3rem;font-weight:700}
-  .sub{color:var(--muted);font-size:.92rem;margin:0}
-  .sub a{color:var(--accent);text-decoration:none}
-  main{max-width:1100px;margin:0 auto;padding:14px 20px 60px}
-  .controls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;align-items:center}
-  select{background:var(--panel2);color:var(--text);border:1px solid var(--line);
-         border-radius:8px;padding:8px 10px;font-size:.92rem;min-width:150px}
+  a{color:var(--accent)}
+  /* ---- encabezado ---- */
+  body.candado header.hero{max-width:1100px;margin:0 auto;padding:40px 20px 6px;display:grid;
+    grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:center}
+  body.candado h1{font-size:clamp(1.7rem,3.4vw,2.35rem);line-height:1.08;letter-spacing:-.03em;margin:0 0 10px;font-weight:800}
+  body.candado .hero .sub{color:var(--muted);font-size:1rem;margin:0;max-width:52ch}
+  body.candado .hero .sub a{text-decoration:none;font-weight:600;white-space:nowrap}
+  .cobertura{display:flex;align-items:center;gap:18px;background:linear-gradient(160deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:18px;padding:16px 18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -18px rgba(0,0,0,.8)}
+  .anillo-caja{position:relative;flex:none;width:112px;height:112px}
+  .anillo{width:112px;height:112px;transform:rotate(-90deg)}
+  .anillo circle{fill:none;stroke-width:11}
+  .anillo .fondo{stroke:#0e1422}
+  .anillo-caja .centro{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 16px}
+  .anillo-caja .centro b{font-size:1.3rem;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .anillo-caja .centro span{color:var(--muted);font-size:.64rem;line-height:1.15;margin-top:4px}
+  .cob-datos{flex:1;min-width:0}
+  .cob-datos .l{color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cob-datos .fila{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding:3px 0;color:var(--muted)}
+  .cob-datos .fila b{color:var(--text);font-variant-numeric:tabular-nums}
+  .cob-datos .pie{color:var(--muted);font-size:.78rem;margin-top:8px;padding-top:8px;border-top:1px solid rgba(42,53,80,.8)}
+  .cob-datos .pie b{color:var(--text);font-weight:600}
+  body.candado main{max-width:1100px;margin:0 auto;padding:4px 20px 90px}
+  body.candado .bloque{margin-top:30px}
+  /* ---- tipo de vía: fichas que filtran ---- */
+  .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+  .tile{display:flex;align-items:center;gap:11px;padding:13px 12px;border-radius:16px;cursor:pointer;text-align:left;
+    color:var(--text);font:inherit;background:linear-gradient(165deg,var(--panel2) 0%,var(--panel) 55%);
+    border:1px solid var(--line);--tono:#c3cde0;--suave:rgba(147,160,184,.14);
+    transition:transform .16s,border-color .16s,box-shadow .16s,background .16s;min-width:0}
+  .tile:hover{transform:translateY(-2px);border-color:var(--tono)}
+  .tile .ico,.g-ico{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:.82rem;
+    font-weight:800;letter-spacing:-.01em;color:var(--tono);background:var(--suave);border:1px solid rgba(255,255,255,.05)}
+  .tile .ico.e{font-size:1.1rem}
+  .tile .tx{min-width:0}
+  .tile b{display:block;font-size:1.3rem;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:var(--tono);font-variant-numeric:tabular-nums}
+  .tile .tx span{display:block;color:var(--muted);font-size:.78rem;line-height:1.25;margin-top:2px}
+  /* un color por tipo de vía, el mismo en toda la página */
+  .tile.t3,.t3{--tono:#b693ff;--suave:rgba(182,147,255,.15)}
+  .tile.t6,.t6{--tono:#ffb454;--suave:rgba(255,180,84,.15)}
+  .tile.t7,.t7{--tono:#f0d264;--suave:rgba(240,210,100,.14)}
+  .tile.t4,.t4{--tono:#9fb0cc;--suave:rgba(159,176,204,.15)}
+  .tile.t2,.t2{--tono:#4da3ff;--suave:rgba(77,163,255,.14)}
+  .tile.on{border-color:var(--tono);background:linear-gradient(165deg,var(--suave),var(--panel) 70%);
+    box-shadow:0 0 0 1px var(--suave),0 14px 30px -20px rgba(0,0,0,.9)}
+  .tile.on .tx span{color:var(--text)}
+  /* ---- estados ---- */
+  .estados{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .edo{display:flex;flex-direction:column;gap:8px;padding:11px 14px 12px;border-radius:14px;cursor:pointer;text-align:left;
+    color:var(--text);font:inherit;background:var(--panel);border:1px solid var(--line);min-width:0;
+    transition:transform .16s,border-color .16s,background .16s}
+  .edo:hover{transform:translateY(-2px);border-color:var(--accent2)}
+  .edo .cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .edo .nom{font-weight:650;font-size:.94rem;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .edo .n{color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums}
+  .edo .barra{height:5px;border-radius:99px;background:#0e1422;border:1px solid rgba(42,53,80,.8);overflow:hidden}
+  .edo .barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4f9e5f,#7fd18c);
+    transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .edo.todo .nom{color:var(--accent2)}
+  .edo.cero{opacity:.45}
+  .edo.on{border-color:var(--accent2);background:rgba(127,209,140,.09)}
+  .edo.on .n{color:var(--text)}
+  .estados.plegado{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .estados.plegado .edo{flex:0 1 270px}
+  .cambiar{background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 14px;
+    font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;transition:border-color .15s,color .15s}
+  .cambiar:hover{border-color:var(--accent2);color:var(--accent2)}
+  /* ---- barra de filtros ---- */
+  .filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border-radius:16px;
+    background:rgba(23,30,46,.72);border:1px solid var(--line)}
+  .filtros select{background-color:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+    padding:0 34px 0 12px;font-size:.92rem;min-width:150px;flex:0 1 auto;max-width:100%}
+  .filtros input[type=search]{background-color:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+    padding:8px 10px;font-size:.92rem;flex:1 1 180px;min-width:150px}
+  .vista{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel2);margin-left:auto;flex:none}
+  .vista button{background:none;border:0;color:var(--muted);font:inherit;font-size:.88rem;font-weight:600;
+      padding:9px 14px;cursor:pointer;transition:color .15s,background .15s}
+  .vista button:hover{color:var(--text)}
+  .vista button.on{background:var(--accent);color:#06121f}
+  .resumen{color:var(--muted);font-size:.86rem;margin:12px 2px 14px}
+  .resumen b{color:var(--text);font-weight:600}
+  /* ---- tarjetas por vía ---- */
+  .grupos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .grupo{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;overflow:hidden;
+    padding:16px 18px 14px 20px;border-radius:16px;border:1px solid var(--line);
+    background:linear-gradient(165deg,var(--panel2) 0%,var(--panel) 55%);
+    box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -18px rgba(0,0,0,.8);
+    transition:border-color .16s,opacity .16s}
+  .grupo::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tono)}
+  .grupo:hover{border-color:#3b4b72}
+  .grupo.abierto{grid-column:1/-1}
+  .grupo.visto:not(.abierto){opacity:.55}
+  .g-cab{display:flex;align-items:flex-start;gap:12px}
+  .g-nom{flex:1;min-width:0}
+  .g-tit{font-weight:700;font-size:1.02rem;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .g-tit small{color:var(--muted);font-weight:500;font-size:.78rem;margin-left:6px;white-space:nowrap}
+  .g-sub{color:var(--muted);font-size:.84rem;margin-top:3px;line-height:1.4}
+  .g-sub .et{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--tono);margin-right:6px}
+  .g-frac{flex:none;text-align:right;line-height:1}
+  .g-frac b{font-size:1.55rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .g-frac span{display:block;color:var(--muted);font-size:.7rem;margin-top:4px}
+  /* candado: los niveles que ya tiene (naranja) y los que le faltan (verde punteado) */
+  .lk{display:inline-flex;align-items:center;gap:9px;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+  .lk .esc{display:inline-flex;gap:3px}
+  .lk .esc i{width:13px;height:13px;border-radius:4px;border:1.5px solid #33415f}
+  .lk .esc i.a{background:var(--warn);border-color:var(--warn)}
+  .lk .esc i.f{border-color:var(--accent2);border-style:dashed;background:rgba(127,209,140,.12)}
+  .lk b{color:var(--warn)}
+  .lk em{font-style:normal;color:var(--muted);font-weight:500}
+  .lk span.req{color:var(--accent2)}
+  .g-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:12px;border-top:1px solid rgba(42,53,80,.8)}
+  .g-acc .lk{margin-right:auto;padding-right:8px}
+  .ver{background:none;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:6px 11px;
+       font:inherit;font-size:.84rem;cursor:pointer;transition:border-color .15s,color .15s}
+  .ver:hover{border-color:var(--accent);color:var(--accent)}
+  .g-segs,.t-scroll{overflow-x:auto}
+  .g-segs table{font-size:.88rem;background:rgba(15,20,32,.55);box-shadow:none}
+  /* ---- tabla y piezas comunes ---- */
   table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
         border-radius:12px;overflow:hidden;font-size:.92rem}
-  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
-  th{background:var(--panel2);color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{background:var(--panel2);color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
   tr:last-child td{border-bottom:none}
   a.wme{display:inline-block;background:var(--accent);color:#08131f;font-weight:600;
         padding:5px 11px;border-radius:7px;text-decoration:none;font-size:.85rem;white-space:nowrap}
   a.wme:hover{filter:brightness(1.1)}
   tr.visitado td{opacity:.45}
   a.wme.hecho{background:var(--accent2)}
-  .quitar{color:var(--muted);cursor:pointer;margin-left:7px;font-size:.85rem}
+  .quitar{color:var(--muted);cursor:pointer;margin-left:2px;font-size:.85rem;padding:4px}
   .quitar:hover{color:var(--text)}
   .chip{display:inline-block;background:#243049;border-radius:6px;padding:2px 8px;font-size:.8rem;color:var(--muted)}
   .chip.nuevo{background:#1e3a24;color:#7fd18c}
-  .lk{font-variant-numeric:tabular-nums;white-space:nowrap}
-  .lk b{color:var(--warn)}
-  .lk span{color:var(--accent2)}
-  .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:16px 0}
+  .tipo{color:var(--tono);font-size:.8rem;font-weight:600;margin-top:2px}
+  .ciudad{color:var(--muted);font-size:.85rem;margin-top:2px}
+  .acc{white-space:nowrap;text-align:right}
+  .pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:16px 0}
   .pager button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
         border-radius:8px;padding:7px 14px;cursor:pointer;font-size:.9rem}
   .pager button:disabled{opacity:.4;cursor:default}
@@ -45,205 +159,465 @@
         padding:7px 6px;width:64px;font-size:.9rem;text-align:center}
   .pager #pg-total{color:var(--muted);font-size:.9rem}
   .cargando{color:var(--muted);padding:40px;text-align:center}
-  .nota{color:var(--muted);font-size:.85rem;margin-top:12px}
+  .vacio{border:1px dashed var(--line);border-radius:16px;color:var(--muted);padding:44px 20px;text-align:center}
+  @media (max-width:1000px){
+    .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:900px){
+    body.candado header.hero{grid-template-columns:1fr;padding-top:28px;gap:18px}
+    .estados{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grupos{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    body.candado header.hero,body.candado main{padding-left:14px;padding-right:14px}
+    .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .estados{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .estados.plegado .edo{flex:1 1 100%}
+    .filtros select{flex:1 1 140px;min-width:0}
+    .vista{margin-left:0;width:100%}
+    .vista button{flex:1}
+    .o-m,td .lk .esc{display:none}
+    th,td{padding:9px 8px}
+    .cobertura{gap:14px}
+  }
 </style>
 <link rel="stylesheet" href="../estilo.css">
 <script src="../barra.js" defer></script>
 </head>
-<body>
-<header>
-  <h1>🔒 Segmentos con bloqueo bajo</h1>
-  <p class="sub">Vías importantes con candado por debajo del estándar de México ·
-    <a href="index.html">← Volver al panel</a></p>
+<body class="candado">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Servidor NA · Frontera</div>
+    <h1>Bloqueo bajo</h1>
+    <p class="sub">Vías importantes con el candado por debajo del estándar de México.
+      <a href="index.html">← Volver al panel</a></p>
+  </div>
+  <div class="cobertura">
+    <div class="anillo-caja">
+      <svg class="anillo" viewBox="0 0 120 120" role="img" aria-label="Reparto por tipo de vía">
+        <circle class="fondo" cx="60" cy="60" r="50"/><g id="anillo-arcos"></g>
+      </svg>
+      <div class="centro"><b id="cob-may">—</b><span>carreteras y rampas</span></div>
+    </div>
+    <div class="cob-datos">
+      <div class="l" id="cob-titulo">Toda la franja</div>
+      <div class="fila"><span>Segmentos</span><b id="cob-segs">—</b></div>
+      <div class="fila"><span>Avenidas principales</span><b id="cob-av">—</b></div>
+      <div class="fila"><span>Nuevos (48 h)</span><b id="cob-nuevos">—</b></div>
+      <div class="pie">Actualizado <b id="cob-fecha">—</b></div>
+    </div>
+  </div>
 </header>
 <main>
-  <div class="controls">
-    <select id="sel-estado"><option value="">Elige un estado…</option></select>
-    <select id="sel-tipo" style="display:none"><option value="">Todos los tipos</option></select>
-    <select id="sel-fecha" style="display:none"><option value="">Todas las fechas</option></select>
-    <span class="chip" id="resumen-chip" style="display:none"></span>
-  </div>
-  <div id="contenido"><div class="cargando">Cargando datos…</div></div>
-  <div class="pager" id="pager" style="display:none">
-    <button id="pg-first" title="Primera página">«</button>
-    <button id="pg-prev">← Anterior</button>
-    <span id="pg-info"></span>
-    <input type="number" id="pg-num" min="1" value="1" title="Escribe la página y presiona Enter">
-    <span id="pg-total"></span>
-    <button id="pg-next">Siguiente →</button>
-    <button id="pg-last" title="Última página">»</button>
-  </div>
+  <section class="bloque">
+    <h2>Tipo de vía</h2>
+    <div class="tiles" id="tarjetas"></div>
+  </section>
+  <section class="bloque verde">
+    <h2>Estado</h2>
+    <div class="estados" id="estados"><div class="vacio" style="grid-column:1/-1">Cargando…</div></div>
+  </section>
+  <section class="bloque naranja" id="sec-lista" style="display:none">
+    <h2>Vías y segmentos</h2>
+    <div class="filtros" id="controles" style="display:none">
+      <select id="sel-dif" aria-label="Cuánto le falta">
+        <option value="">Cualquier candado</option>
+        <option value="1">Le falta 1 nivel</option>
+        <option value="2">Le faltan 2 niveles</option>
+        <option value="3">Le faltan 3 o más</option>
+      </select>
+      <select id="sel-fecha" aria-label="Fecha"><option value="">Todas las fechas</option></select>
+      <select id="sel-orden" aria-label="Orden">
+        <option value="">Orden: más lejos del estándar</option>
+        <option value="n">Orden: más segmentos</option>
+        <option value="ciudad">Orden: ciudad y nombre</option>
+      </select>
+      <input type="search" id="buscar" placeholder="Buscar calle o ciudad…">
+      <div class="vista"><button data-v="grupo">Por vía</button><button data-v="seg">Por segmento</button></div>
+    </div>
+    <div class="resumen" id="resumen-chip"></div>
+    <div id="contenido"></div>
+    <div class="pager" id="pager" style="display:none">
+      <button id="pg-first" title="Primera página">«</button>
+      <button id="pg-prev">← Anterior</button>
+      <span id="pg-info"></span>
+      <input type="number" id="pg-num" min="1" value="1" title="Escribe la página y presiona Enter">
+      <span id="pg-total"></span>
+      <button id="pg-next">Siguiente →</button>
+      <button id="pg-last" title="Última página">»</button>
+    </div>
+  </section>
 </main>
 <script>
 (function(){
-  const $=id=>document.getElementById(id);
-  const fmt=n=>n.toLocaleString('es-MX');
-  let indice=null, datos=null, lista=[], pagina=0, porPagina=100;
+  var DATOS='../data-na/candados/', ENV='usa', LLAVE='svs_visitados_cand_na', TODO='Toda la franja';
+  var $=function(id){return document.getElementById(id);};
+  var fmt=function(n){return Number(n||0).toLocaleString('es-MX');};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  // tipos de vía que se revisan, del más importante al menos, con su color
+  var TIPOS=[3,6,7,4,2], COLOR={3:'#b693ff',6:'#ffb454',7:'#f0d264',4:'#9fb0cc',2:'#4da3ff'};
+  var REQ={3:5,6:4,7:3,4:4,2:2};
+  // hasta dónde se junta una vía en una sola tarjeta, y cuánto cabe en un enlace de WME
+  var CERCA={2:1,4:1,3:5,6:5,7:5}, TRAMO={2:5,4:5,3:20,6:20,7:20}, MAX_SEGS=50;
 
-  let visitados=new Set();
-  try{visitados=new Set(JSON.parse(localStorage.getItem('svs_visitados_cand_na')||'[]'));}catch(e){}
-  function guardar(){try{localStorage.setItem('svs_visitados_cand_na',JSON.stringify([...visitados]));}catch(e){}}
+  var indice=null, slugSel='', token=0, cargado=false;
+  var todos=[], lista=[], grupos=[], pagina=0;
+  var tipoSel='', vista='grupo', abiertos={}, verEstados=true;
+  var POR_PAG={seg:100,grupo:40};
+  var visitados={};
+  try{JSON.parse(localStorage.getItem(LLAVE)||'[]').forEach(function(x){visitados[x]=1;});}catch(e){}
+  var guardar=function(){try{localStorage.setItem(LLAVE,JSON.stringify(Object.keys(visitados)));}catch(e){}};
+  try{var v0=localStorage.getItem(LLAVE+'_vista');if(v0==='seg'||v0==='grupo')vista=v0;}catch(e){}
+  var tipoNombre=function(rt){return (indice&&indice.tipos&&indice.tipos[String(rt)])||('Tipo '+rt);};
+  var permalink=function(r){return 'https://www.waze.com/editor?env='+ENV+'&lat='+r.lat+'&lon='+r.lon+'&zoomLevel=17&segments='+r.id;};
+  var fechaDe=function(v){return v.indexOf('T')!==-1?new Date(v+':00Z'):new Date(v+'T12:00:00Z');};
+  var esNuevo=function(r){return !!r.v&&(Date.now()-fechaDe(r.v).getTime())<48*3600*1000;};
 
-  const tipoNombre=rt=>(indice&&indice.tipos&&indice.tipos[String(rt)])||('Tipo '+rt);
-  const permalink=r=>`https://www.waze.com/editor?env=usa&lat=${r.lat}&lon=${r.lon}&zoomLevel=17&segments=${r.id}`;
-  const fechaDe=v=>v.includes('T')?new Date(v+':00Z'):new Date(v+'T12:00:00Z');
-
-  async function cargarEstado(slug){
-    if(!slug){$('contenido').innerHTML='<div class="cargando">Elige un estado para ver sus segmentos con candado bajo.</div>';$('pager').style.display='none';$('sel-tipo').style.display='none';$('sel-fecha').style.display='none';return;}
-    $('contenido').innerHTML='<div class="cargando">Cargando segmentos…</div>';
-    const tPrev=$('sel-tipo').value, fPrev=$('sel-fecha').value;
-    try{
-      if(slug==='__todos'){
-        const listas=await Promise.all(indice.estados.map(async e=>{
-          try{
-            const r=await fetch('../data-na/candados/'+e.slug+'.json',{cache:'no-store'});
-            const d=await r.json();
-            return Object.values(d.segmentos||{}).map(s=>({...s,est:e.estado}));
-          }catch(_){return [];}
-        }));
-        const segs={};
-        listas.flat().forEach(s=>{segs[s.id]=s;});
-        datos={segmentos:segs};
-      }else{
-        const r=await fetch('../data-na/candados/'+slug+'.json',{cache:'no-store'});
-        datos=await r.json();
-      }
-    }catch(e){
-      $('contenido').innerHTML='<div class="cargando">No se pudo cargar este estado.</div>';
-      return;
+  // ---------- filtros
+  function pasa(r,sin){
+    if(sin!=='tipo'&&tipoSel&&String(r.rt)!==tipoSel)return false;
+    var d=$('sel-dif').value, f=$('sel-fecha').value;
+    if(d){var falta=r.req-r.lk;if(d==='3'?falta<3:String(falta)!==d)return false;}
+    if(f){
+      var marca=r.r||r.v;
+      if(f==='sinfecha'){if(marca)return false;}
+      else if(f==='nuevos'){if(!esNuevo(r))return false;}
+      else if(!marca||marca.slice(0,10)!==f)return false;
     }
-    const regs=Object.values(datos.segmentos||{});
-    const tipos=[...new Set(regs.map(r=>r.rt))].sort((a,b)=>a-b);
-    $('sel-tipo').innerHTML='<option value="">Todos los tipos</option>'+tipos.map(t=>`<option value="${t}">${tipoNombre(t)}</option>`).join('');
-    $('sel-tipo').style.display='inline-block';
-    const fechas=[...new Set(regs.map(r=>(r.r||r.v||'').slice(0,10)).filter(Boolean))].sort().reverse();
-    const fmtDia=v=>new Date(v+'T12:00:00Z').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
-    $('sel-fecha').innerHTML='<option value="">Todas las fechas</option><option value="nuevos">Nuevos (48 h)</option>'
-      +fechas.map(v=>`<option value="${v}">${fmtDia(v)}</option>`).join('')
-      +'<option value="sinfecha">Sin fecha</option>';
-    $('sel-fecha').style.display='inline-block';
-    if([...$('sel-tipo').options].some(o=>o.value===tPrev))$('sel-tipo').value=tPrev;
-    if([...$('sel-fecha').options].some(o=>o.value===fPrev))$('sel-fecha').value=fPrev;
-    filtrar();
+    var b=$('buscar').value.trim().toLowerCase();
+    if(b&&r.txt.indexOf(b)===-1)return false;
+    return true;
+  }
+
+  // lo que se sabe del país antes de abrir un estado sale del índice
+  function delIndice(campo){
+    var o={}, hay=false;
+    ((indice&&indice.estados)||[]).forEach(function(e){
+      if(!e[campo])return;
+      hay=true;
+      if(typeof e[campo]==='number'){o.n=(o.n||0)+e[campo];return;}
+      Object.keys(e[campo]).forEach(function(k){o[k]=(o[k]||0)+e[campo][k];});
+    });
+    return hay?o:null;
+  }
+  function porTipo(l){var o={};l.forEach(function(r){o[r.rt]=(o[r.rt]||0)+1;});return o;}
+
+  function pintarResumen(){
+    var cuenta=cargado?porTipo(todos):delIndice('tipos');
+    var total=cargado?todos.length:((indice&&indice.total)||0);
+    var e=null;
+    ((indice&&indice.estados)||[]).forEach(function(x){if(x.slug===slugSel)e=x;});
+    $('cob-titulo').textContent=e?e.estado:TODO;
+    $('cob-segs').textContent=fmt(total);
+    var nuevos=cargado?todos.filter(esNuevo).length:null;
+    if(!cargado){var ni=delIndice('nuevos');if(ni)nuevos=ni.n||0;else if(indice&&indice.estados&&indice.estados.some(function(x){return 'nuevos' in x;}))nuevos=0;}
+    $('cob-nuevos').textContent=nuevos==null?'—':fmt(nuevos);
+    if(!cuenta){$('cob-av').textContent='—';$('cob-may').textContent='—';$('anillo-arcos').innerHTML='';return;}
+    var may=0;TIPOS.forEach(function(t){if(t!==2)may+=cuenta[t]||0;});
+    $('cob-av').textContent=fmt(cuenta[2]||0);
+    $('cob-may').textContent=fmt(may);
+    // anillo: cómo se reparten las carreteras y rampas
+    var C=314.16, usados=TIPOS.filter(function(t){return t!==2&&cuenta[t];}), hueco=usados.length>1?3:0, pos=0, arcos='';
+    usados.forEach(function(t){
+      var largo=Math.max(C*cuenta[t]/may-hueco,1.5);
+      arcos+='<circle cx="60" cy="60" r="50" stroke="'+COLOR[t]+'" stroke-dasharray="'+largo.toFixed(2)+' '+(C-largo).toFixed(2)+'" stroke-dashoffset="'+(-pos).toFixed(2)+'"><title>'+esc(tipoNombre(t))+': '+fmt(cuenta[t])+'</title></circle>';
+      pos+=C*cuenta[t]/may;
+    });
+    $('anillo-arcos').innerHTML=arcos;
+  }
+
+  function pintarTarjetas(){
+    var cuenta=cargado?porTipo(todos.filter(function(r){return pasa(r,'tipo');})):delIndice('tipos');
+    var total=cargado?todos.filter(function(r){return pasa(r,'tipo');}).length:((indice&&indice.total)||0);
+    var html='<button class="tile'+(tipoSel===''?' on':'')+'" data-t=""><span class="ico e" aria-hidden="true">🔒</span>'+
+      '<span class="tx"><b>'+fmt(total)+'</b><span>Todas las vías</span></span></button>';
+    TIPOS.forEach(function(t){
+      var n=cuenta?(cuenta[t]||0):null;
+      html+='<button class="tile t'+t+(tipoSel===String(t)?' on':'')+'" data-t="'+t+'" title="El candado estándar es '+REQ[t]+'">'+
+        '<span class="ico" aria-hidden="true">L'+REQ[t]+'</span>'+
+        '<span class="tx"><b>'+(n==null?'—':fmt(n))+'</b><span>'+esc(tipoNombre(t))+'</span></span></button>';
+    });
+    $('tarjetas').innerHTML=html;
+  }
+
+  function pintarEstados(){
+    if(!indice||!indice.estados)return;
+    var caja=$('estados'), plegado=!!slugSel&&!verEstados;
+    var n=function(e){return (tipoSel&&e.tipos)?(e.tipos[tipoSel]||0):e.total;};
+    var suma=0, tope=1;
+    indice.estados.forEach(function(e){suma+=n(e);tope=Math.max(tope,n(e));});
+    var tarjeta=function(slug,nombre,num,ancho,cls){
+      return '<button class="edo'+(cls?' '+cls:'')+(slug===slugSel?' on':'')+(num?'':' cero')+'" data-s="'+esc(slug)+'">'+
+        '<span class="cab"><span class="nom">'+esc(nombre)+'</span><span class="n">'+fmt(num)+'</span></span>'+
+        '<span class="barra"><i style="width:'+ancho+'%"></i></span></button>';
+    };
+    var html='';
+    if(!plegado||slugSel==='__todos')html+=tarjeta('__todos',TODO,suma,suma?100:0,'todo');
+    indice.estados.forEach(function(e){
+      if(plegado&&e.slug!==slugSel)return;
+      html+=tarjeta(e.slug,e.estado,n(e),Math.round(100*n(e)/tope),'');
+    });
+    if(plegado)html+='<button class="cambiar" id="ver-estados">Cambiar de estado</button>';
+    caja.className='estados'+(plegado?' plegado':'');
+    caja.innerHTML=html;
+  }
+
+  // ---------- agrupar por vía
+  // Una tarjeta por calle o carretera: mismo estado, ciudad, nombre y tipo, con los
+  // segmentos que quedan cerca entre sí. Las muy largas se parten en tramos que
+  // quepan en la pantalla de WME, para poder abrirlos todos de un jalón.
+  var km=function(a,b){var dy=(a.lat-b.lat)*111.3, dx=(a.lon-b.lon)*111.3*Math.cos(a.lat*Math.PI/180);return Math.sqrt(dx*dx+dy*dy);};
+  function agrupar(segs){
+    var cubetas={};
+    segs.forEach(function(r){var k=r.est+'|'+r.ciudad+'|'+r.nombre+'|'+r.rt;(cubetas[k]=cubetas[k]||[]).push(r);});
+    var out=[];
+    Object.keys(cubetas).forEach(function(k){
+      var l=cubetas[k], cerca=CERCA[l[0].rt]||1, padre=l.map(function(_,i){return i;});
+      var raiz=function(i){while(padre[i]!==i){padre[i]=padre[padre[i]];i=padre[i];}return i;};
+      l.sort(function(a,b){return a.lon-b.lon;});
+      var gradoLon=111.3*Math.cos(l[0].lat*Math.PI/180);
+      for(var i=0;i<l.length;i++)for(var j=i+1;j<l.length;j++){
+        if((l[j].lon-l[i].lon)*gradoLon>cerca)break;
+        if(km(l[i],l[j])<cerca){var a=raiz(i),b=raiz(j);if(a!==b)padre[a]=b;}
+      }
+      var partes={};
+      l.forEach(function(r,i){var p=raiz(i);(partes[p]=partes[p]||[]).push(r);});
+      Object.keys(partes).forEach(function(p){
+        var s=partes[p], la=s.map(function(r){return r.lat;}), lo=s.map(function(r){return r.lon;});
+        var alto=(Math.max.apply(null,la)-Math.min.apply(null,la))*111.3, ancho=(Math.max.apply(null,lo)-Math.min.apply(null,lo))*gradoLon;
+        var eje=ancho>=alto?'lon':'lat', porGrado=ancho>=alto?gradoLon:111.3, largo=TRAMO[s[0].rt]||5;
+        s.sort(function(a,b){return a[eje]-b[eje];});
+        var tramos=[], act=[];
+        s.forEach(function(r){
+          if(act.length&&(act.length>=MAX_SEGS||(r[eje]-act[0][eje])*porGrado>largo)){tramos.push(act);act=[];}
+          act.push(r);
+        });
+        tramos.push(act);
+        tramos.forEach(function(t,i){
+          var g={segs:t,est:t[0].est,ciudad:t[0].ciudad,nombre:t[0].nombre,rt:t[0].rt,req:t[0].req,parte:i+1,partes:tramos.length};
+          var y=t.map(function(r){return r.lat;}), x=t.map(function(r){return r.lon;});
+          var y0=Math.min.apply(null,y),y1=Math.max.apply(null,y),x0=Math.min.apply(null,x),x1=Math.max.apply(null,x);
+          g.lat=(y0+y1)/2;g.lon=(x0+x1)/2;
+          g.largo=Math.max((y1-y0)*111.3,(x1-x0)*gradoLon);
+          g.lkMin=Math.min.apply(null,t.map(function(r){return r.lk;}));
+          g.lkMax=Math.max.apply(null,t.map(function(r){return r.lk;}));
+          g.marca=t.reduce(function(a,r){var m=r.r||r.v||'';return m>a?m:a;},'');
+          g.id=k+'|'+Math.min.apply(null,t.map(function(r){return r.id;}));
+          out.push(g);
+        });
+      });
+    });
+    return out;
   }
 
   function filtrar(){
-    if(!datos)return;
-    const t=$('sel-tipo').value, f=$('sel-fecha').value;
-    lista=Object.values(datos.segmentos||{}).filter(r=>{
-      if(t&&String(r.rt)!==t)return false;
-      if(f){
-        const marca=r.r||r.v;
-        if(f==='sinfecha'){ if(marca)return false; }
-        else if(f==='nuevos'){ if(!r.v||Date.now()-fechaDe(r.v).getTime()>=48*3600*1000)return false; }
-        else if(!marca||marca.slice(0,10)!==f)return false;
-      }
-      return true;
-    });
+    var f=$('sel-fecha').value, o=$('sel-orden').value;
+    lista=todos.filter(function(r){return pasa(r);});
+    var porNombre=function(a,b){return (a.ciudad||'zzz').localeCompare(b.ciudad||'zzz','es')||(a.nombre||'zzz').localeCompare(b.nombre||'zzz','es');};
     if(f&&f!=='sinfecha'){
       // con filtro de fecha: los escaneados más recientemente van hasta arriba
-      lista.sort((a,b)=>(b.r||b.v||'').localeCompare(a.r||a.v||'')||(b.req-b.lk)-(a.req-a.lk)||a.id-b.id);
+      lista.sort(function(a,b){return (b.r||b.v||'').localeCompare(a.r||a.v||'')||(b.req-b.lk)-(a.req-a.lk)||a.id-b.id;});
     }else{
-      lista.sort((a,b)=>(a.req-a.lk)!==(b.req-b.lk)?(b.req-b.lk)-(a.req-a.lk):(a.ciudad||'zzz').localeCompare(b.ciudad||'zzz','es')||a.id-b.id);
+      lista.sort(function(a,b){return (o==='ciudad'?0:(b.req-b.lk)-(a.req-a.lk))||porNombre(a,b)||a.id-b.id;});
     }
-    pagina=0;
-    pintar();
+    grupos=agrupar(lista);
+    grupos.sort(function(a,b){
+      if(f&&f!=='sinfecha'){var m=b.marca.localeCompare(a.marca);if(m)return m;}
+      if(o==='n'){var d=b.segs.length-a.segs.length;if(d)return d;}
+      if(o!=='ciudad'){var d2=(b.req-b.lkMin)-(a.req-a.lkMin);if(d2)return d2;}
+      return a.est.localeCompare(b.est,'es')||porNombre(a,b)||a.parte-b.parte||a.lat-b.lat;
+    });
+    pagina=0;pintarTarjetas();pintar();
+  }
+
+  // ---------- pintar
+  var candado=function(lkMin,lkMax,req){
+    var h='<span class="esc" aria-hidden="true">';
+    for(var i=1;i<=5;i++)h+='<i'+(i<=lkMin?' class="a"':(i<=req?' class="f"':''))+'></i>';
+    return '<span class="lk" title="Candado '+lkMin+(lkMax!==lkMin?' a '+lkMax:'')+'; el estándar es '+req+'">'+h+'</span><span><b>'+lkMin+(lkMax!==lkMin?'–'+lkMax:'')+'</b> <em>→</em> <span class="req">'+req+'</span></span></span>';
+  };
+  var revisado=function(r){
+    var marca=r.r||r.v, det='—';
+    if(marca)det=fechaDe(marca).toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+    return det+(esNuevo(r)?' <span class="chip nuevo">nuevo</span>':'');
+  };
+  var acciones=function(r){
+    var vis=visitados[String(r.id)];
+    return '<a class="wme'+(vis?' hecho':'')+'" data-id="'+r.id+'" target="wme" href="'+permalink(r)+'">'+(vis?'✓ Abierto':'Abrir en WME')+'</a>'+
+      (vis?'<span class="quitar" data-quitar="'+r.id+'" title="Desmarcar">✕</span>':'');
+  };
+  var conEstado=function(){return slugSel==='__todos';};
+
+  function tablaSegs(l,enGrupo){
+    var html='<table><thead><tr><th>Vía</th>'+(enGrupo?'':'<th>Ciudad</th>')+'<th>Candado</th><th class="o-m">Revisado</th><th></th></tr></thead><tbody>';
+    if(!l.length)html+='<tr><td colspan="5" class="cargando">No hay segmentos con esos filtros.</td></tr>';
+    l.forEach(function(r){
+      html+='<tr class="t'+r.rt+(visitados[String(r.id)]?' visitado':'')+'"><td>'+(r.nombre?esc(r.nombre):'<span class="chip">sin nombre</span>')+
+        '<div class="tipo">'+esc(tipoNombre(r.rt))+'</div></td>'+
+        (enGrupo?'':'<td>'+(r.ciudad?esc(r.ciudad):'<span class="chip">sin ciudad</span>')+(conEstado()?'<div class="ciudad">'+esc(r.est)+'</div>':'')+'</td>')+
+        '<td>'+candado(r.lk,r.lk,r.req)+'</td><td class="o-m" style="white-space:nowrap">'+revisado(r)+'</td>'+
+        '<td class="acc">'+acciones(r)+'</td></tr>';
+    });
+    return html+'</tbody></table>';
+  }
+
+  function tarjetaGrupo(g){
+    var n=g.segs.length, abierto=!!abiertos[g.id];
+    var ids=g.segs.map(function(r){return r.id;});
+    var vistos=g.segs.every(function(r){return visitados[String(r.id)];});
+    var sub=[];
+    if(conEstado())sub.push('<span class="chip">'+esc(g.est)+'</span>');
+    sub.push(g.ciudad?esc(g.ciudad):'sin ciudad');
+    var z=g.largo<0.6?17:g.largo<1.2?16:g.largo<2.5?15:g.largo<5?14:g.largo<10?13:12;
+    var enlace='https://www.waze.com/editor?env='+ENV+'&lat='+g.lat.toFixed(6)+'&lon='+g.lon.toFixed(6)+'&zoomLevel='+z+'&segments='+ids.join(',');
+    return '<div class="grupo t'+g.rt+(vistos?' visto':'')+(abierto?' abierto':'')+'">'+
+      '<div class="g-cab"><div class="g-ico" aria-hidden="true">L'+g.req+'</div>'+
+        '<div class="g-nom"><div class="g-tit">'+(g.nombre?esc(g.nombre):'Sin nombre')+(g.partes>1?'<small>tramo '+g.parte+' de '+g.partes+'</small>':'')+'</div>'+
+        '<div class="g-sub"><span class="et">'+esc(tipoNombre(g.rt))+'</span>'+sub.join(' · ')+'</div></div>'+
+        '<div class="g-frac"><b>'+fmt(n)+'</b><span>'+(n===1?'segmento':'segmentos')+'</span></div></div>'+
+      '<div class="g-acc">'+candado(g.lkMin,g.lkMax,g.req)+
+        (n>1?'<button class="ver" data-ver="'+esc(g.id)+'">'+(abierto?'Ocultar ▴':'Ver segmentos ▾')+'</button>':'')+
+        '<a class="wme'+(vistos?' hecho':'')+'" data-grupo="'+esc(g.id)+'" target="wme" href="'+enlace+'">'+
+        (vistos?'✓ Abierto':(n===1?'Abrir en WME':'Abrir los '+n+' en WME'))+'</a>'+
+        (vistos?'<span class="quitar" data-quitar-grupo="'+esc(g.id)+'" title="Desmarcar">✕</span>':'')+'</div>'+
+      (abierto?'<div class="g-segs">'+tablaSegs(g.segs,true)+'</div>':'')+
+      '</div>';
   }
 
   function pintar(){
-    const total=lista.length;
-    const ini=pagina*porPagina, fin=Math.min(ini+porPagina,total);
-    let html=`<table><thead><tr><th>Tipo de vía</th><th>Nombre</th><th>Ciudad</th><th>Candado</th><th>Revisado</th><th></th></tr></thead><tbody>`;
-    if(!total){
-      html+='<tr><td colspan="6" class="cargando">No hay segmentos con esos filtros. 🎉</td></tr>';
+    var porPagina=POR_PAG[vista], fuente=vista==='grupo'?grupos:lista;
+    var total=fuente.length, ini=pagina*porPagina, fin=Math.min(ini+porPagina,total);
+    if(vista==='grupo'){
+      $('contenido').innerHTML=total?'<div class="grupos">'+grupos.slice(ini,fin).map(tarjetaGrupo).join('')+'</div>'
+        :'<div class="vacio">No hay segmentos con esos filtros.</div>';
+    }else{
+      $('contenido').innerHTML='<div class="t-scroll">'+tablaSegs(lista.slice(ini,fin),false)+'</div>';
     }
-    lista.slice(ini,fin).forEach(r=>{
-      const vis=visitados.has(String(r.id));
-      let det='—', esNuevo=false;
-      const marca=r.r||r.v;  // columna: último escaneo (o primera detección si no hay)
-      if(marca){
-        const d=fechaDe(marca);
-        det=d.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
-        if(marca.includes('T'))det+=' '+d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
-      }
-      if(r.v)esNuevo=(Date.now()-fechaDe(r.v).getTime())<48*3600*1000;
-      html+=`<tr${vis?' class="visitado"':''}><td><span class="chip">${tipoNombre(r.rt)}</span></td>
-        <td>${r.nombre||'<span class="chip">sin nombre</span>'}${r.est?' <span class="chip">'+r.est+'</span>':''}</td>
-        <td>${r.ciudad||'<span class="chip">sin ciudad</span>'}</td>
-        <td class="lk"><b>${r.lk}</b> → <span>${r.req}</span></td>
-        <td style="white-space:nowrap">${det}${esNuevo?' <span class="chip nuevo">nuevo</span>':''}</td>
-        <td><a class="wme${vis?' hecho':''}" data-id="${r.id}" target="wme" href="${permalink(r)}">${vis?'✓ Abierto':'Abrir en WME'}</a>${vis?`<span class="quitar" data-quitar="${r.id}" title="Desmarcar">✕</span>`:''}</td></tr>`;
-    });
-    html+='</tbody></table>';
-    $('contenido').innerHTML=html;
-    const pgs=Math.max(1,Math.ceil(total/porPagina));
+    var pgs=Math.max(1,Math.ceil(total/porPagina));
     $('pager').style.display=total>porPagina?'flex':'none';
-    $('pg-info').textContent=`${fmt(ini+1)}–${fmt(fin)} de ${fmt(total)} · pág.`;
-    $('pg-num').value=pagina+1;
-    $('pg-num').max=pgs;
-    $('pg-total').textContent=`/ ${pgs}`;
-    $('pg-first').disabled=pagina===0;
-    $('pg-prev').disabled=pagina===0;
-    $('pg-next').disabled=pagina>=pgs-1;
-    $('pg-last').disabled=pagina>=pgs-1;
+    $('pg-info').textContent=fmt(ini+1)+'–'+fmt(fin)+' de '+fmt(total)+' · pág.';
+    $('pg-num').value=pagina+1;$('pg-num').max=pgs;$('pg-total').textContent='/ '+pgs;
+    $('pg-first').disabled=$('pg-prev').disabled=pagina===0;
+    $('pg-next').disabled=$('pg-last').disabled=pagina>=pgs-1;
+    $('resumen-chip').innerHTML='<b>'+fmt(lista.length)+'</b>'+(lista.length===1?' segmento':' segmentos')+' en <b>'+fmt(grupos.length)+'</b>'+(grupos.length===1?' tramo':' tramos');
+    [].forEach.call(document.querySelectorAll('.vista button'),function(b){b.className=b.dataset.v===vista?'on':'';});
   }
 
-  $('contenido').addEventListener('click',e=>{
-    const q=e.target.closest('.quitar');
-    if(q){visitados.delete(String(q.dataset.quitar));guardar();pintar();return;}
+  // ---------- carga de un estado (o de todos)
+  var json=function(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});};
+  function cargar(slug){
+    var mio=++token;
+    slugSel=slug;verEstados=false;cargado=false;todos=[];lista=[];grupos=[];abiertos={};
+    pintarEstados();
+    $('sec-lista').style.display='';$('controles').style.display='none';$('pager').style.display='none';
+    $('resumen-chip').textContent='';
+    $('contenido').innerHTML='<div class="vacio">Cargando segmentos…</div>';
+    var cuales=slug==='__todos'?indice.estados:indice.estados.filter(function(e){return e.slug===slug;});
+    Promise.all(cuales.map(function(e){
+      return json(DATOS+e.slug+'.json').then(function(d){
+        return Object.keys(d.segmentos||{}).map(function(k){
+          var s=d.segmentos[k];
+          return {id:s.id,lat:s.lat,lon:s.lon,rt:s.rt,lk:s.lk,req:s.req,ciudad:s.ciudad||'',nombre:s.nombre||'',v:s.v,r:s.r,est:e.estado,
+            txt:(s.id+' '+(s.nombre||'')+' '+(s.ciudad||'')).toLowerCase()};
+        });
+      }).catch(function(){return null;});
+    })).then(function(listas){
+      if(mio!==token)return;
+      if(listas.every(function(l){return l===null;})){
+        $('contenido').innerHTML='<div class="vacio">No se pudo cargar este estado.</div>';return;
+      }
+      var visto={};
+      listas.forEach(function(l){(l||[]).forEach(function(s){if(!visto[s.id]){visto[s.id]=1;todos.push(s);}});});
+      cargado=true;
+      var fPrev=$('sel-fecha').value, dias={};
+      todos.forEach(function(r){var m=(r.r||r.v||'').slice(0,10);if(m)dias[m]=1;});
+      var fmtDia=function(v){return new Date(v+'T12:00:00Z').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});};
+      $('sel-fecha').innerHTML='<option value="">Todas las fechas</option><option value="nuevos">Nuevos (48 h)</option>'+
+        Object.keys(dias).sort().reverse().map(function(v){return '<option value="'+v+'">'+fmtDia(v)+'</option>';}).join('')+
+        '<option value="sinfecha">Sin fecha</option>';
+      if([].some.call($('sel-fecha').options,function(o){return o.value===fPrev;}))$('sel-fecha').value=fPrev;
+      $('controles').style.display='flex';
+      $('sel-orden').style.display=vista==='grupo'?'':'none';
+      pintarResumen();filtrar();
+    });
+  }
+  function soltar(){
+    token++;slugSel='';cargado=false;verEstados=true;todos=[];lista=[];grupos=[];
+    $('sec-lista').style.display='none';
+    pintarResumen();pintarTarjetas();pintarEstados();
+  }
+
+  // ---------- eventos
+  function marcarVisto(e){
+    var a=e.target.closest('a.wme');
+    if(!a)return;
+    if(a.dataset.id){visitados[String(a.dataset.id)]=1;}
+    else if(a.dataset.grupo){
+      grupos.forEach(function(g){if(g.id===a.dataset.grupo)g.segs.forEach(function(r){visitados[String(r.id)]=1;});});
+    }else return;
+    guardar();setTimeout(pintar,150);
+  }
+  $('contenido').addEventListener('click',function(e){
+    var q=e.target.closest('.quitar');
+    if(q){
+      if(q.dataset.quitar)delete visitados[String(q.dataset.quitar)];
+      else grupos.forEach(function(g){if(g.id===q.dataset.quitarGrupo)g.segs.forEach(function(r){delete visitados[String(r.id)];});});
+      guardar();pintar();return;
+    }
+    var v=e.target.closest('.ver');
+    if(v){if(abiertos[v.dataset.ver])delete abiertos[v.dataset.ver];else abiertos[v.dataset.ver]=1;pintar();return;}
     marcarVisto(e);
   });
-  function marcarVisto(e){
-    const a=e.target.closest('a.wme');
-    if(a&&a.dataset.id){visitados.add(String(a.dataset.id));guardar();setTimeout(pintar,150);}
-  }
-  // copiar el enlace con el botón derecho, o abrirlo con el de en medio,
-  // también cuenta como que ya lo viste
+  // copiar el enlace con el botón derecho, o abrirlo con el de en medio, también cuenta como visto
   $('contenido').addEventListener('contextmenu',marcarVisto);
   $('contenido').addEventListener('auxclick',marcarVisto);
-  $('pg-prev').addEventListener('click',()=>{pagina--;pintar();window.scrollTo(0,0);});
-  $('pg-next').addEventListener('click',()=>{pagina++;pintar();window.scrollTo(0,0);});
-  $('pg-first').addEventListener('click',()=>{pagina=0;pintar();window.scrollTo(0,0);});
-  $('pg-last').addEventListener('click',()=>{pagina=Math.max(0,Math.ceil(lista.length/porPagina)-1);pintar();window.scrollTo(0,0);});
-  function irAPagina(){
-    const pgs=Math.max(1,Math.ceil(lista.length/porPagina));
-    let v=parseInt($('pg-num').value,10);
+  $('tarjetas').addEventListener('click',function(e){
+    var b=e.target.closest('.tile');if(!b)return;
+    tipoSel=(tipoSel===b.dataset.t)?'':b.dataset.t;
+    pintarEstados();
+    if(cargado)filtrar();else pintarTarjetas();
+  });
+  $('estados').addEventListener('click',function(e){
+    if(e.target.closest('#ver-estados')){verEstados=true;pintarEstados();return;}
+    var b=e.target.closest('.edo');if(!b)return;
+    if(b.dataset.s===slugSel&&verEstados){verEstados=false;pintarEstados();return;}
+    if(b.dataset.s===slugSel){soltar();return;}
+    cargar(b.dataset.s);
+  });
+  document.querySelector('.vista').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    vista=b.dataset.v;pagina=0;try{localStorage.setItem(LLAVE+'_vista',vista);}catch(x){}
+    $('sel-orden').style.display=vista==='grupo'?'':'none';pintar();
+  });
+  var ir=function(n){pagina=n;pintar();$('sec-lista').scrollIntoView();};
+  var paginas=function(){return Math.max(1,Math.ceil((vista==='grupo'?grupos:lista).length/POR_PAG[vista]));};
+  $('pg-prev').addEventListener('click',function(){ir(pagina-1);});
+  $('pg-next').addEventListener('click',function(){ir(pagina+1);});
+  $('pg-first').addEventListener('click',function(){ir(0);});
+  $('pg-last').addEventListener('click',function(){ir(paginas()-1);});
+  var irAPagina=function(){
+    var v=parseInt($('pg-num').value,10);
     if(isNaN(v))v=pagina+1;
-    pagina=Math.min(Math.max(v,1),pgs)-1;
-    pintar();window.scrollTo(0,0);
-  }
+    ir(Math.min(Math.max(v,1),paginas())-1);
+  };
   $('pg-num').addEventListener('change',irAPagina);
-  $('pg-num').addEventListener('keydown',e=>{if(e.key==='Enter')irAPagina();});
-  $('sel-estado').addEventListener('change',e=>cargarEstado(e.target.value));
-  $('sel-tipo').addEventListener('change',filtrar);
-  $('sel-fecha').addEventListener('change',filtrar);
+  $('pg-num').addEventListener('keydown',function(e){if(e.key==='Enter')irAPagina();});
+  ['sel-dif','sel-fecha','sel-orden'].forEach(function(id){$(id).addEventListener('change',filtrar);});
+  var espera=null;
+  $('buscar').addEventListener('input',function(){clearTimeout(espera);espera=setTimeout(filtrar,200);});
 
-  fetch('../data-na/candados/index.json',{cache:'no-store'})
-    .then(r=>{if(!r.ok)throw 0;return r.json();})
-    .then(d=>{
-      indice=d;
-      const sel=$('sel-estado');
-      if(d.estados&&d.estados.length){
-        const ot=document.createElement('option');
-        ot.value='__todos';ot.textContent=`Toda la franja (${fmt(d.total)})`;
-        sel.appendChild(ot);
-        d.estados.forEach(e=>{
-          const o=document.createElement('option');
-          o.value=e.slug;o.textContent=`${e.estado} (${fmt(e.total)})`;
-          sel.appendChild(o);
-        });
-        const chip=$('resumen-chip');
-        chip.style.display='inline-block';
-        const act=d.actualizado?new Date(d.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
-        chip.textContent=`${fmt(d.total)} segmentos con candado bajo · actualizado ${act}`;
-        $('contenido').innerHTML='<div class="cargando">Elige un estado para ver sus segmentos con candado bajo.</div>';
-      }else{
-        $('contenido').innerHTML='<div class="cargando">Aún no hay datos. El conteo crece con cada corrida del escáner.</div>';
-      }
-    })
-    .catch(()=>{
-      $('contenido').innerHTML='<div class="cargando">Los datos se generan con las corridas del escáner. Si esta sección es nueva, estará disponible después de la próxima corrida.</div>';
-    });
+  // ---------- arranque
+  json(DATOS+'index.json').then(function(d){
+    indice=d;
+    if(d.actualizado)$('cob-fecha').textContent=new Date(d.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+    pintarResumen();pintarTarjetas();
+    if(!d.estados||!d.estados.length){
+      $('estados').innerHTML='<div class="vacio" style="grid-column:1/-1">Todavía no hay segmentos con candado bajo.</div>';return;
+    }
+    pintarEstados();
+  }).catch(function(){
+    $('estados').innerHTML='<div class="vacio" style="grid-column:1/-1">Los datos se generan con las corridas del escáner. Estarán disponibles después de la próxima corrida.</div>';
+  });
 })();
 </script>
 </body>
