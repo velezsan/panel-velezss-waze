@@ -507,13 +507,13 @@
   };
 
   function tablaSegs(l,enGrupo){
-    var html='<table><thead><tr><th>Vía</th>'+(enGrupo?'':'<th>Dónde</th>')+'<th>Peaje</th><th>Pases que acepta</th><th class="o-m">Candado</th><th class="o-m">Revisado</th><th></th></tr></thead><tbody>';
-    if(!l.length)html+='<tr><td colspan="7" class="cargando">No hay segmentos con esos filtros.</td></tr>';
+    var html='<table><thead><tr><th>Vía</th>'+(enGrupo?'':'<th>Dónde</th>')+'<th>Peaje</th><th>Pases que acepta</th><th class="o-m">Candado</th><th class="o-m">Última edición</th><th class="o-m">Escaneado</th><th></th></tr></thead><tbody>';
+    if(!l.length)html+='<tr><td colspan="8" class="cargando">No hay segmentos con esos filtros.</td></tr>';
     l.forEach(function(r){
       html+='<tr'+(visitados[String(r.id)]?' class="visitado"':'')+'><td>'+via(r,!enGrupo)+'</td>'+
         (enGrupo?'':'<td><span class="chip">'+esc(r.est)+'</span>'+(r.ciudad?'<div class="ciudad">'+esc(r.ciudad)+'</div>':'')+'</td>')+
         '<td>'+peaje(r)+'</td><td>'+chipsPases(r)+'</td>'+
-        '<td class="lk o-m">'+(r.lk||'—')+'</td><td class="o-m" style="white-space:nowrap">'+revisado(r)+'</td>'+
+        '<td class="lk o-m">'+(r.lk||'—')+'</td><td class="o-m">'+(window.ultEd?ultEd(r):'')+'</td><td class="o-m" style="white-space:nowrap">'+revisado(r)+'</td>'+
         '<td class="acc">'+acciones(r)+'</td></tr>';
     });
     return html+'</tbody></table>';
@@ -638,7 +638,7 @@
         return Object.keys(x.segmentos||{}).map(function(k){
           var s=x.segmentos[k];
           var pases=[];(s.pases||[]).forEach(function(p){p=canon(p);if(pases.indexOf(p)===-1)pases.push(p);});
-          var r={id:s.id,lat:s.lat,lon:s.lon,rt:s.rt,lk:s.lk,ciudad:s.ciudad||'',nombre:s.nombre||'',v:s.v,r:s.r,pases:pases,est:e.estado,
+          var r={id:s.id,lat:s.lat,lon:s.lon,rt:s.rt,lk:s.lk,ciudad:s.ciudad||'',nombre:s.nombre||'',v:s.v,r:s.r,ed:s.ed,ef:s.ef,pases:pases,est:e.estado,
             pj:(typeof s.pj==='number'?s.pj:null),cas:s.cas||'',alt:s.alt||[]};
           var esPeaje=!!(r.pj||pases.length);
           // "Caseta…" a secas, sin marca de peaje ni pases, es una caseta de vigilancia: no va aquí
