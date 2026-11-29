@@ -103,7 +103,7 @@ jobs:
           for i in 1 2 3 4 5; do
             git fetch origin ${GITHUB_REF_NAME} || { sleep 10; continue; }
             git reset --mixed origin/${GITHUB_REF_NAME}
-            for p in docs/data state/scan_state.json state/last_run.json state/debug_ultimo_error.txt; do
+            for p in docs/data state/scan_state.json state/scan_state.json.gz state/last_run.json state/debug_ultimo_error.txt; do
               git add -A "$p" 2>/dev/null || true
             done
             if git diff --cached --quiet; then
