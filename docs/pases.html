@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
 <title>Casetas y pases de peaje · velezss ROW</title>
 <style>
   :root{
@@ -12,44 +13,128 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
        background:var(--bg);color:var(--text);line-height:1.45}
-  header{padding:24px 20px 8px;max-width:1240px;margin:0 auto}
-  h1{margin:0 0 4px;font-size:1.3rem;font-weight:700}
-  .sub{color:var(--muted);font-size:.92rem;margin:0}
-  .sub a{color:var(--accent);text-decoration:none}
-  main{max-width:1240px;margin:0 auto;padding:14px 20px 60px}
-  .tarjetas{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 12px}
-  .tar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;
-       color:var(--text);font:inherit;text-align:left;cursor:pointer;min-width:118px;
-       transition:border-color .15s,background .15s,transform .15s}
-  .tar:hover{border-color:var(--accent);transform:translateY(-1px)}
-  .tar b{display:block;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  .tar span{display:block;color:var(--muted);font-size:.8rem}
-  .tar.on{border-color:var(--accent);background:rgba(77,163,255,.12)}
-  .tar.on span{color:var(--text)}
-  .tar.aviso b{color:var(--warn)}
-  .tar.aviso.on{border-color:var(--warn);background:rgba(255,180,84,.12)}
-  .tar.bien b{color:var(--accent2)}
-  .pases-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px}
-  .pases-fila .et{color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-right:2px}
-  .pf{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;
-      padding:6px 12px;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;white-space:nowrap;
-      transition:border-color .15s,background .15s}
-  .pf:hover{border-color:var(--accent)}
-  .pf i{font-style:normal;color:var(--muted);font-weight:500;margin-left:6px;font-variant-numeric:tabular-nums}
-  .pf.si{background:#1d3550;border-color:var(--accent);color:#cfe4fb}
-  .pf.si i{color:#a9cdf5}
-  .pf.no{background:rgba(255,180,84,.10);border:1px dashed var(--warn);color:#ffd9a0}
-  .pf.no i{color:#ffd9a0}
-  .pf.us{border-color:#5a4520}
-  .pf.limpiar{background:none;border-color:transparent;color:var(--accent);font-weight:500;padding:6px 4px}
-  .controls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;align-items:center}
-  select,input[type=search]{background:var(--panel2);color:var(--text);border:1px solid var(--line);
-         border-radius:8px;padding:8px 10px;font-size:.92rem;min-width:150px}
-  input[type=search]{flex:1 1 200px;max-width:300px}
-  .vista{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel2)}
+  a{color:var(--accent)}
+  /* ---- encabezado ---- */
+  body.peaje header.hero{max-width:1100px;margin:0 auto;padding:40px 20px 6px;display:grid;
+    grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:center}
+  body.peaje h1{font-size:clamp(1.7rem,3.4vw,2.35rem);line-height:1.08;letter-spacing:-.03em;margin:0 0 10px;font-weight:800}
+  body.peaje .hero .sub{color:var(--muted);font-size:1rem;margin:0;max-width:52ch}
+  body.peaje .hero .sub a{text-decoration:none;font-weight:600;white-space:nowrap}
+  .cobertura{display:flex;align-items:center;gap:18px;background:linear-gradient(160deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:18px;padding:16px 18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -18px rgba(0,0,0,.8)}
+  .anillo-caja{position:relative;flex:none;width:112px;height:112px}
+  .anillo{width:112px;height:112px;transform:rotate(-90deg)}
+  .anillo circle{fill:none;stroke-width:11}
+  .anillo .fondo{stroke:#0e1422}
+  .anillo .valor{stroke:url(#grad-anillo);stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:314.16;
+    transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+  .anillo-caja .centro{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .anillo-caja .centro b{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .anillo-caja .centro span{color:var(--muted);font-size:.68rem;margin-top:3px}
+  .cob-datos{flex:1;min-width:0}
+  .cob-datos .l{color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+  .cob-datos .fila{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding:3px 0;color:var(--muted)}
+  .cob-datos .fila b{color:var(--text);font-variant-numeric:tabular-nums}
+  .cob-datos .pie{color:var(--muted);font-size:.78rem;margin-top:8px;padding-top:8px;border-top:1px solid rgba(42,53,80,.8)}
+  .cob-datos .pie b{color:var(--text);font-weight:600}
+  body.peaje main{max-width:1100px;margin:0 auto;padding:4px 20px 90px}
+  body.peaje .bloque{margin-top:30px}
+  /* ---- estado: fichas que filtran ---- */
+  .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .tile{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;cursor:pointer;text-align:left;
+    color:var(--text);font:inherit;background:linear-gradient(165deg,var(--panel2) 0%,var(--panel) 55%);
+    border:1px solid var(--line);--tono:var(--accent);--suave:rgba(77,163,255,.14);
+    transition:transform .16s,border-color .16s,box-shadow .16s,background .16s;min-width:0}
+  .tile:hover{transform:translateY(-2px);border-color:var(--tono)}
+  .tile .ico{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:1.15rem;
+    background:var(--suave);border:1px solid rgba(255,255,255,.05)}
+  .tile b{display:block;font-size:1.45rem;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:var(--tono);font-variant-numeric:tabular-nums}
+  .tile span{display:block;color:var(--muted);font-size:.8rem;line-height:1.25;margin-top:2px}
+  .tile.verde{--tono:var(--accent2);--suave:rgba(127,209,140,.14)}
+  .tile.naranja{--tono:var(--warn);--suave:rgba(255,180,84,.14)}
+  .tile.gris{--tono:#c3cde0;--suave:rgba(147,160,184,.14)}
+  .tile.on{border-color:var(--tono);background:linear-gradient(165deg,var(--suave),var(--panel) 70%);
+    box-shadow:0 0 0 1px var(--suave),0 14px 30px -20px rgba(0,0,0,.9)}
+  .tile.on span{color:var(--text)}
+  /* ---- pases: cada uno con su barra de cobertura ---- */
+  .pases-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .pf{display:flex;flex-direction:column;gap:8px;padding:12px 14px 11px;border-radius:14px;cursor:pointer;text-align:left;
+    color:var(--text);font:inherit;background:var(--panel);border:1px solid var(--line);min-width:0;
+    transition:transform .16s,border-color .16s,background .16s}
+  .pf:hover{transform:translateY(-2px);border-color:var(--accent)}
+  .pf .cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .pf .nom{font-weight:700;font-size:.98rem;letter-spacing:-.01em}
+  .pf .n{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+  .pf .barra{height:6px;border-radius:99px;background:#0e1422;border:1px solid rgba(42,53,80,.8);overflow:hidden}
+  .pf .barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2f7fe0,#6db6ff);
+    transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .pf .modo{color:var(--muted);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf.us .barra i{background:linear-gradient(90deg,#c98a2b,#ffb454)}
+  .pf.si{border-color:var(--accent);background:rgba(77,163,255,.10)}
+  .pf.si .modo{color:#a9cdf5}
+  .pf.no{border:1px dashed var(--warn);background:rgba(255,180,84,.08)}
+  .pf.no .modo{color:#ffd9a0}
+  .pf.no .barra i{background:linear-gradient(90deg,#c98a2b,#ffb454)}
+  .quitar-pases{background:none;border:0;color:var(--accent);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;
+    padding:8px 2px 0}
+  .quitar-pases:hover{text-decoration:underline}
+  /* ---- barra de filtros ---- */
+  .filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border-radius:16px;
+    background:rgba(23,30,46,.72);border:1px solid var(--line)}
+  .filtros select{background-color:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+    padding:0 34px 0 12px;font-size:.92rem;min-width:150px;flex:0 1 auto;max-width:100%}
+  .filtros input[type=search]{background-color:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+    padding:8px 10px;font-size:.92rem;flex:1 1 200px;min-width:160px}
+  .vista{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel2);margin-left:auto;flex:none}
   .vista button{background:none;border:0;color:var(--muted);font:inherit;font-size:.88rem;font-weight:600;
-      padding:8px 14px;cursor:pointer}
-  .vista button.on{background:var(--accent);color:#08131f}
+      padding:9px 14px;cursor:pointer;transition:color .15s,background .15s}
+  .vista button:hover{color:var(--text)}
+  .vista button.on{background:var(--accent);color:#06121f}
+  .resumen{color:var(--muted);font-size:.86rem;margin:12px 2px 14px}
+  .resumen b{color:var(--text);font-weight:600}
+  /* ---- tarjetas por caseta ---- */
+  .grupos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .grupo{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;overflow:hidden;
+    padding:16px 18px 14px 20px;border-radius:16px;border:1px solid var(--line);
+    background:linear-gradient(165deg,var(--panel2) 0%,var(--panel) 55%);
+    box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -18px rgba(0,0,0,.8);
+    --tono:#55637f;--suave:rgba(147,160,184,.14);transition:border-color .16s,transform .16s}
+  .grupo::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tono)}
+  .grupo:hover{border-color:#3b4b72}
+  .grupo.parcial{--tono:var(--accent);--suave:rgba(77,163,255,.14)}
+  .grupo.listo{--tono:var(--accent2);--suave:rgba(127,209,140,.14)}
+  .grupo.abierto{grid-column:1/-1}
+  .g-cab{display:flex;align-items:flex-start;gap:12px}
+  .g-ico{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:1.15rem;
+    background:var(--suave);border:1px solid rgba(255,255,255,.05)}
+  .g-nom{flex:1;min-width:0}
+  .g-tit{font-weight:700;font-size:1.02rem;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .g-sub{color:var(--muted);font-size:.84rem;margin-top:3px;line-height:1.4}
+  .g-sub .et{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--tono);margin-right:6px}
+  .grupo:not(.parcial):not(.listo) .g-sub .et{color:var(--muted)}
+  .g-frac{flex:none;text-align:right;line-height:1}
+  .g-frac b{font-size:1.55rem;font-weight:800;letter-spacing:-.03em;color:var(--tono);font-variant-numeric:tabular-nums}
+  .grupo:not(.parcial):not(.listo) .g-frac b{color:var(--text)}
+  .g-frac i{font-style:normal;color:var(--muted);font-size:.95rem;font-weight:600;font-variant-numeric:tabular-nums}
+  .g-frac span{display:block;color:var(--muted);font-size:.7rem;margin-top:4px}
+  .carriles{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .carriles i{width:15px;height:15px;border-radius:5px;border:1.5px solid #3b4b72;background:transparent}
+  .carriles i.con{background:var(--tono);border-color:var(--tono)}
+  .carriles i.marca{border-color:var(--warn);border-style:dashed}
+  .carriles i.con.marca{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--warn);border-style:solid;border-color:var(--tono)}
+  .carriles .mas{color:var(--muted);font-size:.78rem;margin-left:2px}
+  .carriles .av{color:#ffb454;font-size:.8rem;margin-left:6px}
+  .g-pases{min-height:27px}
+  .g-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:12px;border-top:1px solid rgba(42,53,80,.8)}
+  .g-acc a.lm{margin-left:0}
+  .ver{background:none;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:6px 11px;
+       font:inherit;font-size:.84rem;cursor:pointer;margin-left:auto;transition:border-color .15s,color .15s}
+  .ver:hover{border-color:var(--accent);color:var(--accent)}
+  .g-segs,.t-scroll{overflow-x:auto}
+  .g-segs table{font-size:.88rem;background:rgba(15,20,32,.55);box-shadow:none}
+  /* ---- tabla y piezas comunes ---- */
   table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
         border-radius:12px;overflow:hidden;font-size:.92rem}
   th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -61,49 +146,29 @@
   tr.visitado td{opacity:.45}
   a.wme.hecho{background:var(--accent2)}
   a.lm{display:inline-block;border:1px solid var(--line);color:var(--muted);
-       padding:5px 9px;border-radius:7px;text-decoration:none;font-size:.85rem;
-       white-space:nowrap;margin-left:6px}
+       padding:6px 10px;border-radius:9px;text-decoration:none;font-size:.84rem;
+       white-space:nowrap;margin-left:6px;transition:border-color .15s,color .15s}
   a.lm:hover{border-color:var(--accent);color:var(--accent)}
   .quitar{color:var(--muted);cursor:pointer;margin-left:7px;font-size:.85rem}
   .quitar:hover{color:var(--text)}
   .chip{display:inline-block;background:#243049;border-radius:6px;padding:2px 8px;font-size:.8rem;color:var(--muted)}
   .chip.nuevo{background:#1e3a24;color:#7fd18c}
-  .chip.caseta{background:#2a2440;color:#c9b8f5}
+  .chip.caseta{background:rgba(77,163,255,.12);color:#a9cdf5}
   .ciudad,.alt{color:var(--muted);font-size:.85rem;margin-top:2px}
-  .pase{display:inline-block;background:#1d3550;color:#a9cdf5;border-radius:6px;font-weight:600;
-        padding:3px 8px;font-size:.78rem;margin:2px 4px 2px 0;white-space:nowrap}
+  .pase{display:inline-block;background:#1d3550;color:#a9cdf5;border-radius:7px;font-weight:600;
+        padding:3px 9px;font-size:.78rem;margin:2px 5px 2px 0;white-space:nowrap}
+  .pase em{font-style:normal;font-weight:500;opacity:.75;margin-left:5px}
   .pase.us{background:#3a2c14;color:#ffd9a0}
   .falta,.sinpases{display:inline-block;color:#ffb454;border:1px dashed var(--warn);
-         border-radius:6px;padding:2px 7px;font-size:.78rem;margin:2px 4px 2px 0;white-space:nowrap}
-  .sinpases{color:var(--muted);border-color:var(--line)}
+         border-radius:7px;padding:2px 8px;font-size:.78rem;margin:2px 5px 2px 0;white-space:nowrap}
+  .sinpases{color:var(--muted);border-color:#3b4b72}
   .pj{display:inline-block;border-radius:6px;padding:2px 8px;font-size:.78rem;font-weight:600;white-space:nowrap}
   .pj.si{background:#1e3a24;color:#7fd18c}
   .pj.no{color:#ffb454;border:1px dashed var(--warn)}
   .pj.nd{color:var(--muted)}
   .lk{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--warn);font-weight:600}
-  .acc{white-space:nowrap}
-  /* vista por caseta */
-  .grupos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .grupo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
-         display:flex;flex-direction:column;gap:9px;min-width:0}
-  .grupo.abierto{grid-column:1/-1}
-  .grupo.listo{border-color:#2b4a33}
-  .g-tit{font-weight:700;font-size:1rem;line-height:1.3;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
-  .g-sub{color:var(--muted);font-size:.85rem;margin-top:2px}
-  .g-barra{height:7px;background:var(--panel2);border-radius:4px;overflow:hidden}
-  .g-barra i{display:block;height:100%;background:var(--accent);border-radius:4px}
-  .grupo.listo .g-barra i{background:var(--accent2)}
-  .g-num{font-size:.86rem;color:var(--muted)}
-  .g-num b{color:var(--text);font-variant-numeric:tabular-nums}
-  .g-num .av{color:#ffb454}
-  .g-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:2px}
-  .g-acc a.lm{margin-left:0}
-  .ver{background:none;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:5px 10px;
-       font:inherit;font-size:.85rem;cursor:pointer;margin-left:auto}
-  .ver:hover{border-color:var(--accent);color:var(--accent)}
-  .g-segs,.t-scroll{overflow-x:auto}
-  .g-segs{margin-top:4px}
-  .g-segs table{font-size:.88rem;background:var(--panel2);box-shadow:none}
+  .acc{white-space:normal;min-width:118px}
+  .acc a.wme,.acc a.lm{margin:2px 6px 2px 0}
   .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:16px 0}
   .pager button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
         border-radius:8px;padding:7px 14px;cursor:pointer;font-size:.9rem}
@@ -112,49 +177,92 @@
         padding:7px 6px;width:64px;font-size:.9rem;text-align:center}
   .pager #pg-total{color:var(--muted);font-size:.9rem}
   .cargando{color:var(--muted);padding:40px;text-align:center}
-  @media (max-width:760px){
+  .vacio{border:1px dashed var(--line);border-radius:16px;color:var(--muted);padding:44px 20px;text-align:center}
+  @media (max-width:900px){
+    body.peaje header.hero{grid-template-columns:1fr;padding-top:28px;gap:18px}
+    .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
     .grupos{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    body.peaje header.hero,body.peaje main{padding-left:14px;padding-right:14px}
+    .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .tile{padding:12px;gap:10px}
+    .tile .ico{width:34px;height:34px;font-size:1rem}
+    .tile b{font-size:1.25rem}
+    .tile:first-child{grid-column:1/-1}
+    .pases-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .filtros select{flex:1 1 140px;min-width:0}
+    .vista{margin-left:0;width:100%}
+    .vista button{flex:1}
     .o-m{display:none}
-    .tar{flex:1 1 30%;min-width:0;padding:9px 10px}
-    .tar b{font-size:1.15rem}
     .ver{margin-left:0}
+    .cobertura{gap:14px}
   }
 </style>
 <link rel="stylesheet" href="estilo.css">
 <script src="barra.js" defer></script>
 </head>
-<body>
-<header>
-  <h1>🎫 Casetas y pases de peaje</h1>
-  <p class="sub">Segmentos de peaje de México y qué pases acepta cada uno ·
-    <a href="index.html">← Volver al panel</a></p>
+<body class="peaje">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Servidor ROW · México</div>
+    <h1>Casetas y pases de peaje</h1>
+    <p class="sub">Los segmentos de peaje de México y los pases que acepta cada uno.
+      <a href="index.html">← Volver al panel</a></p>
+  </div>
+  <div class="cobertura">
+    <div class="anillo-caja">
+      <svg class="anillo" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="grad-anillo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd18c"/><stop offset="1" stop-color="#4da3ff"/></linearGradient></defs>
+        <circle class="fondo" cx="60" cy="60" r="50"/><circle class="valor" id="anillo-valor" cx="60" cy="60" r="50"/>
+      </svg>
+      <div class="centro"><b id="cob-pct">—</b><span>con pases</span></div>
+    </div>
+    <div class="cob-datos">
+      <div class="l" id="cob-titulo">Cobertura de pases</div>
+      <div class="fila"><span>Casetas</span><b id="cob-casetas">—</b></div>
+      <div class="fila"><span>Vías y carriles</span><b id="cob-vias">—</b></div>
+      <div class="fila"><span>Segmentos</span><b id="cob-segs">—</b></div>
+      <div class="pie">Actualizado <b id="cob-fecha">—</b></div>
+    </div>
+  </div>
 </header>
 <main>
-  <div class="tarjetas" id="tarjetas"></div>
-  <div class="pases-fila" id="pases-fila"></div>
-  <div class="controls" id="controles" style="display:none">
-    <select id="sel-estado" aria-label="Estado"></select>
-    <select id="sel-que" aria-label="Casetas o vías de cuota"></select>
-    <select id="sel-tipo" aria-label="Tipo de vía"></select>
-    <select id="sel-orden" aria-label="Orden">
-      <option value="">Orden: estado y nombre</option>
-      <option value="pend">Orden: más segmentos sin pases</option>
-      <option value="n">Orden: más segmentos</option>
-    </select>
-    <input type="search" id="buscar" placeholder="Buscar caseta, vía, ciudad o pase…">
-    <div class="vista"><button data-v="grupo">Por caseta</button><button data-v="seg">Por segmento</button></div>
-    <span class="chip" id="resumen-chip"></span>
-  </div>
-  <div id="contenido"><div class="cargando">Cargando segmentos…</div></div>
-  <div class="pager" id="pager" style="display:none">
-    <button id="pg-first" title="Primera página">«</button>
-    <button id="pg-prev">← Anterior</button>
-    <span id="pg-info"></span>
-    <input type="number" id="pg-num" min="1" value="1" title="Escribe la página y presiona Enter">
-    <span id="pg-total"></span>
-    <button id="pg-next">Siguiente →</button>
-    <button id="pg-last" title="Última página">»</button>
-  </div>
+  <section class="bloque">
+    <h2>Estado</h2>
+    <div class="tiles" id="tarjetas"></div>
+  </section>
+  <section class="bloque verde">
+    <h2>Pases</h2>
+    <div class="pases-grid" id="pases-fila"></div>
+    <button class="quitar-pases" id="quitar-pases" style="display:none">Quitar filtros de pase</button>
+  </section>
+  <section class="bloque naranja">
+    <h2>Casetas y vías</h2>
+    <div class="filtros" id="controles" style="display:none">
+      <select id="sel-estado" aria-label="Estado"></select>
+      <select id="sel-que" aria-label="Casetas o vías"></select>
+      <select id="sel-tipo" aria-label="Tipo de vía"></select>
+      <select id="sel-orden" aria-label="Orden">
+        <option value="">Orden: estado y nombre</option>
+        <option value="pend">Orden: más segmentos sin pases</option>
+        <option value="n">Orden: más segmentos</option>
+      </select>
+      <input type="search" id="buscar" placeholder="Buscar caseta, vía, ciudad o pase…">
+      <div class="vista"><button data-v="grupo">Por caseta</button><button data-v="seg">Por segmento</button></div>
+    </div>
+    <div class="resumen" id="resumen-chip"></div>
+    <div id="contenido"><div class="vacio">Cargando segmentos…</div></div>
+    <div class="pager" id="pager" style="display:none">
+      <button id="pg-first" title="Primera página">«</button>
+      <button id="pg-prev">← Anterior</button>
+      <span id="pg-info"></span>
+      <input type="number" id="pg-num" min="1" value="1" title="Escribe la página y presiona Enter">
+      <span id="pg-total"></span>
+      <button id="pg-next">Siguiente →</button>
+      <button id="pg-last" title="Última página">»</button>
+    </div>
+  </section>
 </main>
 <script>
 (function(){
@@ -181,6 +289,10 @@
     if(!tiene.length||tiene.length===MX.length)return [];
     return MX.filter(function(p){return r.pases.indexOf(p)===-1;});
   };
+
+  // cómo se reconoce una caseta de cobro por su nombre (igual que en el escáner)
+  var DE_COBRO=/\bcasetas? de (?:cobro|peaje|cuota)\b|\bplaza de cobro\b/i, CASETA=/\bcasetas?\b/i;
+  var NOMBRE_PEAJE=/\bcasetas? de (?:cobro|peaje|cuota)\b|\bplaza de cobro\b|\btelepeaje\b|\bpeaje\b/i;
 
   var indice=null, todos=[], lista=[], grupos=[], pagina=0;
   var estatus='', vista='grupo', filtroPase={}, abiertos={};
@@ -227,9 +339,21 @@
       if(faltan(r).length)n.inc++;
       if(r.pj===0)n.marca++;
     });
-    var t=function(k,num,txt,cls){return '<button class="tar'+(cls?' '+cls:'')+(estatus===k?' on':'')+'" data-e="'+k+'"><b>'+fmt(num)+'</b><span>'+txt+'</span></button>';};
-    $('tarjetas').innerHTML=t('',base.length,'Segmentos de peaje')+t('con',n.con,'Con pases','bien')+t('sin',n.sin,'Sin pases')+
-      t('inc',n.inc,'Pases incompletos','aviso')+t('marca',n.marca,'Sin marcar peaje','aviso');
+    var t=function(k,ico,num,txt,cls){return '<button class="tile'+(cls?' '+cls:'')+(estatus===k?' on':'')+'" data-e="'+k+'">'+
+      '<span class="ico" aria-hidden="true">'+ico+'</span><span><b>'+fmt(num)+'</b><span>'+txt+'</span></span></button>';};
+    $('tarjetas').innerHTML=t('','🎫',base.length,'Segmentos de peaje')+t('con','✅',n.con,'Con pases','verde')+
+      t('sin','⚪',n.sin,'Sin pases','gris')+t('inc','🧩',n.inc,'Pases incompletos','naranja')+
+      t('marca','🚩',n.marca,'Sin marcar peaje','naranja');
+    // anillo: qué parte de lo que se está viendo ya tiene pases
+    var pct=base.length?Math.round(100*n.con/base.length):0;
+    $('cob-pct').textContent=base.length?pct+'%':'—';
+    $('anillo-valor').style.strokeDashoffset=String(314.16*(1-(base.length?n.con/base.length:0)));
+    var g=agrupar(base), nc=g.filter(function(x){return x.tipo==='caseta';}).length;
+    $('cob-casetas').textContent=fmt(nc);
+    $('cob-vias').textContent=fmt(g.length-nc);
+    $('cob-segs').textContent=fmt(base.length);
+    var e=$('sel-estado').value;
+    $('cob-titulo').textContent=e?e:'Cobertura de pases';
   }
 
   function pintarPases(){
@@ -246,19 +370,23 @@
       }
       return true;
     };
-    var html='<span class="et">Pase</span>';
+    var html='';
     ordenPases(Object.keys(cuenta)).forEach(function(p){
-      var f=filtroPase[p]||0, n=0;
+      var f=filtroPase[p]||0, n=0, universo=0;
       base.forEach(function(r){
         if(!otros(r,p))return;
-        var t=r.pases.indexOf(p)!==-1;
-        if(f===2?!t:t)n++;
+        universo++;
+        if(r.pases.indexOf(p)!==-1)n++;
       });
-      html+='<button class="pf'+(esUS(p)?' us':'')+(f===1?' si':f===2?' no':'')+'" data-p="'+esc(p)+'" title="Un clic: los que lo aceptan. Otro clic: los que no lo tienen.">'+
-        (f===2?'sin ':'')+esc(nombrePase(p))+'<i>'+fmt(n)+'</i></button>';
+      var pct=universo?Math.round(100*n/universo):0;
+      var modo=f===1?'solo los que lo aceptan':f===2?'solo los que no lo tienen':(universo?pct+'% de los segmentos':'sin segmentos');
+      html+='<button class="pf'+(esUS(p)?' us':'')+(f===1?' si':f===2?' no':'')+'" data-p="'+esc(p)+'" title="Un clic: los que lo aceptan. Otro clic: los que no lo tienen. Otro más: quita el filtro.">'+
+        '<span class="cab"><span class="nom">'+esc(nombrePase(p))+'</span><span class="n">'+fmt(f===2?universo-n:n)+'</span></span>'+
+        '<span class="barra"><i style="width:'+(f===2?100-pct:pct)+'%"></i></span>'+
+        '<span class="modo">'+modo+'</span></button>';
     });
-    if(Object.keys(filtroPase).length)html+='<button class="pf limpiar" data-p="">quitar</button>';
     $('pases-fila').innerHTML=html;
+    $('quitar-pases').style.display=Object.keys(filtroPase).length?'':'none';
   }
 
   function llenarSelects(){
@@ -270,17 +398,21 @@
     $('sel-tipo').innerHTML='<option value="">Todos los tipos de vía</option>'+
       Object.keys(porTipo).sort(function(a,b){return a-b;}).map(function(t){
         return '<option value="'+t+'">'+esc(tipoNombre(t))+' ('+fmt(porTipo[t])+')</option>';}).join('');
-    $('sel-que').innerHTML='<option value="">Casetas y vías de cuota</option>'+
+    $('sel-que').innerHTML='<option value="">Casetas y vías</option>'+
       '<option value="casetas">Solo casetas ('+fmt(cas)+')</option>'+
-      '<option value="otras">Solo vías de cuota sin caseta ('+fmt(todos.length-cas)+')</option>';
+      '<option value="otras">Solo vías sin caseta ('+fmt(todos.length-cas)+')</option>';
   }
+
+  // "Caseta de Cobro Galeana (Telepeaje)" y "Caseta de Cobro Galeana" son la misma
+  var sinParentesis=function(t){return String(t||'').replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim();};
+  var llaveCaseta=function(t){return sinParentesis(t).toLowerCase().normalize('NFD').replace(/[^ -~]/g,'').replace(/[^a-z0-9]+/g,' ').trim();};
 
   // ---------- agrupar por caseta (o por vía, cuando no hay caseta)
   // Mismo estado y mismo nombre no basta: "Carril Telepeaje" se repite en muchas
   // casetas. Se juntan solo los segmentos que quedan a menos de 3 km de otro del grupo.
   function agrupar(segs){
     var cubetas={};
-    segs.forEach(function(r){var k=r.est+'|'+(r.cas||r.nombre||'');(cubetas[k]=cubetas[k]||[]).push(r);});
+    segs.forEach(function(r){var k=r.est+'|'+(r.cas?llaveCaseta(r.cas):'v:'+(r.nombre||''));(cubetas[k]=cubetas[k]||[]).push(r);});
     var out=[];
     Object.keys(cubetas).forEach(function(k){
       var l=cubetas[k], padre=l.map(function(_,i){return i;});
@@ -292,21 +424,30 @@
       var partes={};
       l.forEach(function(r,i){var p=raiz(i);(partes[p]=partes[p]||[]).push(r);});
       Object.keys(partes).forEach(function(p){
-        var s=partes[p], g={segs:s,est:s[0].est,nombre:s[0].cas||s[0].nombre||'(sin nombre)',esCaseta:!!s[0].cas};
+        var s=partes[p], g={segs:s,est:s[0].est};
         g.id=k+'|'+Math.min.apply(null,s.map(function(r){return r.id;}));
         g.con=s.filter(function(r){return r.pases.length;}).length;
         g.marca=s.filter(function(r){return r.pj===0;}).length;
-        var u={},ciu={},vias={},tipos={};
+        // caseta · vía de cuota (marcada como peaje) · carril con pase (sin marca de peaje)
+        var conPeaje=s.some(function(r){return r.pj!==0;});
+        g.tipo=s[0].cas?'caseta':(conPeaje?'via':'carril');
+        var u={},ciu={},vias={},tipos={},nombres={};
         s.forEach(function(r){
           r.pases.forEach(function(x){u[x]=(u[x]||0)+1;});
           if(r.ciudad)ciu[r.ciudad]=(ciu[r.ciudad]||0)+1;
-          (r.alt||[]).concat(r.cas&&r.nombre!==r.cas?[r.nombre]:[]).forEach(function(v){if(v&&v!==g.nombre)vias[v]=(vias[v]||0)+1;});
+          var n0=r.cas?sinParentesis(r.cas):(r.nombre||'(sin nombre)');
+          nombres[n0]=(nombres[n0]||0)+1;
           tipos[r.rt]=1;
         });
-        g.pases=u;
         var mas=function(o){return Object.keys(o).sort(function(a,b){return o[b]-o[a]||a.localeCompare(b,'es');});};
+        g.nombre=mas(nombres)[0];
+        s.forEach(function(r){
+          (r.alt||[]).concat(r.cas&&!/\bcasetas?\b|\bplaza de cobro\b/i.test(r.nombre)?[r.nombre]:[]).forEach(function(v){
+            if(v&&sinParentesis(v)!==g.nombre&&!/\bcasetas?\b/i.test(v))vias[v]=(vias[v]||0)+1;});
+        });
+        g.pases=u;
         g.ciudad=mas(ciu)[0]||'';
-        g.vias=mas(vias).slice(0,3);
+        g.vias=mas(vias).slice(0,2);
         g.tipos=Object.keys(tipos).sort(function(a,b){return a-b;});
         g.lat=s.reduce(function(a,r){return a+r.lat;},0)/s.length;
         g.lon=s.reduce(function(a,r){return a+r.lon;},0)/s.length;
@@ -320,7 +461,7 @@
     lista=todos.filter(function(r){return pasa(r);});
     var o=$('sel-orden').value;
     lista.sort(function(a,b){
-      return a.est.localeCompare(b.est,'es')||(a.cas||a.nombre||'zzz').localeCompare(b.cas||b.nombre||'zzz','es')||
+      return a.est.localeCompare(b.est,'es')||(sinParentesis(a.cas)||a.nombre||'zzz').localeCompare(sinParentesis(b.cas)||b.nombre||'zzz','es')||
         (a.nombre||'zzz').localeCompare(b.nombre||'zzz','es')||a.id-b.id;
     });
     grupos=agrupar(lista);
@@ -359,18 +500,18 @@
   };
   var via=function(r,conCaseta){
     var h=r.nombre?esc(r.nombre):'<span class="chip">sin nombre</span>';
-    if(conCaseta&&r.cas&&r.cas!==r.nombre)h+=' <span class="chip caseta">'+esc(r.cas)+'</span>';
-    if(r.alt&&r.alt.length)h+='<div class="alt">'+r.alt.map(esc).join(' · ')+'</div>';
+    var extra=[esc(tipoNombre(r.rt))].concat((r.alt||[]).map(esc));
+    h+='<div class="alt">'+extra.join(' · ')+'</div>';
+    if(conCaseta&&r.cas&&sinParentesis(r.cas)!==sinParentesis(r.nombre))h+='<div style="margin-top:4px"><span class="chip caseta">'+esc(sinParentesis(r.cas))+'</span></div>';
     return h;
   };
 
   function tablaSegs(l,enGrupo){
-    var html='<table><thead><tr><th>Vía</th>'+(enGrupo?'':'<th>Dónde</th>')+'<th class="o-m">Tipo</th><th>Peaje</th><th>Pases que acepta</th><th class="o-m">Candado</th><th class="o-m">Revisado</th><th></th></tr></thead><tbody>';
-    if(!l.length)html+='<tr><td colspan="8" class="cargando">No hay segmentos con esos filtros.</td></tr>';
+    var html='<table><thead><tr><th>Vía</th>'+(enGrupo?'':'<th>Dónde</th>')+'<th>Peaje</th><th>Pases que acepta</th><th class="o-m">Candado</th><th class="o-m">Revisado</th><th></th></tr></thead><tbody>';
+    if(!l.length)html+='<tr><td colspan="7" class="cargando">No hay segmentos con esos filtros.</td></tr>';
     l.forEach(function(r){
       html+='<tr'+(visitados[String(r.id)]?' class="visitado"':'')+'><td>'+via(r,!enGrupo)+'</td>'+
         (enGrupo?'':'<td><span class="chip">'+esc(r.est)+'</span>'+(r.ciudad?'<div class="ciudad">'+esc(r.ciudad)+'</div>':'')+'</td>')+
-        '<td class="o-m"><span class="chip">'+esc(tipoNombre(r.rt))+'</span></td>'+
         '<td>'+peaje(r)+'</td><td>'+chipsPases(r)+'</td>'+
         '<td class="lk o-m">'+(r.lk||'—')+'</td><td class="o-m" style="white-space:nowrap">'+revisado(r)+'</td>'+
         '<td class="acc">'+acciones(r)+'</td></tr>';
@@ -378,25 +519,32 @@
     return html+'</tbody></table>';
   }
 
+  var TIPO_GRUPO={caseta:['🎫','Caseta'],via:['🛣️','Vía de cuota'],carril:['💳','Carril con pase']};
   function tarjetaGrupo(g){
-    var n=g.segs.length, abierto=!!abiertos[g.id], listo=g.con===n;
+    var n=g.segs.length, abierto=!!abiertos[g.id];
+    var estado=g.con===n?' listo':(g.con?' parcial':'');
     var ids=g.segs.slice(0,80).map(function(r){return r.id;});
     var todosVistos=g.segs.every(function(r){return visitados[String(r.id)];});
-    var sub=[];
+    var sub=['<span class="chip">'+esc(g.est)+'</span>'];
     if(g.ciudad)sub.push(esc(g.ciudad));
     g.vias.forEach(function(v){sub.push(esc(v));});
-    sub.push(g.tipos.map(function(t){return esc(tipoNombre(t));}).join(', '));
     var u=ordenPases(Object.keys(g.pases));
     var chips=u.length?u.map(function(p){
-        return '<span class="pase'+(esUS(p)?' us':'')+'">'+esc(nombrePase(p))+(g.pases[p]<n?' · '+g.pases[p]:'')+'</span>';}).join(''):'<span class="sinpases">ningún pase configurado</span>';
+        return '<span class="pase'+(esUS(p)?' us':'')+'">'+esc(nombrePase(p))+(g.pases[p]<n?'<em>'+g.pases[p]+' de '+n+'</em>':'')+'</span>';}).join(''):'<span class="sinpases">ningún pase configurado</span>';
+    // un cuadrito por segmento: lleno = ya tiene pases, hueco = no; borde naranja = sin marcar peaje
+    var orden=g.segs.slice().sort(function(a,b){return (b.pases.length?1:0)-(a.pases.length?1:0);});
+    var cuadros=orden.slice(0,36).map(function(r){
+      return '<i class="'+(r.pases.length?'con':'')+(r.pj===0?' marca':'')+'" title="'+esc((r.nombre||'sin nombre')+(r.pases.length?' · con pases':' · sin pases')+(r.pj===0?' · sin marcar peaje':''))+'"></i>';}).join('')+
+      (n>36?'<span class="mas">+'+(n-36)+'</span>':'')+(g.marca?'<span class="av">'+fmt(g.marca)+' sin marcar peaje</span>':'');
     var enlace='https://www.waze.com/editor?env='+ENV+'&lat='+g.lat.toFixed(6)+'&lon='+g.lon.toFixed(6)+'&zoomLevel='+(n>12?15:17)+'&segments='+ids.join(',');
-    return '<div class="grupo'+(abierto?' abierto':'')+(listo?' listo':'')+'">'+
-      '<div><div class="g-tit">'+(g.esCaseta?'':'<span class="chip">vía de cuota</span>')+esc(g.nombre)+' <span class="chip">'+esc(g.est)+'</span></div>'+
-      '<div class="g-sub">'+sub.join(' · ')+'</div></div>'+
-      '<div class="g-barra"><i style="width:'+Math.round(100*g.con/n)+'%"></i></div>'+
-      '<div class="g-num"><b>'+fmt(g.con)+'</b> de <b>'+fmt(n)+'</b> '+(n===1?'segmento':'segmentos')+' con pases'+
-        (g.marca?' · <span class="av">'+fmt(g.marca)+' sin marcar peaje</span>':'')+'</div>'+
-      '<div>'+chips+'</div>'+
+    var T=TIPO_GRUPO[g.tipo];
+    return '<div class="grupo'+estado+(abierto?' abierto':'')+'">'+
+      '<div class="g-cab"><div class="g-ico" aria-hidden="true">'+T[0]+'</div>'+
+        '<div class="g-nom"><div class="g-tit">'+esc(g.nombre)+'</div>'+
+        '<div class="g-sub"><span class="et">'+T[1]+'</span>'+sub.join(' · ')+'</div></div>'+
+        '<div class="g-frac"><b>'+fmt(g.con)+'</b><i>/'+fmt(n)+'</i><span>con pases</span></div></div>'+
+      '<div class="carriles">'+cuadros+'</div>'+
+      '<div class="g-pases">'+chips+'</div>'+
       '<div class="g-acc"><a class="wme'+(todosVistos?' hecho':'')+'" data-grupo="'+esc(g.id)+'" target="wme" href="'+enlace+'">'+
         (todosVistos?'✓ Abierto':(n===1?'Abrir en WME':'Abrir los '+ids.length+' en WME'))+'</a>'+
         '<a class="lm" target="livemap" href="'+permalinkLive({lat:g.lat.toFixed(6),lon:g.lon.toFixed(6)})+'">Live Map</a>'+
@@ -410,7 +558,7 @@
     var total=fuente.length, ini=pagina*porPagina, fin=Math.min(ini+porPagina,total);
     if(vista==='grupo'){
       $('contenido').innerHTML=total?'<div class="grupos">'+grupos.slice(ini,fin).map(tarjetaGrupo).join('')+'</div>'
-        :'<div class="cargando">No hay casetas ni vías de cuota con esos filtros.</div>';
+        :'<div class="vacio">No hay casetas ni vías de cuota con esos filtros.</div>';
     }else{
       $('contenido').innerHTML='<div class="t-scroll">'+tablaSegs(lista.slice(ini,fin),false)+'</div>';
     }
@@ -420,10 +568,9 @@
     $('pg-num').value=pagina+1;$('pg-num').max=pgs;$('pg-total').textContent='/ '+pgs;
     $('pg-first').disabled=$('pg-prev').disabled=pagina===0;
     $('pg-next').disabled=$('pg-last').disabled=pagina>=pgs-1;
-    var nc=grupos.filter(function(g){return g.esCaseta;}).length;
-    $('resumen-chip').textContent=fmt(lista.length)+(lista.length===1?' segmento':' segmentos')+' en '+fmt(nc)+(nc===1?' caseta':' casetas')+
-      (grupos.length-nc?' y '+fmt(grupos.length-nc)+(grupos.length-nc===1?' vía de cuota':' vías de cuota'):'')+
-      (indice&&indice.actualizado?' · actualizado '+new Date(indice.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'');
+    var nc=grupos.filter(function(g){return g.tipo==='caseta';}).length;
+    $('resumen-chip').innerHTML='<b>'+fmt(lista.length)+'</b>'+(lista.length===1?' segmento':' segmentos')+' en <b>'+fmt(nc)+'</b>'+(nc===1?' caseta':' casetas')+
+      (grupos.length-nc?' y <b>'+fmt(grupos.length-nc)+'</b>'+(grupos.length-nc===1?' vía':' vías'):'');
     [].forEach.call(document.querySelectorAll('.vista button'),function(b){b.className=b.dataset.v===vista?'on':'';});
   }
 
@@ -447,16 +594,16 @@
   $('contenido').addEventListener('contextmenu',marcarVisto);
   $('contenido').addEventListener('auxclick',marcarVisto);
   $('tarjetas').addEventListener('click',function(e){
-    var b=e.target.closest('.tar');if(!b)return;
+    var b=e.target.closest('.tile');if(!b)return;
     estatus=(estatus===b.dataset.e)?'':b.dataset.e;filtrar();
   });
   $('pases-fila').addEventListener('click',function(e){
     var b=e.target.closest('.pf');if(!b)return;
     var p=b.dataset.p;
-    if(!p){filtroPase={};}
-    else{var f=((filtroPase[p]||0)+1)%3;if(f)filtroPase[p]=f;else delete filtroPase[p];}
+    var f=((filtroPase[p]||0)+1)%3;if(f)filtroPase[p]=f;else delete filtroPase[p];
     filtrar();
   });
+  $('quitar-pases').addEventListener('click',function(){filtroPase={};filtrar();});
   document.querySelector('.vista').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
     vista=b.dataset.v;pagina=0;try{localStorage.setItem(LLAVE+'_vista',vista);}catch(x){}
@@ -484,7 +631,7 @@
   json(DATOS+'index.json').then(function(d){
     indice=d;
     if(!d.estados||!d.estados.length){
-      $('contenido').innerHTML='<div class="cargando">Todavía no se ha encontrado ningún segmento de peaje.</div>';return;
+      $('contenido').innerHTML='<div class="vacio">Todavía no se ha encontrado ningún segmento de peaje.</div>';return;
     }
     return Promise.all(d.estados.map(function(e){
       return json(DATOS+e.slug+'.json').then(function(x){
@@ -493,21 +640,38 @@
           var pases=[];(s.pases||[]).forEach(function(p){p=canon(p);if(pases.indexOf(p)===-1)pases.push(p);});
           var r={id:s.id,lat:s.lat,lon:s.lon,rt:s.rt,lk:s.lk,ciudad:s.ciudad||'',nombre:s.nombre||'',v:s.v,r:s.r,pases:pases,est:e.estado,
             pj:(typeof s.pj==='number'?s.pj:null),cas:s.cas||'',alt:s.alt||[]};
+          var esPeaje=!!(r.pj||pases.length);
+          // "Caseta…" a secas, sin marca de peaje ni pases, es una caseta de vigilancia: no va aquí
+          if(!esPeaje&&!NOMBRE_PEAJE.test(r.nombre))return null;
+          if(r.cas&&!esPeaje&&!DE_COBRO.test(r.cas))r.cas='';
           // los datos de antes de este cambio no traen la caseta: se toma del nombre
-          if(!r.cas&&/\bcasetas?\b|\bplaza de cobro\b/i.test(r.nombre))r.cas=r.nombre;
+          if(!r.cas&&(DE_COBRO.test(r.nombre)||(esPeaje&&CASETA.test(r.nombre))))r.cas=r.nombre;
           r.txt=(r.id+' '+r.nombre+' '+r.cas+' '+r.alt.join(' ')+' '+r.ciudad+' '+r.est+' '+pases.map(nombrePase).join(' ')).toLowerCase();
           return r;
-        });
+        }).filter(Boolean);
       }).catch(function(){return [];});
     })).then(function(listas){
       var visto={};
       listas.forEach(function(l){l.forEach(function(s){if(!visto[s.id]){visto[s.id]=1;todos.push(s);}});});
+      // un segmento sin nombre de caseta que queda a menos de 300 m de uno que sí lo tiene es de esa caseta
+      var conCas=todos.filter(function(r){return r.cas;});
+      todos.forEach(function(r){
+        if(r.cas)return;
+        var mejor=0.09, cual='';
+        conCas.forEach(function(c){
+          if(c.est!==r.est)return;
+          var dy=(c.lat-r.lat)*111.3, dx=(c.lon-r.lon)*111.3*Math.cos(r.lat*Math.PI/180), d=dx*dx+dy*dy;
+          if(d<mejor){mejor=d;cual=c.cas;}
+        });
+        if(cual){r.cas=cual;r.txt+=' '+cual.toLowerCase();}
+      });
+      if(d.actualizado)$('cob-fecha').textContent=new Date(d.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
       $('controles').style.display='flex';
       $('sel-orden').style.display=vista==='grupo'?'':'none';
       llenarSelects();filtrar();
     });
   }).catch(function(){
-    $('contenido').innerHTML='<div class="cargando">Los datos se generan con las corridas del escáner. Estarán disponibles después de la próxima corrida.</div>';
+    $('contenido').innerHTML='<div class="vacio">Los datos se generan con las corridas del escáner. Estarán disponibles después de la próxima corrida.</div>';
   });
 })();
 </script>
