@@ -12,6 +12,7 @@ Uso:
   python scanner/scan.py --modo completo --minutos 240
 """
 import argparse
+import gzip
 import json
 import math
 import os
@@ -42,7 +43,8 @@ from places import (fix_grammar, necesita_correccion, siglas_aplastadas,
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_PATH = os.path.join(BASE, "scanner", "config.json")
 GEOJSON_PATH = os.path.join(BASE, "scanner", "mx_estados.geojson")
-STATE_PATH = os.path.join(BASE, "state", "scan_state.json")
+# La memoria va comprimida: sin comprimir ya rondaba el tope de 100 MB por archivo de GitHub.
+STATE_PATH = os.path.join(BASE, "state", "scan_state.json.gz")
 LASTRUN_PATH = os.path.join(BASE, "state", "last_run.json")
 DEBUG_PATH = os.path.join(BASE, "state", "debug_ultimo_error.txt")
 DATA_DIR = os.path.join(BASE, "docs", "data")
@@ -634,6 +636,9 @@ def slugify(text):
 def load_json(path, default):
     if os.path.exists(path):
         try:
+            if path.endswith(".gz"):
+                with gzip.open(path, "rt", encoding="utf-8") as f:
+                    return json.load(f)
             with open(path, encoding="utf-8") as f:
                 return json.load(f)
         except Exception:
@@ -643,6 +648,15 @@ def load_json(path, default):
 
 def save_json(path, data, compact=False):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    if path.endswith(".gz"):
+        # se escribe aparte y se cambia de nombre al final: si la corrida se corta
+        # a media escritura, la memoria anterior queda intacta
+        tmp = path + ".tmp"
+        with open(tmp, "wb") as crudo:
+            with gzip.GzipFile(fileobj=crudo, mode="wb", compresslevel=6, mtime=0) as gz:
+                gz.write(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+        os.replace(tmp, path)
+        return
     with open(path, "w", encoding="utf-8") as f:
         if compact:
             json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
@@ -794,6 +808,28 @@ def revisar_ortografia(nombre):
     if not encontradas or sug == nombre:
         return "", []
     return sug, encontradas
+
+
+def ultima_edicion(obj, usuarios):
+    """Quién tocó por última vez un segmento o un place, y cuándo.
+
+    Devuelve {"ed": usuario, "ef": "AAAA-MM-DD"} (o menos, si Waze no lo trae).
+    Si nunca se editó después de crearse, cuenta quien lo creó.
+    """
+    if not obj:
+        return {}
+    if obj.get("updatedOn"):
+        quien, cuando = obj.get("updatedBy"), obj.get("updatedOn")
+    else:
+        quien, cuando = obj.get("createdBy"), obj.get("createdOn")
+    out = {}
+    nombre = (usuarios.get(quien) or "") if quien is not None else ""
+    if nombre:
+        out["ed"] = nombre[:40]
+    fecha = _fecha_corta(cuando)
+    if fecha:
+        out["ef"] = fecha
+    return out
 
 
 def _fecha_corta(v):
@@ -1019,7 +1055,7 @@ _ancho_celda = {}  # id -> autopista o carretera sin Road Width (se vacía por c
 # tipos de vía a los que se les pide Road Width: Autopista, Carretera mayor y menor
 TIPOS_ANCHO = (3, 6, 7)
 # orden de los datos de cada segmento en docs/data*/ancho/<estado>.json
-CAMPOS_ANCHO = ["id", "lat", "lon", "rt", "f", "s", "ciudad", "nombre", "c"]
+CAMPOS_ANCHO = ["id", "lat", "lon", "rt", "f", "s", "ciudad", "nombre", "c", "ed", "ef"]
 _places_celda = {}  # id -> place con problema (se vacía por celda)
 # revisión de ortografía en los nombres de calle (solo Panel NA por ahora)
 REVISAR_ORTOGRAFIA = False
@@ -1104,7 +1140,8 @@ def cargar_ancho():
             continue
         edo = d.get("estado") or ""
         for fila in d.get("segmentos") or []:
-            if not isinstance(fila, list) or len(fila) != len(CAMPOS_ANCHO):
+            # 9 campos: archivos de antes de guardar el último editor y su fecha
+            if not isinstance(fila, list) or len(fila) not in (9, len(CAMPOS_ANCHO)):
                 continue
             r = dict(zip(CAMPOS_ANCHO, fila))
             idx = str(r.pop("c"))
@@ -1568,6 +1605,15 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
             "nombre": nombre_de_calle(sta) or "",
         }
 
+    # último editor y fecha de edición de lo que entró a las listas de segmentos
+    _seg_por_id = {s.get("id"): s for s in _segs_para_places}
+    for _lista_e in (_candados_celda, _pases_celda, _velocidades_celda, _ancho_celda,
+                     _ortografia_celda):
+        for _reg_e in _lista_e.values():
+            _seg_e = _seg_por_id.get(_reg_e.get("id"))
+            if _seg_e is not None:
+                _reg_e.update(ultima_edicion(_seg_e, usuarios))
+
     # places (venues): nombres mal escritos y places sin calle
     if PEDIR_PLACES and _restr != "TODO":
         for ven in _objetos(data, "venues"):
@@ -1631,6 +1677,7 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
                 "cat": cats_pl,
                 "area": 1 if (ven.get("geometry") or {}).get("type") != "Point" else 0,
             }
+            reg_pl.update(ultima_edicion(ven, usuarios))
             if sin_dir:
                 reg_pl["sd"] = 1
             if punto_pl:
@@ -1724,6 +1771,7 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
             "vec": sugerido,     # respaldo: nombre de la vialidad vecina
             "_coords": geom.get("coordinates") or [],
         })
+        hallazgos[-1].update(ultima_edicion(seg, usuarios))
     return hallazgos, len(segs)
 
 
@@ -1915,7 +1963,7 @@ def main():
     REQ_CANDADO_EXTRA = {2: 2}
     if panel_na:
         FILTRAR_RESTRINGIDAS = True  # descartar lo que Waze marca como no editable
-        STATE_PATH = os.path.join(BASE, "state", "scan_state_na.json")
+        STATE_PATH = os.path.join(BASE, "state", "scan_state_na.json.gz")
         LASTRUN_PATH = os.path.join(BASE, "state", "last_run_na.json")
         DEBUG_PATH = os.path.join(BASE, "state", "debug_na.txt")
         DATA_DIR = os.path.join(BASE, "docs", "data-na")
@@ -1957,7 +2005,10 @@ def main():
     estados_mx = EstadosMX(GEOJSON_PATH)
     # nombres válidos de estados mexicanos (para descartar lo que caiga en EUA)
     nombres_mx = {k for k, _r in estados_mx.features} | set(ALIAS_ESTADOS.values())
-    estado = load_json(STATE_PATH, {})
+    estado = load_json(STATE_PATH, None)
+    if estado is None:
+        # memoria de antes de comprimirla (el mismo nombre sin .gz)
+        estado = load_json(STATE_PATH[:-3], {})
     contador = {"req": 0, "segs": 0}
 
     # --- detección de entorno / acceso sin login
@@ -2239,6 +2290,8 @@ def main():
                        "celdas_falladas": cola_pendiente(),
                        "env": env, "celda_grados": celda, "bbox_escaneo": bbox_mx})
         save_json(STATE_PATH, estado, compact=True)
+        if os.path.exists(STATE_PATH[:-3]):
+            os.remove(STATE_PATH[:-3])  # la memoria sin comprimir ya no hace falta
         # datos para el mapa de escaneo del panel
         save_json(os.path.join(DATA_DIR, "celdas.json"), {
             "bbox": bbox_mx, "celda": celda, "cols": cols, "filas": filas,
@@ -2488,7 +2541,8 @@ def main():
                         continue
                 ancho_por_estado.setdefault(est_a, {})[r["id"]] = [
                     r["id"], r["lat"], r["lon"], r["rt"], r["f"], r["s"],
-                    r.get("ciudad", ""), r.get("nombre", ""), _idx_a]
+                    r.get("ciudad", ""), r.get("nombre", ""), _idx_a,
+                    r.get("ed", ""), r.get("ef", "")]
         os.makedirs(ANCHO_DIR, exist_ok=True)
         slugs_a = set()
         lista_a = []
@@ -2622,7 +2676,7 @@ def main():
     def _rutas_propias():
         """Rutas que publica este panel (cada panel tiene las suyas, no se pisan)."""
         rutas = []
-        for p in (DATA_DIR, STATE_PATH, LASTRUN_PATH, DEBUG_PATH):
+        for p in (DATA_DIR, STATE_PATH, STATE_PATH[:-3], LASTRUN_PATH, DEBUG_PATH):
             rel = os.path.relpath(p, BASE)
             if os.path.exists(p) or _git("ls-files", "--error-unmatch", rel).returncode == 0:
                 rutas.append(rel)
