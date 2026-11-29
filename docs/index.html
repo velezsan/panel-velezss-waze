@@ -99,8 +99,8 @@
         <div class="dato"><span class="num" id="m-total">—</span><span class="n" id="n-comentarios"></span></div>
       </a>
       <a class="seccion" href="champs.html">
-        <div class="cab"><div class="ico" aria-hidden="true">🏆</div><div class="t">Local Champs</div></div>
-        <div class="d">Segmentos y places que editó cada champ, URs que cerró y su actividad en el foro.</div>
+        <div class="cab"><div class="ico" aria-hidden="true">👥</div><div class="t">Editores</div></div>
+        <div class="d">Quién editó más segmentos y places en 60 días, con filtro de Local Champs.</div>
         <div class="dato"><span class="num" id="ch-total">—</span><span class="n" id="n-champs"></span></div>
       </a>
     </div>
@@ -156,8 +156,9 @@
   json(D+'champs.json').then(function(d){
     var t=d.totales||{},nombres=Object.keys(t),suma=0;
     nombres.forEach(function(k){suma+=t[k]||0;});
-    pon('ch-total',nombres.length);
-    pon('n-champs','champs · '+fmt(suma)+' segmentos en '+(d.ventana_dias||60)+' días');
+    if(d.total_seg!=null)suma=d.total_seg;
+    pon('ch-total',fmt(d.editores!=null?d.editores:nombres.length));
+    pon('n-champs','editores · '+fmt(suma)+' segmentos en '+(d.ventana_dias||60)+' días');
   }).catch(function(){pon('ch-total','—');pon('n-champs','sin datos todavía');});
 
   json('urs-datos.json').then(function(d){
