@@ -2320,7 +2320,15 @@ def main():
             slugs_c.add(slug_c)
             save_json(os.path.join(CANDADOS_DIR, f"{slug_c}.json"),
                       {"estado": est_c, "segmentos": segs_c}, compact=True)
-            lista_c.append({"estado": est_c, "slug": slug_c, "total": len(segs_c)})
+            # reparto por tipo de vía y cuántos son nuevos (48 h), para la portada de la página
+            tipos_c = {}
+            for _sc in segs_c.values():
+                tipos_c[str(_sc.get("rt"))] = tipos_c.get(str(_sc.get("rt")), 0) + 1
+            _lim_c = datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() - 48 * 3600,
+                                            timezone.utc).strftime("%Y-%m-%dT%H:%M")
+            lista_c.append({"estado": est_c, "slug": slug_c, "total": len(segs_c),
+                            "tipos": tipos_c,
+                            "nuevos": sum(1 for _sc in segs_c.values() if (_sc.get("v") or "") >= _lim_c)})
         for fn in os.listdir(CANDADOS_DIR):
             if fn.endswith(".json") and fn[:-5] != "index" and fn[:-5] not in slugs_c:
                 os.remove(os.path.join(CANDADOS_DIR, fn))
