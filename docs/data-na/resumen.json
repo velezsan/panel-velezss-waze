@@ -1,13 +1,19 @@
 {
- "actualizado": "2026-11-29T21:04:31+00:00",
+ "actualizado": "2026-11-29T21:55:25+00:00",
  "env": "usa",
- "total": 96,
+ "total": 97,
  "estados": [
   {
    "estado": "Baja California",
    "slug": "baja-california",
    "total": 43,
    "ciudades": 6
+  },
+  {
+   "estado": "Chihuahua",
+   "slug": "chihuahua",
+   "total": 1,
+   "ciudades": 1
   },
   {
    "estado": "Coahuila",
@@ -33,7 +39,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 91.3,
+  "porcentaje_vuelta": 98.1,
   "modo": "completo"
  },
  "aviso": "",
