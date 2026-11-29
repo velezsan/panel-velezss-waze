@@ -1,15 +1,15 @@
 {
- "actualizado": "2026-11-28T02:59:49+00:00",
+ "actualizado": "2026-11-29T00:58:11+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 84,
- "peticiones": 88,
+ "temas_revisados": 83,
+ "peticiones": 87,
  "errores": 0,
  "champs": {
   "camachista": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 25
+    "respuestas": 26
    },
    "otras": {
     "temas": 0,
@@ -29,7 +29,7 @@
   "gwm_": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 43
+    "respuestas": 42
    },
    "otras": {
     "temas": 0,
@@ -89,13 +89,13 @@
  },
  "otros_frecuentes": {
   "xl45": 47,
-  "JorgeLAB": 7,
   "world_yeh8sazm": 6,
+  "JorgeLAB": 6,
   "DINSA_CENTRO": 6,
   "LuisCav29": 5,
+  "jcog69": 4,
   "world_r6y4yry5": 4,
   "world_9jx5hsnm": 4,
-  "jcog69": 3,
   "world_flc51nw2": 3,
   "lilloscar": 3,
   "world_t766j8xl": 3,
