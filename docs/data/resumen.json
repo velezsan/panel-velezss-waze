@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-11-30T10:40:05+00:00",
+ "actualizado": "2026-11-30T11:22:26+00:00",
  "env": "row",
- "total": 108631,
+ "total": 108749,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -72,7 +72,7 @@
   {
    "estado": "Guerrero",
    "slug": "guerrero",
-   "total": 3223,
+   "total": 3339,
    "ciudades": 138
   },
   {
@@ -162,7 +162,7 @@
   {
    "estado": "Tabasco",
    "slug": "tabasco",
-   "total": 1412,
+   "total": 1414,
    "ciudades": 60
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 16.3,
+  "porcentaje_vuelta": 16.6,
   "modo": "completo"
  },
  "aviso": "",
