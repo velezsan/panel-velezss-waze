@@ -1034,6 +1034,26 @@ CHAMPS_MX = {
     "gwm_", "hector_hf",
 }
 VENTANA_CHAMPS_DIAS = 60
+# Momentos en que Waze volvió a guardar places en masa. Ese guardado cambia la
+# fecha de "última edición" de miles de places (hasta de casas) sin cambiar al
+# editor, así que no cuenta como edición de nadie ni sirve como fecha. Se vieron
+# el 30-nov-2026: el 8 y el 11 de octubre aparecían 158 y 83 "editores" con más
+# de 8,000 places cada día, 1,700 de ellos casas, en una muestra donde un día
+# normal trae unos 30 places. Horas en UTC: (desde, hasta).
+LOTES_WAZE_PLACES = (
+    ("2026-10-07T14:00", "2026-10-07T16:00"),
+    ("2026-10-08T00:00", "2026-10-09T00:00"),
+    ("2026-10-11T00:00", "2026-10-12T00:00"),
+)
+_LOTES_MS = tuple(
+    (datetime.fromisoformat(_a).replace(tzinfo=timezone.utc).timestamp() * 1000,
+     datetime.fromisoformat(_b).replace(tzinfo=timezone.utc).timestamp() * 1000)
+    for _a, _b in LOTES_WAZE_PLACES)
+
+
+def en_lote_de_waze(ms):
+    """True si esa fecha de actualización de un place cae en un guardado masivo de Waze."""
+    return isinstance(ms, (int, float)) and any(a <= ms < b for a, b in _LOTES_MS)
 # La página de editores cuenta a todos, pero solo publica a los que más editaron
 # (y siempre a los Local Champs): así el archivo no crece con cada usuario nuevo.
 TOP_EDITORES = 200
@@ -1409,7 +1429,7 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
     # lo mismo con los places: vienen en la misma respuesta
     try:
         for ven in _objetos(data, "venues"):
-            if (ven.get("updatedOn") or 0) >= corte:
+            if (ven.get("updatedOn") or 0) >= corte and not en_lote_de_waze(ven.get("updatedOn")):
                 un_pl = usuarios.get(ven.get("updatedBy"), "")
                 if un_pl:
                     _champs_places_celda.setdefault(un_pl, set()).add(ven.get("id"))
@@ -1692,6 +1712,9 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
                 "area": 1 if (ven.get("geometry") or {}).get("type") != "Point" else 0,
             }
             reg_pl.update(ultima_edicion(ven, usuarios))
+            if en_lote_de_waze(ven.get("updatedOn")):
+                # la fecha es la del guardado masivo de Waze, no la de la edición
+                reg_pl.pop("ef", None)
             if sin_dir:
                 reg_pl["sd"] = 1
             if punto_pl:
