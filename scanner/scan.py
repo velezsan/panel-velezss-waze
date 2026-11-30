@@ -1036,8 +1036,8 @@ CHAMPS_MX = {
 VENTANA_CHAMPS_DIAS = 60
 # La página de editores cuenta a todos, pero solo publica a los que más editaron
 # (y siempre a los Local Champs): así el archivo no crece con cada usuario nuevo.
-TOP_EDITORES = 50
-TOP_EDITORES_ESTADO = 25
+TOP_EDITORES = 200
+TOP_EDITORES_ESTADO = 50
 
 
 def editores_a_publicar(seg, places, cuantos):
@@ -2322,21 +2322,22 @@ def main():
         for _m in champs_places_info.values():
             for _k, _v in _m.items():
                 tot_places[_k] = tot_places.get(_k, 0) + _v
-        _pub = editores_a_publicar(tot_champs, tot_places, TOP_EDITORES)
-        save_json(os.path.join(DATA_DIR, "champs.json"), {
-            "actualizado": datetime.now(timezone.utc).isoformat(),
-            "ventana_dias": VENTANA_CHAMPS_DIAS,
-            "celdas_con_ediciones": len(champs_info),
-            "porcentaje_pais": progreso.get("porcentaje"),
-            "totales": {u: n for u, n in tot_champs.items() if u in _pub},
-            "places": {u: n for u, n in tot_places.items() if u in _pub},
-            "celdas_con_places": len(champs_places_info),
-            # lo que la lista corta deja fuera, en números
-            "champs": sorted(CHAMPS_MX),
-            "editores": len(set(tot_champs) | set(tot_places)),
-            "total_seg": sum(tot_champs.values()),
-            "total_places": sum(tot_places.values()),
-        }, compact=True)
+        def _guardar_editores(seg_e, places_e):
+            _pub = editores_a_publicar(seg_e, places_e, TOP_EDITORES)
+            save_json(os.path.join(DATA_DIR, "champs.json"), {
+                "actualizado": datetime.now(timezone.utc).isoformat(),
+                "ventana_dias": VENTANA_CHAMPS_DIAS,
+                "celdas_con_ediciones": len(champs_info),
+                "porcentaje_pais": progreso.get("porcentaje"),
+                "totales": {u: n for u, n in seg_e.items() if u in _pub},
+                "places": {u: n for u, n in places_e.items() if u in _pub},
+                "celdas_con_places": len(champs_places_info),
+                # lo que la lista corta deja fuera, en números
+                "champs": sorted(CHAMPS_MX),
+                "editores": len(set(seg_e) | set(places_e)),
+                "total_seg": sum(seg_e.values()),
+                "total_places": sum(places_e.values()),
+            }, compact=True)
         # lo mismo por estado, para las subpáginas de Local Champs. Las celdas
         # recorridas con este código traen el estado exacto de cada edición;
         # las que faltan se cargan completas al estado donde cae su centro.
@@ -2363,6 +2364,16 @@ def main():
                     _d = champs_por_edo.setdefault(_est, {"seg": {}, "places": {}})[_clave]
                     for _u, _n in _usuarios.items():
                         _d[_u] = _d.get(_u, 0) + _n
+        if panel_na:
+            # Panel NA: la franja incluye el lado de EUA; el total cuenta solo lo
+            # editado en estados mexicanos, igual que el desglose por estado
+            tot_champs, tot_places = {}, {}
+            for _d in champs_por_edo.values():
+                for _u, _n in _d["seg"].items():
+                    tot_champs[_u] = tot_champs.get(_u, 0) + _n
+                for _u, _n in _d["places"].items():
+                    tot_places[_u] = tot_places.get(_u, 0) + _n
+        _guardar_editores(tot_champs, tot_places)
         _edos_pub = {}
         for _est, _d in champs_por_edo.items():
             _pub = editores_a_publicar(_d["seg"], _d["places"], TOP_EDITORES_ESTADO)
