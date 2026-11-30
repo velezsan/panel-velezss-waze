@@ -231,6 +231,8 @@
         <option value="">Orden: más lejos del estándar</option>
         <option value="n">Orden: más segmentos</option>
         <option value="ciudad">Orden: ciudad y nombre</option>
+        <option value="edr">Orden: edición más reciente</option>
+        <option value="eda">Orden: edición más antigua</option>
       </select>
       <input type="search" id="buscar" placeholder="Buscar calle o ciudad…">
       <div class="vista"><button data-v="grupo">Por vía</button><button data-v="seg">Por segmento</button></div>
@@ -402,6 +404,7 @@
           g.lkMin=Math.min.apply(null,t.map(function(r){return r.lk;}));
           g.lkMax=Math.max.apply(null,t.map(function(r){return r.lk;}));
           g.marca=t.reduce(function(a,r){var m=r.r||r.v||'';return m>a?m:a;},'');
+          g.ef=t.reduce(function(a,r){return (r.ef||'')>a?r.ef:a;},'');
           g.id=k+'|'+Math.min.apply(null,t.map(function(r){return r.id;}));
           out.push(g);
         });
@@ -411,18 +414,21 @@
   }
 
   function filtrar(){
-    var f=$('sel-fecha').value, o=$('sel-orden').value;
+    var f=$('sel-fecha').value, o=$('sel-orden').value, porFecha=(o==='edr'||o==='eda')?(o==='edr'?-1:1):0;
+    // por fecha de la última edición; lo que no la trae va hasta abajo
+    var porEd=function(x,y,d){x=x||'';y=y||'';return (!x||!y)?(x?0:1)-(y?0:1):d*x.localeCompare(y);};
     lista=todos.filter(function(r){return pasa(r);});
     var porNombre=function(a,b){return (a.ciudad||'zzz').localeCompare(b.ciudad||'zzz','es')||(a.nombre||'zzz').localeCompare(b.nombre||'zzz','es');};
     if(f&&f!=='sinfecha'){
       // con filtro de fecha: los escaneados más recientemente van hasta arriba
       lista.sort(function(a,b){return (b.r||b.v||'').localeCompare(a.r||a.v||'')||(b.req-b.lk)-(a.req-a.lk)||a.id-b.id;});
     }else{
-      lista.sort(function(a,b){return (o==='ciudad'?0:(b.req-b.lk)-(a.req-a.lk))||porNombre(a,b)||a.id-b.id;});
+      lista.sort(function(a,b){return (porFecha?porEd(a.ef,b.ef,porFecha):0)||(o==='ciudad'?0:(b.req-b.lk)-(a.req-a.lk))||porNombre(a,b)||a.id-b.id;});
     }
     grupos=agrupar(lista);
     grupos.sort(function(a,b){
       if(f&&f!=='sinfecha'){var m=b.marca.localeCompare(a.marca);if(m)return m;}
+      if(porFecha){var de=porEd(a.ef,b.ef,porFecha);if(de)return de;}
       if(o==='n'){var d=b.segs.length-a.segs.length;if(d)return d;}
       if(o!=='ciudad'){var d2=(b.req-b.lkMin)-(a.req-a.lkMin);if(d2)return d2;}
       return a.est.localeCompare(b.est,'es')||porNombre(a,b)||a.parte-b.parte||a.lat-b.lat;
@@ -537,7 +543,7 @@
         '<option value="sinfecha">Sin fecha</option>';
       if([].some.call($('sel-fecha').options,function(o){return o.value===fPrev;}))$('sel-fecha').value=fPrev;
       $('controles').style.display='flex';
-      $('sel-orden').style.display=vista==='grupo'?'':'none';
+      $('sel-orden').style.display='';
       pintarResumen();filtrar();
     });
   }
@@ -587,7 +593,7 @@
   document.querySelector('.vista').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
     vista=b.dataset.v;pagina=0;try{localStorage.setItem(LLAVE+'_vista',vista);}catch(x){}
-    $('sel-orden').style.display=vista==='grupo'?'':'none';pintar();
+    $('sel-orden').style.display='';pintar();
   });
   var ir=function(n){pagina=n;pintar();$('sec-lista').scrollIntoView();};
   var paginas=function(){return Math.max(1,Math.ceil((vista==='grupo'?grupos:lista).length/POR_PAG[vista]));};

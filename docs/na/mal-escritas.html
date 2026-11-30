@@ -86,6 +86,8 @@
       <option value="">Orden: por nombre</option>
       <option value="rec">Orden: escaneo más reciente</option>
       <option value="ant">Orden: escaneo más antiguo</option>
+      <option value="edr">Orden: edición más reciente</option>
+      <option value="eda">Orden: edición más antigua</option>
     </select>
     <input type="search" class="buscar" id="buscar" placeholder="Buscar en el nombre…" style="display:none">
     <span class="chip" id="resumen-chip" style="display:none"></span>
@@ -205,12 +207,16 @@
     const orden=$('sel-orden').value;
     const marca=r=>r.r||r.v||'';   // fecha del último escaneo (o de la primera detección)
     const porNombre=(a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es');
+    // por fecha de la última edición; lo que no la trae va hasta abajo
+    const porEd=(a,b,d)=>{const x=a.ef||'',y=b.ef||'';return (!x||!y)?(x?0:1)-(y?0:1):d*x.localeCompare(y);};
     if(orden==='rec'){
       // lo escaneado más recientemente primero; lo que no trae fecha, hasta abajo
       lista.sort((a,b)=>marca(b).localeCompare(marca(a))||porNombre(a,b));
     }else if(orden==='ant'){
       // lo que lleva más tiempo sin revisarse primero
       lista.sort((a,b)=>(marca(a)||'9999').localeCompare(marca(b)||'9999')||porNombre(a,b));
+    }else if(orden==='edr'||orden==='eda'){
+      lista.sort((a,b)=>porEd(a,b,orden==='edr'?-1:1)||porNombre(a,b));
     }else{
       lista.sort(porNombre);
     }

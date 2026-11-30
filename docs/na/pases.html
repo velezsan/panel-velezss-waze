@@ -247,6 +247,8 @@
         <option value="">Orden: estado y nombre</option>
         <option value="pend">Orden: más segmentos sin pases</option>
         <option value="n">Orden: más segmentos</option>
+        <option value="edr">Orden: edición más reciente</option>
+        <option value="eda">Orden: edición más antigua</option>
       </select>
       <input type="search" id="buscar" placeholder="Buscar caseta, vía, ciudad o pase…">
       <div class="vista"><button data-v="grupo">Por caseta</button><button data-v="seg">Por segmento</button></div>
@@ -451,6 +453,7 @@
         g.tipos=Object.keys(tipos).sort(function(a,b){return a-b;});
         g.lat=s.reduce(function(a,r){return a+r.lat;},0)/s.length;
         g.lon=s.reduce(function(a,r){return a+r.lon;},0)/s.length;
+        g.ef=s.reduce(function(a,r){return (r.ef||'')>a?r.ef:a;},'');
         out.push(g);
       });
     });
@@ -459,13 +462,16 @@
 
   function filtrar(){
     lista=todos.filter(function(r){return pasa(r);});
-    var o=$('sel-orden').value;
+    var o=$('sel-orden').value, porFecha=(o==='edr'||o==='eda')?(o==='edr'?-1:1):0;
+    // por fecha de la última edición; lo que no la trae va hasta abajo
+    var porEd=function(x,y,d){x=x||'';y=y||'';return (!x||!y)?(x?0:1)-(y?0:1):d*x.localeCompare(y);};
     lista.sort(function(a,b){
-      return a.est.localeCompare(b.est,'es')||(sinParentesis(a.cas)||a.nombre||'zzz').localeCompare(sinParentesis(b.cas)||b.nombre||'zzz','es')||
+      return (porFecha?porEd(a.ef,b.ef,porFecha):0)||a.est.localeCompare(b.est,'es')||(sinParentesis(a.cas)||a.nombre||'zzz').localeCompare(sinParentesis(b.cas)||b.nombre||'zzz','es')||
         (a.nombre||'zzz').localeCompare(b.nombre||'zzz','es')||a.id-b.id;
     });
     grupos=agrupar(lista);
     grupos.sort(function(a,b){
+      if(porFecha){var de=porEd(a.ef,b.ef,porFecha);if(de)return de;}
       if(o==='pend'){var d=(b.segs.length-b.con)-(a.segs.length-a.con);if(d)return d;}
       if(o==='n'){var d2=b.segs.length-a.segs.length;if(d2)return d2;}
       return a.est.localeCompare(b.est,'es')||a.nombre.localeCompare(b.nombre,'es')||a.lat-b.lat;
@@ -607,7 +613,7 @@
   document.querySelector('.vista').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
     vista=b.dataset.v;pagina=0;try{localStorage.setItem(LLAVE+'_vista',vista);}catch(x){}
-    $('sel-orden').style.display=vista==='grupo'?'':'none';pintar();
+    $('sel-orden').style.display='';pintar();
   });
   var ir=function(n){pagina=n;pintar();window.scrollTo(0,0);};
   var paginas=function(){return Math.max(1,Math.ceil((vista==='grupo'?grupos:lista).length/POR_PAG[vista]));};
@@ -667,7 +673,7 @@
       });
       if(d.actualizado)$('cob-fecha').textContent=new Date(d.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
       $('controles').style.display='flex';
-      $('sel-orden').style.display=vista==='grupo'?'':'none';
+      $('sel-orden').style.display='';
       llenarSelects();filtrar();
     });
   }).catch(function(){

@@ -80,6 +80,8 @@
       <option value="">Orden: por ciudad</option>
       <option value="nom">Orden: por nombre</option>
       <option value="rec">Orden: escaneo más reciente</option>
+      <option value="edr">Orden: edición más reciente</option>
+      <option value="eda">Orden: edición más antigua</option>
     </select>
     <input type="search" id="buscar" placeholder="Buscar nombre o ciudad…">
     <span class="chip" id="resumen-chip" style="display:none"></span>
@@ -195,8 +197,11 @@
       ||(a.ciudad||'zzz').localeCompare(b.ciudad||'zzz','es')
       ||(a.nom||'zzz').localeCompare(b.nom||'zzz','es');
     const o=$('sel-orden').value;
+    // por fecha de la última edición; lo que no la trae va hasta abajo
+    const porEd=(a,b,d)=>{const x=a.ef||'',y=b.ef||'';return (!x||!y)?(x?0:1)-(y?0:1):d*x.localeCompare(y);};
     if(o==='nom')lista.sort((a,b)=>(a.nom||'zzz').localeCompare(b.nom||'zzz','es'));
     else if(o==='rec')lista.sort((a,b)=>marca(b).localeCompare(marca(a))||porCiudad(a,b));
+    else if(o==='edr'||o==='eda')lista.sort((a,b)=>porEd(a,b,o==='edr'?-1:1)||porCiudad(a,b));
     else lista.sort(porCiudad);
     pagina=0;
     pintar();

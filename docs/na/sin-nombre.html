@@ -94,6 +94,8 @@
       <option value="">Orden: por ciudad</option>
       <option value="rec">Orden: escaneo más reciente</option>
       <option value="ant">Orden: escaneo más antiguo</option>
+      <option value="edr">Orden: edición más reciente</option>
+      <option value="eda">Orden: edición más antigua</option>
     </select>
     <input type="search" id="buscar" placeholder="Buscar por ciudad o nombre sugerido…" style="display:none">
   </div>
@@ -263,12 +265,16 @@
     const o=$('sel-orden').value;
     const marca=r=>r.rev||r.visto||'';   // fecha del último escaneo (o de la primera vez que se vio)
     const desempate=(a,b)=>(a.ciudad||'zzz').localeCompare(b.ciudad||'zzz','es')||a.id-b.id;
+    // por fecha de la última edición; lo que no la trae va hasta abajo
+    const porEd=(a,b,d)=>{const x=a.ef||'',y=b.ef||'';return (!x||!y)?(x?0:1)-(y?0:1):d*x.localeCompare(y);};
     if(o==='rec'){
       // lo escaneado más recientemente primero; lo que no trae fecha, hasta abajo
       lista.sort((a,b)=>marca(b).localeCompare(marca(a))||desempate(a,b));
     }else if(o==='ant'){
       // lo que lleva más tiempo sin revisarse primero
       lista.sort((a,b)=>(marca(a)||'9999').localeCompare(marca(b)||'9999')||desempate(a,b));
+    }else if(o==='edr'||o==='eda'){
+      lista.sort((a,b)=>porEd(a,b,o==='edr'?-1:1)||desempate(a,b));
     }else{
       // "por ciudad" manda siempre: antes, con un día elegido, esta rama
       // reordenaba por fecha y parecía que el selector no hacía nada
