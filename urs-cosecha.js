@@ -152,7 +152,9 @@ document.body.appendChild(boton);
 window.BUILD = async (recs, panel, ahora) => {
   const esNA = panel === 'na'; const dir = esNA ? 'docs/na/' : 'docs/';
   const CH = new Set((esNA ? ['editorbcmx', 'carloslaso', 'arturoae'] : ['carloslaso', 'editorbcmx', 'arturoae', 'GWM_', 'drysoft', 'EumirGarciaC2', 'Hector_HF', 'maalrivba', 'arielorellana', 'ManuFC212', 'camachista', 'DavidAbarca']).map(s => s.toLowerCase()));
-  const raw = async p => { const r = await fetch('/velezsan/panel-velezss-waze/raw/main/' + p, { cache: 'no-store' }); if (!r.ok) throw new Error('no pude leer ' + p); return r.json(); };
+  // lo ya publicado se lee del último commit (window.OID), no de raw/main, que a veces llega atrasado:
+  //   window.OID = (await (await fetch('/velezsan/panel-velezss-waze/commits/main')).text()).match(/"oid":"([0-9a-f]{40})"/)[1];
+  const raw = async p => { const r = await fetch('/velezsan/panel-velezss-waze/raw/' + (window.OID || 'main') + '/' + p, { cache: 'no-store' }); if (!r.ok) throw new Error('no pude leer ' + p); return r.json(); };
   const old = await raw(dir + 'urs-datos.json'); const oldS = await raw(dir + 'urs-cerrados-champs.json');
   const R = recs.map(a => ({ id: a[0], lon: a[1], lat: a[2], t: a[3], st: a[4], d: a[5], rep: a[6], ed: a[7], c: a[8], a: a[9], edo: a[10], ciu: a[11] }));
   const idx = (arr, mapa) => s => { s = s || ''; if (!mapa.has(s)) { mapa.set(s, arr.length); arr.push(s); } return mapa.get(s); };
@@ -188,6 +190,15 @@ window.BUILD = async (recs, panel, ahora) => {
     if (!MX.has(e)) { sinEdo++; continue; }   // sin estado o del lado de EUA
     const k = canon[x.ed.toLowerCase()]; const d = porEdo[e] = porEdo[e] || {}; d[k] = (d[k] || 0) + 1;
   }
+  // y para cualquier editor, no solo los champs (página de Editores): cerrados cuyo último editor fue cada quien
+  const porEditor = {}, porEditorEdo = {};
+  for (const x of ce) {
+    if (!x.ed) continue;
+    porEditor[x.ed] = (porEditor[x.ed] || 0) + 1;
+    const e0 = (x.edo || '').trim(); const e = ALIAS[e0.toLowerCase()] || e0;
+    if (!MX.has(e)) continue;
+    const d = porEditorEdo[e] = porEditorEdo[e] || {}; d[x.ed] = (d[x.ed] || 0) + 1;
+  }
   const acum = {}; for (const k of Object.keys(union)) acum[k] = union[k].length;         // histórico, corrida tras corrida
   const tipos = Object.assign({}, old.tipos); for (const x of R) if (!tipos[String(x.t)]) tipos[String(x.t)] = 'Tipo ' + x.t;
   const tCe = ce.map(x => x.a || x.c); const ven = ce.length ? [Math.min(...tCe), Math.max(...tCe)] : [0, 0];
@@ -195,7 +206,7 @@ window.BUILD = async (recs, panel, ahora) => {
     generado: ahora,   // SIEMPRE en segundos (con texto ISO la página pinta mal la fecha)
     fuente: 'WME ' + (esNA ? 'NA' : 'ROW') + ' · filtro TodoMX (Con Cerrados)', n: urs.length, totalLeidos: R.length, cerradosLeidos: ce.length,
     champsAcumulados: true, ventanaCerrados: ven, cols: old.cols, colsChamps: old.colsChamps, tipos, editores, reporteros, estados, ciudades, champs, urs,
-    cerradosPorChamp: ventana, cerradosPorChampEstado: porEdo, cerradosVentanaDias: 40, cerradosAcumulados: acum, cerradosDesde: ven[0], champsTotal: champs.length
+    cerradosPorChamp: ventana, cerradosPorChampEstado: porEdo, cerradosPorEditor: porEditor, cerradosPorEditorEstado: porEditorEdo, cerradosVentanaDias: 40, cerradosAcumulados: acum, cerradosDesde: ven[0], champsTotal: champs.length
   };
   const side = { generado: ahora, fuente: 'WME ' + (esNA ? 'NA' : 'ROW'), desde: oldS.desde, nota: oldS.nota, cerradosChamps: union, cerradosPorChamp: acum };
   return { datos, side, resumen: { panel, leidos: R.length, abiertos: urs.length, antes: old.n, cerrados: ce.length, sinContestar: urs.filter(u => !editores[u[6]]).length, mas28dias: urs.filter(u => (ahora - u[4]) / 86400 >= 28).length, champs: champs.length, recuperados, ventana, acum, estadosConCerrados: Object.keys(porEdo).length, cerradosSinEstado: sinEdo } };
