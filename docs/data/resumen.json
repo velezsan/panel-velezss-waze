@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-30T18:38:54+00:00",
+ "actualizado": "2026-11-30T19:19:49+00:00",
  "env": "row",
  "total": 108736,
  "estados": [
@@ -162,8 +162,8 @@
   {
    "estado": "Tabasco",
    "slug": "tabasco",
-   "total": 1384,
-   "ciudades": 55
+   "total": 1383,
+   "ciudades": 54
   },
   {
    "estado": "Tamaulipas",
@@ -180,7 +180,7 @@
   {
    "estado": "Veracruz",
    "slug": "veracruz",
-   "total": 7481,
+   "total": 7482,
    "ciudades": 709
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 19.6,
+  "porcentaje_vuelta": 19.9,
   "modo": "completo"
  },
  "aviso": "",
