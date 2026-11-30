@@ -1,15 +1,15 @@
 {
- "actualizado": "2026-11-29T22:52:50+00:00",
+ "actualizado": "2026-11-30T20:49:24+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 83,
- "peticiones": 87,
+ "temas_revisados": 84,
+ "peticiones": 88,
  "errores": 0,
  "champs": {
   "camachista": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 27
+    "respuestas": 28
    },
    "otras": {
     "temas": 0,
@@ -80,6 +80,478 @@
    "desbloqueos": {
     "temas": 0,
     "respuestas": 2
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  }
+ },
+ "usuarios": {
+  "CarolinaHerreraMeow33": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "RafaCintron": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "camachista": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 28
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 4
+   }
+  },
+  "world_prl3akr9": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "jcog69": {
+   "desbloqueos": {
+    "temas": 2,
+    "respuestas": 2
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "tataamiranda": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "world_flc51nw2": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 2
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "arturoae": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 3
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
+  "BellVillense": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 0
+   }
+  },
+  "lilloscar": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 2
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "GWM": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 42
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 2
+   }
+  },
+  "xl45": {
+   "desbloqueos": {
+    "temas": 37,
+    "respuestas": 9
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 0
+   }
+  },
+  "world_jiywu53u": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 0
+   }
+  },
+  "world_t766j8xl": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 2
+   }
+  },
+  "maiapas": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
+  "Georsaneditorcdmx": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 2
+   }
+  },
+  "EumirGarciaC2": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 20
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "world_yeh8sazm": {
+   "desbloqueos": {
+    "temas": 2,
+    "respuestas": 4
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "Hectoing": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 0
+   }
+  },
+  "maalrivba": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 5
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 2
+   }
+  },
+  "world_ftrex3sr": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "JorgeLAB": {
+   "desbloqueos": {
+    "temas": 5,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "LariiPortuguezDino": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 0
+   }
+  },
+  "world_r6y4yry5": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 3
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "world_ey9tmsgb": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "LuisCav29": {
+   "desbloqueos": {
+    "temas": 3,
+    "respuestas": 2
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "HectorcSpeedy": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "Crazy-Waz": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 0
+   }
+  },
+  "DINSA_CENTRO": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 5
+   }
+  },
+  "DavidAbarca": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 2
+   }
+  },
+  "akron25": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "world_e8qai1pb": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 0
+   }
+  },
+  "DanielAragnR": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "Hector_HF": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
+  "world_9jx5hsnm": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 1
+   }
+  },
+  "JadPort": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "world_210kdrsh": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 0
+   }
+  },
+  "world_fk8k9c4g": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 0
+   }
+  },
+  "frecklesGuevaraYepez": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 0
+   }
+  },
+  "world_xvxh45ps": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "ElKapitan": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "world_gcr4fuhs": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "CasaTinta": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 1
+   }
+  },
+  "world_79yp1s4i": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 1
+   }
+  },
+  "usa_re2igohh": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "arielorellana": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 2
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "world_vc5fl480": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
    },
    "otras": {
     "temas": 0,
