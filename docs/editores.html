@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Editores · velezss ROW</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1d2639; --line:#2a3550;
+    --text:#e8ecf4; --muted:#93a0b8; --accent:#4da3ff; --accent2:#7fd18c; --warn:#ffb454;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.45}
+  a{color:var(--accent)}
+  header{max-width:1000px;margin:0 auto}
+  main{max-width:1000px;margin:0 auto;padding:4px 20px 90px}
+  .cob-datos .fila{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding:3px 0;color:var(--muted)}
+  .cob-datos .fila b{color:var(--text);font-variant-numeric:tabular-nums}
+  .filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border-radius:16px;
+    background:rgba(23,30,46,.72);border:1px solid var(--line)}
+  .filtros select{background-color:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+    padding:0 34px 0 12px;font-size:.92rem;min-width:150px}
+  .filtros input[type=search]{background-color:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+    padding:8px 10px;font-size:.92rem;flex:1 1 180px;min-width:150px}
+  .vista{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel2);flex:none}
+  .vista button{background:none;border:0;color:var(--muted);font:inherit;font-size:.88rem;font-weight:600;
+      padding:9px 14px;cursor:pointer;transition:color .15s,background .15s}
+  .vista button:hover{color:var(--text)}
+  .vista button.on{background:var(--accent);color:#06121f}
+  .resumen{color:var(--muted);font-size:.86rem;margin:12px 2px 14px}
+  .resumen b{color:var(--text);font-weight:600}
+  .t-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
+        border-radius:12px;overflow:hidden;font-size:.94rem}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{background:var(--panel2);color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+  th .aclara{display:block;font-weight:500;text-transform:none;letter-spacing:0;font-size:.72rem;opacity:.8}
+  tr:last-child td{border-bottom:none}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pos{color:var(--muted);width:34px;font-variant-numeric:tabular-nums}
+  .cero{color:#5d6a85}
+  td.ed a{color:var(--text);text-decoration:none;font-weight:600}
+  td.ed a:hover{color:var(--accent)}
+  .chip{display:inline-block;background:#243049;border-radius:6px;padding:2px 8px;font-size:.78rem;color:var(--muted)}
+  .chip.champ{background:rgba(255,180,84,.14);color:#ffd9a0;margin-left:8px;font-weight:600}
+  .barra{height:8px;border-radius:99px;background:#0e1422;border:1px solid rgba(42,53,80,.8);overflow:hidden;min-width:90px}
+  .barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2f7fe0,#6db6ff)}
+  tr.champ .barra i{background:linear-gradient(90deg,#c98a2b,#ffb454)}
+  .foro b{color:var(--text)}
+  .vacio{border:1px dashed var(--line);border-radius:16px;color:var(--muted);padding:44px 20px;text-align:center}
+  @media (max-width:640px){
+    main{padding-left:14px;padding-right:14px}
+    .vista{width:100%}
+    .vista button{flex:1}
+    .o-m{display:none}
+    th,td{padding:9px 8px}
+  }
+</style>
+<link rel="stylesheet" href="estilo.css">
+<script src="barra.js" defer></script>
+</head>
+<body class="sec editores">
+<header class="hero con-tarjeta">
+  <div>
+    <div class="eyebrow">Servidor ROW · México</div>
+    <h1>Editores de México</h1>
+    <p class="sub">Quién editó más segmentos y places en los últimos 60 días.
+      <span class="ligas"><a href="index.html">← Volver al panel</a></span></p>
+  </div>
+  <div class="cobertura">
+    <div class="cob-datos">
+      <div class="l" id="ed-titulo">Todo México</div>
+      <div class="grande"><b id="ed-n">—</b><span>editores activos</span></div>
+      <div class="fila"><span>Segmentos editados</span><b id="ed-seg">—</b></div>
+      <div class="fila"><span>Places editados</span><b id="ed-pl">—</b></div>
+      <div class="pie">Actualizado <b id="ed-fecha">—</b></div>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="bloque verde">
+    <h2>Estado</h2>
+    <div class="estados" id="estados"><div class="vacio">Cargando…</div></div>
+  </section>
+  <section class="bloque naranja">
+    <h2>Editores</h2>
+    <div class="filtros">
+      <div class="vista" id="vista"><button data-v="todos">Todos</button><button data-v="champs">Local Champs</button></div>
+      <select id="sel-orden" aria-label="Orden">
+        <option value="seg">Orden: segmentos</option>
+        <option value="places">Orden: places</option>
+        <option value="urs">Orden: URs cerrados</option>
+      </select>
+      <input type="search" id="buscar" placeholder="Buscar editor…">
+      <span class="chip" id="exactitud" style="display:none"></span>
+    </div>
+    <div class="resumen" id="resumen"></div>
+    <div id="contenido" class="t-scroll"></div>
+  </section>
+</main>
+<script>
+(function(){
+  var DATOS='data/', FORO_URL='data/foro.json', TODO='Todo México', LLAVE='svs_editores_vista';
+  // respaldo, por si el escáner todavía no publica la lista de Local Champs
+  var CHAMPS0=['arielorellana','arturoae','camachista','carloslaso','davidabarca','drysoft','editorbcmx','eumirgarciac2','maalrivba','manufc212','gwm_','hector_hf'];
+  var $=function(id){return document.getElementById(id);};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var slug=function(s){return String(s).normalize('NFD').replace(/[^ -~]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');};
+  var fmt=function(n){return Number(n||0).toLocaleString('es-MX');};
+  var json=function(u){return fetch(u,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});};
+  var suma=function(o){var t=0;Object.keys(o||{}).forEach(function(k){t+=o[k]||0;});return t;};
+  var C=null, CE=null, FORO={}, URS={}, URS_EDO={}, hayUrs=false, ursDeTodos=false, champs={}, estados=[];
+  var actual='', vista='todos', abierto=false;
+  try{var v0=localStorage.getItem(LLAVE);if(v0==='champs'||v0==='todos')vista=v0;}catch(e){}
+
+  // lo que se sabe de un estado, o del país entero si no hay estado elegido
+  function datosDe(e){
+    if(!e)return {seg:C.totales||{},places:C.places||{},editores:C.editores,total_seg:C.total_seg,total_places:C.total_places,urs:URS};
+    var d=(CE&&CE.estados&&CE.estados[e])||{};
+    return {seg:d.seg||{},places:d.places||{},editores:d.editores,total_seg:d.total_seg,total_places:d.total_places,urs:URS_EDO[e]||{}};
+  }
+  function filasDe(d){
+    var f={};
+    var meter=function(o,campo){Object.keys(o||{}).forEach(function(k){
+      var id=k.toLowerCase();
+      f[id]=f[id]||{nombre:k,seg:0,places:0,urs:0,champ:!!champs[id]};
+      f[id][campo]+=o[k]||0;});};
+    meter(d.seg,'seg');meter(d.places,'places');
+    // en la vista del país los Local Champs salen siempre, aunque no hayan editado
+    if(!actual)Object.keys(champs).forEach(function(id){if(!f[id])f[id]={nombre:champs[id],seg:0,places:0,urs:0,champ:true};});
+    // URs cerrados: se le anotan a quien ya está en la lista (y a los Local Champs, que salen siempre)
+    Object.keys(d.urs||{}).forEach(function(k){
+      var id=k.toLowerCase();
+      if(!f[id]&&champs[id]!==undefined)f[id]={nombre:k,seg:0,places:0,urs:0,champ:true};
+      if(f[id])f[id].urs+=d.urs[k]||0;
+    });
+    return Object.keys(f).map(function(k){return f[k];});
+  }
+
+  function pintarEstados(){
+    var caja=$('estados'), plegado=!abierto;
+    var n=function(e){var d=(CE&&CE.estados&&CE.estados[e])||{};return d.total_seg!=null?d.total_seg:suma(d.seg);};
+    var todo=C.total_seg!=null?C.total_seg:suma(C.totales), tope=1;
+    estados.forEach(function(e){tope=Math.max(tope,n(e));});
+    var tarjeta=function(clave,nombre,num,ancho,cls){
+      return '<button class="edo'+(cls?' '+cls:'')+(clave===actual?' on':'')+(num?'':' cero')+'" data-s="'+esc(clave)+'">'+
+        '<span class="cab"><span class="nom">'+esc(nombre)+'</span><span class="n">'+fmt(num)+'</span></span>'+
+        '<span class="barra"><i style="width:'+ancho+'%"></i></span></button>';
+    };
+    var html='';
+    if(!plegado||actual==='')html+=tarjeta('',TODO,todo,todo?100:0,'todo');
+    estados.forEach(function(e){
+      if(plegado&&e!==actual)return;
+      html+=tarjeta(e,e,n(e),Math.round(100*n(e)/tope),'');
+    });
+    if(plegado)html+='<button class="cambiar" id="ver-estados">'+(actual?'Cambiar de estado':'Ver por estado')+'</button>';
+    caja.className='estados'+(plegado?' plegado':'');
+    caja.innerHTML=html;
+  }
+
+  var celdaForo=function(s){
+    if(!s)return '<td class="num foro cero o-m">—</td>';
+    var t=s.temas||0, r=s.respuestas||0;
+    return '<td class="num foro o-m'+(t+r?'':' cero')+'" title="'+t+(t===1?' tema':' temas')+' · '+r+(r===1?' respuesta':' respuestas')+'"><b>'+fmt(t)+'</b> · '+fmt(r)+'</td>';
+  };
+
+  function pintar(){
+    var d=datosDe(actual), todas=filasDe(d), orden=$('sel-orden').value;
+    var lista=todas.filter(function(f){return vista==='todos'||f.champ;});
+    var b=$('buscar').value.trim().toLowerCase();
+    if(b)lista=lista.filter(function(f){return f.nombre.toLowerCase().indexOf(b)!==-1;});
+    lista.sort(function(x,y){return y[orden]-x[orden]||y.seg-x.seg||y.places-x.places||x.nombre.localeCompare(y.nombre,'es');});
+    // tarjeta de arriba
+    $('ed-titulo').textContent=actual||TODO;
+    $('ed-n').textContent=fmt(d.editores!=null?d.editores:todas.filter(function(f){return f.seg||f.places;}).length);
+    $('ed-seg').textContent=fmt(d.total_seg!=null?d.total_seg:suma(d.seg));
+    $('ed-pl').textContent=fmt(d.total_places!=null?d.total_places:suma(d.places));
+    [].forEach.call(document.querySelectorAll('#vista button'),function(x){x.className=x.dataset.v===vista?'on':'';});
+    var listados=todas.length;
+    $('resumen').innerHTML=vista==='champs'
+      ?'<b>'+fmt(lista.length)+'</b>'+(lista.length===1?' Local Champ':' Local Champs')+' · últimos '+(C.ventana_dias||60)+' días'
+      :'<b>'+fmt(lista.length)+'</b>'+(d.editores!=null&&d.editores>listados?' de <b>'+fmt(d.editores)+'</b>':'')+(lista.length===1?' editor':' editores')+' · últimos '+(C.ventana_dias||60)+' días';
+    var ex=$('exactitud');
+    if(actual&&CE&&CE.celdas_aproximadas){
+      var pct=Math.round(100*(CE.celdas_exactas||0)/((CE.celdas_exactas||0)+CE.celdas_aproximadas));
+      ex.style.display=pct<100?'':'none';
+      ex.textContent='Aproximado por ahora · exacto en '+pct+'% de las celdas';
+    }else ex.style.display='none';
+    if(!lista.length){
+      $('contenido').innerHTML='<div class="vacio">'+(b?'Nadie con ese nombre.':(vista==='champs'?'Ningún Local Champ editó aquí en este periodo.':'Todavía no hay ediciones registradas.'))+'</div>';
+      return;
+    }
+    var conForo=vista==='champs'&&!actual&&Object.keys(FORO).length>0;
+    var max=Math.max.apply(null,lista.map(function(f){return f[orden];}))||1;
+    var celda=function(n,cls){return '<td class="num'+(cls?' '+cls:'')+(n?'':' cero')+'">'+(n?fmt(n):'—')+'</td>';};
+    var html='<table><thead><tr><th></th><th>Editor</th><th class="num">Segmentos</th><th class="num">Places</th>'+
+      (hayUrs?'<th class="num o-m">URs cerrados<span class="aclara">40 días</span></th>':'')+
+      (conForo?'<th class="num o-m">Desbloqueos<span class="aclara">temas · respuestas</span></th><th class="num o-m">Otras secciones<span class="aclara">temas · respuestas</span></th>':'')+
+      '<th></th></tr></thead><tbody>';
+    lista.forEach(function(f,i){
+      var fo=FORO[f.nombre.toLowerCase()];
+      html+='<tr'+(f.champ?' class="champ"':'')+'><td class="pos">'+(i+1)+'</td>'+
+        '<td class="ed"><a href="https://www.waze.com/user/editor/'+encodeURIComponent(f.nombre)+'" target="_blank" rel="noopener">'+esc(f.nombre)+'</a>'+
+        (f.champ&&vista==='todos'?'<span class="chip champ">Local Champ</span>':'')+'</td>'+
+        celda(f.seg)+celda(f.places)+
+        (hayUrs?(f.champ||ursDeTodos?celda(f.urs,'o-m'):'<td class="num cero o-m">—</td>'):'')+
+        (conForo?celdaForo(fo&&fo.desbloqueos)+celdaForo(fo&&fo.otras):'')+
+        '<td><div class="barra"><i style="width:'+(f[orden]?Math.max(3,Math.round(100*f[orden]/max)):0)+'%"></i></div></td></tr>';
+    });
+    $('contenido').innerHTML=html+'</tbody></table>';
+  }
+
+  function elegir(e){
+    actual=e;abierto=false;
+    try{history.replaceState(null,'',e?'#'+slug(e):location.pathname+location.search);}catch(x){}
+    pintarEstados();pintar();
+  }
+  $('estados').addEventListener('click',function(e){
+    if(e.target.closest('#ver-estados')){abierto=true;pintarEstados();return;}
+    var x=e.target.closest('.edo');if(!x)return;
+    if(x.dataset.s===actual&&!abierto){abierto=true;pintarEstados();return;}
+    elegir(x.dataset.s);
+  });
+  $('vista').addEventListener('click',function(e){
+    var x=e.target.closest('button');if(!x)return;
+    vista=x.dataset.v;try{localStorage.setItem(LLAVE,vista);}catch(y){}
+    pintar();
+  });
+  $('sel-orden').addEventListener('change',pintar);
+  var espera=null;
+  $('buscar').addEventListener('input',function(){clearTimeout(espera);espera=setTimeout(pintar,150);});
+
+  Promise.all([json(DATOS+'champs.json'),json(DATOS+'champs-estados.json'),json(FORO_URL),json('urs-datos.json')]).then(function(r){
+    C=r[0];CE=r[1];var f=r[2],u=r[3];
+    if(!C){
+      $('estados').innerHTML='';
+      $('contenido').innerHTML='<div class="vacio">Los datos se generan con las corridas del escáner. Estarán disponibles después de la próxima corrida.</div>';return;
+    }
+    // quiénes son Local Champs, con su nombre tal como lo escriben
+    (C.champs||CHAMPS0).forEach(function(n){champs[String(n).toLowerCase()]=n;});
+    var bautizar=function(o){Object.keys(o||{}).forEach(function(n){if(champs[n.toLowerCase()]!==undefined)champs[n.toLowerCase()]=n;});};
+    if(f&&f.champs){Object.keys(f.champs).forEach(function(n){FORO[n.toLowerCase()]=f.champs[n];});bautizar(f.champs);}
+    // la cosecha de URs cuenta los cerrados de cada editor; las de antes solo traían a los champs
+    if(u&&(u.cerradosPorEditor||u.cerradosPorChamp)){URS=u.cerradosPorEditor||u.cerradosPorChamp;hayUrs=true;ursDeTodos=!!u.cerradosPorEditor;bautizar(URS);}
+    if(u)URS_EDO=u.cerradosPorEditorEstado||u.cerradosPorChampEstado||{};
+    bautizar(C.totales);bautizar(C.places);
+    estados=Object.keys((CE&&CE.estados)||{}).sort(function(a,b){return a.localeCompare(b,'es');});
+    if(C.actualizado)$('ed-fecha').textContent=new Date(C.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+    var h=decodeURIComponent(location.hash.replace(/^#/,''));
+    estados.forEach(function(e){if(slug(e)===h){actual=e;abierto=false;}});
+    pintarEstados();pintar();
+  });
+})();
+</script>
+</body>
+</html>
