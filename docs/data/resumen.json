@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-11-30T20:01:29+00:00",
+ "actualizado": "2026-11-30T20:42:32+00:00",
  "env": "row",
- "total": 108736,
+ "total": 108731,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -162,7 +162,7 @@
   {
    "estado": "Tabasco",
    "slug": "tabasco",
-   "total": 1383,
+   "total": 1378,
    "ciudades": 54
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 20.2,
+  "porcentaje_vuelta": 20.3,
   "modo": "completo"
  },
  "aviso": "",
