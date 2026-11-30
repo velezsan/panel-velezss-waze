@@ -61,6 +61,11 @@
     <select id="sel-estado"><option value="">Elige un estado…</option></select>
     <select id="sel-tipo" style="display:none"><option value="">Todos los tipos</option></select>
     <select id="sel-fecha" style="display:none"><option value="">Todas las fechas</option></select>
+    <select id="sel-orden" style="display:none">
+      <option value="">Orden: tipo y ciudad</option>
+      <option value="edr">Orden: edición más reciente</option>
+      <option value="eda">Orden: edición más antigua</option>
+    </select>
     <span class="chip" id="resumen-chip" style="display:none"></span>
   </div>
   <div id="contenido"><div class="cargando">Cargando datos…</div></div>
@@ -92,7 +97,7 @@
   const faltaTxt=r=>r.s===1?'Un sentido':(r.f===3?'Ambos sentidos':(r.f===1?'Sentido A→B':'Sentido B→A'));
 
   async function cargarEstado(slug){
-    if(!slug){$('contenido').innerHTML='<div class="cargando">Elige un estado para ver sus segmentos sin Road Width.</div>';$('pager').style.display='none';$('sel-tipo').style.display='none';$('sel-fecha').style.display='none';return;}
+    if(!slug){$('contenido').innerHTML='<div class="cargando">Elige un estado para ver sus segmentos sin Road Width.</div>';$('pager').style.display='none';$('sel-tipo').style.display='none';$('sel-orden').style.display='none';$('sel-fecha').style.display='none';return;}
     $('contenido').innerHTML='<div class="cargando">Cargando segmentos…</div>';
     const tPrev=$('sel-tipo').value, fPrev=$('sel-fecha').value;
     try{
@@ -119,6 +124,7 @@
     const tipos=[...new Set(regs.map(r=>r.rt))].sort((a,b)=>a-b);
     $('sel-tipo').innerHTML='<option value="">Todos los tipos</option>'+tipos.map(t=>`<option value="${t}">${tipoNombre(t)}</option>`).join('');
     $('sel-tipo').style.display='inline-block';
+    $('sel-orden').style.display='inline-block';
     const fechas=[...new Set(regs.map(r=>(r.r||r.v||'').slice(0,10)).filter(Boolean))].sort().reverse();
     const fmtDia=v=>new Date(v+'T12:00:00Z').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
     $('sel-fecha').innerHTML='<option value="">Todas las fechas</option><option value="nuevos">Nuevos (48 h)</option>'
@@ -142,7 +148,12 @@
       }
       return true;
     });
-    if(f&&f!=='sinfecha'){
+    const o=$('sel-orden').value;
+    // por fecha de la última edición; lo que no la trae va hasta abajo
+    const porEd=(a,b,d)=>{const x=a.ef||'',y=b.ef||'';return (!x||!y)?(x?0:1)-(y?0:1):d*x.localeCompare(y);};
+    if(o==='edr'||o==='eda'){
+      lista.sort((a,b)=>porEd(a,b,o==='edr'?-1:1)||a.id-b.id);
+    }else if(f&&f!=='sinfecha'){
       // con filtro de fecha: los escaneados más recientemente van hasta arriba
       lista.sort((a,b)=>(b.r||b.v||'').localeCompare(a.r||a.v||'')||(b.req-b.lk)-(a.req-a.lk)||a.id-b.id);
     }else{
@@ -219,6 +230,7 @@
   $('sel-estado').addEventListener('change',e=>cargarEstado(e.target.value));
   $('sel-tipo').addEventListener('change',filtrar);
   $('sel-fecha').addEventListener('change',filtrar);
+  $('sel-orden').addEventListener('change',filtrar);
 
   fetch('data/ancho/index.json',{cache:'no-store'})
     .then(r=>{if(!r.ok)throw 0;return r.json();})
