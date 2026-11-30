@@ -149,6 +149,7 @@ def recolectar(dias=60, pausa=0.4, limite_temas=0):
     log(f"temas con actividad en la ventana: {len(ids)}")
 
     cuentas = {}
+    usuarios = {}   # lo mismo que `cuentas`, pero de cualquiera que escriba
     otros = {}   # quién más escribe, para cachar apodos que no cruzaron
     vacio = {"desbloqueos": {"temas": 0, "respuestas": 0},
              "otras": {"temas": 0, "respuestas": 0}}
@@ -164,12 +165,16 @@ def recolectar(dias=60, pausa=0.4, limite_temas=0):
             f = _fecha(p.get("created_at"))
             if not f or f < corte:
                 continue
+            clave = "temas" if p.get("post_number") == 1 else "respuestas"
+            # todos los que escriben, con su nombre del foro: la página de
+            # editores los cruza con quien esté en su tabla
+            reg_u = usuarios.setdefault(usuario, json.loads(json.dumps(vacio)))
+            reg_u[seccion][clave] += 1
             champ = lista.get(_clave(usuario))
             if not champ:
                 otros[usuario] = otros.get(usuario, 0) + 1
                 continue
             reg = cuentas.setdefault(champ, json.loads(json.dumps(vacio)))
-            clave = "temas" if p.get("post_number") == 1 else "respuestas"
             reg[seccion][clave] += 1
         if n % 25 == 0:
             log(f"  {n}/{len(ids)} temas revisados · {foro.peticiones} peticiones")
@@ -182,6 +187,7 @@ def recolectar(dias=60, pausa=0.4, limite_temas=0):
         "peticiones": foro.peticiones,
         "errores": foro.errores,
         "champs": cuentas,
+        "usuarios": usuarios,
         # los que más escriben sin ser champs: sirve para detectar a un champ
         # cuyo apodo en el foro no se parece al del WME
         "otros_frecuentes": dict(sorted(otros.items(), key=lambda kv: -kv[1])[:15]),
@@ -203,7 +209,10 @@ def revisado_hace_menos_de(horas):
     """True si el archivo de salida ya se actualizó hace poco."""
     try:
         with open(SALIDA, encoding="utf-8") as f:
-            fecha = datetime.fromisoformat(json.load(f)["actualizado"])
+            previo = json.load(f)
+        if "usuarios" not in previo:
+            return False   # archivo de antes de contar a todos: toca rehacerlo ya
+        fecha = datetime.fromisoformat(previo["actualizado"])
     except Exception:
         return False
     edad = datetime.now(timezone.utc) - fecha
