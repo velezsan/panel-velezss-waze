@@ -93,6 +93,7 @@
         <option value="seg">Orden: segmentos</option>
         <option value="places">Orden: places</option>
         <option value="urs">Orden: URs cerrados</option>
+        <option value="foro">Orden: posts en el foro</option>
       </select>
       <input type="search" id="buscar" placeholder="Buscar editor…">
       <span class="chip" id="exactitud" style="display:none"></span>
@@ -112,7 +113,8 @@
   var fmt=function(n){return Number(n||0).toLocaleString('es-MX');};
   var json=function(u){return fetch(u,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});};
   var suma=function(o){var t=0;Object.keys(o||{}).forEach(function(k){t+=o[k]||0;});return t;};
-  var C=null, CE=null, FORO={}, URS={}, URS_EDO={}, hayUrs=false, ursDeTodos=false, champs={}, estados=[];
+  var claveForo=function(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'');};
+  var C=null, CE=null, FORO={}, FORO_U={}, URS={}, URS_EDO={}, hayUrs=false, ursDeTodos=false, champs={}, estados=[];
   var actual='', vista='todos', abierto=false, TOPE=50;
   try{var v0=localStorage.getItem(LLAVE);if(v0==='champs'||v0==='todos')vista=v0;}catch(e){}
 
@@ -141,7 +143,13 @@
       f[id].urs+=d.urs[k]||0;
     });
     // el total de cada quien: segmentos + places + URs cerrados
-    return Object.keys(f).map(function(k){var x=f[k];x.total=x.seg+x.places+x.urs;return x;});
+    return Object.keys(f).map(function(k){
+      var x=f[k];x.total=x.seg+x.places+x.urs;
+      // sus posts en el foro: el nombre del foro puede variar en signos (GWM_ es GWM)
+      x.fo=FORO[k]||FORO_U[claveForo(x.nombre)]||null;
+      x.foro=x.fo?['desbloqueos','otras'].reduce(function(a,s){var c=x.fo[s]||{};return a+(c.temas||0)+(c.respuestas||0);},0):0;
+      return x;
+    });
   }
 
   function pintarEstados(){
@@ -201,7 +209,8 @@
       $('contenido').innerHTML='<div class="vacio">'+(b?'Nadie con ese nombre.':(vista==='champs'?'Ningún Local Champ editó aquí en este periodo.':'Todavía no hay ediciones registradas.'))+'</div>';
       return;
     }
-    var conForo=vista==='champs'&&!actual&&Object.keys(FORO).length>0;
+    // el foro no se separa por estado: sus columnas salen solo en la vista del país
+    var conForo=!actual&&(Object.keys(FORO_U).length>0||(vista==='champs'&&Object.keys(FORO).length>0));
     var max=Math.max.apply(null,lista.map(function(f){return f[orden];}))||1;
     var celda=function(n,cls){return '<td class="num'+(cls?' '+cls:'')+(n?'':' cero')+'">'+(n?fmt(n):'—')+'</td>';};
     var html='<table><thead><tr><th></th><th>Editor</th><th class="num">Total</th><th class="num">Segmentos</th><th class="num">Places</th>'+
@@ -209,7 +218,7 @@
       (conForo?'<th class="num o-m">Desbloqueos<span class="aclara">temas · respuestas</span></th><th class="num o-m">Otras secciones<span class="aclara">temas · respuestas</span></th>':'')+
       '<th></th></tr></thead><tbody>';
     lista.forEach(function(f,i){
-      var fo=FORO[f.nombre.toLowerCase()];
+      var fo=f.fo;
       html+='<tr'+(f.champ?' class="champ"':'')+'><td class="pos">'+f.pos+'</td>'+
         '<td class="ed"><a href="https://www.waze.com/user/editor/'+encodeURIComponent(f.nombre)+'" target="_blank" rel="noopener">'+esc(f.nombre)+'</a>'+
         (f.champ&&vista==='todos'?'<span class="chip champ">Local Champ</span>':'')+'</td>'+
@@ -251,6 +260,7 @@
     (C.champs||CHAMPS0).forEach(function(n){champs[String(n).toLowerCase()]=n;});
     var bautizar=function(o){Object.keys(o||{}).forEach(function(n){if(champs[n.toLowerCase()]!==undefined)champs[n.toLowerCase()]=n;});};
     if(f&&f.champs){Object.keys(f.champs).forEach(function(n){FORO[n.toLowerCase()]=f.champs[n];});bautizar(f.champs);}
+    if(f&&f.usuarios)Object.keys(f.usuarios).forEach(function(n){FORO_U[claveForo(n)]=f.usuarios[n];});
     // la cosecha de URs cuenta los cerrados de cada editor; las de antes solo traían a los champs
     if(u&&(u.cerradosPorEditor||u.cerradosPorChamp)){URS=u.cerradosPorEditor||u.cerradosPorChamp;hayUrs=true;ursDeTodos=!!u.cerradosPorEditor;bautizar(URS);}
     if(u)URS_EDO=u.cerradosPorEditorEstado||u.cerradosPorChampEstado||{};
