@@ -1054,6 +1054,53 @@ _LOTES_MS = tuple(
 def en_lote_de_waze(ms):
     """True si esa fecha de actualización de un place cae en un guardado masivo de Waze."""
     return isinstance(ms, (int, float)) and any(a <= ms < b for a, b in _LOTES_MS)
+
+
+# Los guardados masivos que vengan después se reconocen solos, por las casas: la
+# gente casi no edita casas, y en un guardado masivo salen cientos el mismo día.
+# Un día (UTC) cuenta como guardado masivo si trae al menos LOTE_MIN_CASAS casas
+# actualizadas, repartidas en al menos LOTE_MIN_CELDAS celdas, y eso es
+# LOTE_VECES veces lo de un día normal de la ventana.
+LOTE_MIN_CASAS = 60
+LOTE_MIN_CELDAS = 8
+LOTE_VECES = 10
+_places_dia_celda = {}  # (estado Waze, userName, día) -> ids de places editados (se vacía por celda)
+_casas_dia_celda = {}   # día -> ids de casas actualizadas (se vacía por celda)
+
+
+def dias_de_lote(casas_dia_info):
+    """Días (UTC) con guardado masivo de Waze. casas_dia_info: idx -> {día: casas}."""
+    casas, celdas = {}, {}
+    for _m in casas_dia_info.values():
+        for _d, _n in _m.items():
+            casas[_d] = casas.get(_d, 0) + _n
+            celdas[_d] = celdas.get(_d, 0) + 1
+    if not casas:
+        return set()
+    # lo normal: lo que traen tres de cada cuatro días de la ventana (contando los
+    # que no traen casas). Se usa eso y no la mediana para que una racha de días
+    # con mucha edición de casas no se confunda con guardados masivos.
+    orden = sorted(list(casas.values()) + [0] * max(0, VENTANA_CHAMPS_DIAS - len(casas)))
+    normal = max(orden[(len(orden) * 3) // 4], 1)
+    return {d for d, n in casas.items()
+            if n >= LOTE_MIN_CASAS and celdas[d] >= LOTE_MIN_CELDAS and n >= LOTE_VECES * normal}
+
+
+def guardar_dias_de_places(idx, places_dia_info, casas_dia_info, estados_mx, estado_celda):
+    """Guarda, por día, los places editados y las casas actualizadas de la celda recién leída."""
+    por_dia = {}
+    for (edo, un, dia), ids in _places_dia_celda.items():
+        por_dia.setdefault(dia, {})[(edo, un)] = ids
+    rep = {dia: repartir_por_estado(crudo, estados_mx, estado_celda)
+           for dia, crudo in por_dia.items()}
+    if rep:
+        places_dia_info[idx] = rep
+    else:
+        places_dia_info.pop(idx, None)
+    if _casas_dia_celda:
+        casas_dia_info[idx] = {d: len(v) for d, v in _casas_dia_celda.items()}
+    else:
+        casas_dia_info.pop(idx, None)
 # La página de editores cuenta a todos, pero solo publica a los que más editaron
 # (y siempre a los Local Champs): así el archivo no crece con cada usuario nuevo.
 TOP_EDITORES = 200
@@ -1430,12 +1477,16 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
     try:
         for ven in _objetos(data, "venues"):
             if (ven.get("updatedOn") or 0) >= corte and not en_lote_de_waze(ven.get("updatedOn")):
+                _dia_pl = _fecha_corta(ven.get("updatedOn"))
+                if ven.get("residential"):
+                    _casas_dia_celda.setdefault(_dia_pl, set()).add(ven.get("id"))
                 un_pl = usuarios.get(ven.get("updatedBy"), "")
                 if un_pl:
                     _champs_places_celda.setdefault(un_pl, set()).add(ven.get("id"))
                     _edo_pl = _ciudad_estado({"primaryStreetID": ven.get("streetID")},
                                              streets, cities, states)[2]
                     _champs_places_edo_celda.setdefault((_edo_pl, un_pl), set()).add(ven.get("id"))
+                    _places_dia_celda.setdefault((_edo_pl, un_pl, _dia_pl), set()).add(ven.get("id"))
     except Exception:
         pass
 
@@ -2105,6 +2156,10 @@ def main():
     # idx -> {estado: {userName: n}}; solo lo traen las celdas ya recorridas con este código
     champs_edo_info = estado.get("champs_edo", {})
     champs_places_edo_info = estado.get("champs_places_edo", {})
+    # idx -> {día: {estado: {userName: places}}} y idx -> {día: casas actualizadas}:
+    # con eso se reconocen y se descuentan los guardados masivos de Waze
+    places_dia_info = estado.get("places_dia", {})
+    casas_dia_info = estado.get("casas_dia", {})
     candados_info = estado.get("candados", {})  # idx -> [registros de candado bajo]
     pases_info = estado.get("pases", {})  # idx -> [segmentos con pases de peaje]
     comentarios_info = estado.get("comentarios", {})  # idx -> [notas de mapa]
@@ -2122,6 +2177,8 @@ def main():
         champs_places_info = {}
         champs_edo_info = {}
         champs_places_edo_info = {}
+        places_dia_info = {}
+        casas_dia_info = {}
         candados_info = {}
         pases_info = {}
         comentarios_info = {}
@@ -2319,6 +2376,7 @@ def main():
                        "champs": champs_info, "champs_places": champs_places_info,
                        "champs_edo": champs_edo_info,
                        "champs_places_edo": champs_places_edo_info,
+                       "places_dia": places_dia_info, "casas_dia": casas_dia_info,
                        "candados": candados_info,
                        "pases": pases_info, "comentarios": comentarios_info,
                        "ortografia": ortografia_info,
@@ -2357,6 +2415,7 @@ def main():
                 "celdas_con_places": len(champs_places_info),
                 # lo que la lista corta deja fuera, en números
                 "champs": sorted(CHAMPS_MX),
+                "lotes_waze": sorted(lotes),
                 "editores": len(set(seg_e) | set(places_e)),
                 "total_seg": sum(seg_e.values()),
                 "total_places": sum(places_e.values()),
@@ -2387,6 +2446,20 @@ def main():
                     _d = champs_por_edo.setdefault(_est, {"seg": {}, "places": {}})[_clave]
                     for _u, _n in _usuarios.items():
                         _d[_u] = _d.get(_u, 0) + _n
+        # guardados masivos de Waze, reconocidos por las casas: lo de esos días no
+        # es edición de nadie y se le descuenta a cada quien
+        lotes = dias_de_lote(casas_dia_info)
+        if lotes:
+            log(f"Guardados masivos de Waze reconocidos: {sorted(lotes)}")
+        for _por_dia in places_dia_info.values():
+            for _dia in lotes:
+                for _est, _usuarios in (_por_dia.get(_dia) or {}).items():
+                    for _u, _n in _usuarios.items():
+                        for _tabla in (tot_places, (champs_por_edo.get(_est) or {}).get("places")):
+                            if _tabla and _u in _tabla:
+                                _tabla[_u] -= _n
+                                if _tabla[_u] <= 0:
+                                    del _tabla[_u]
         if panel_na:
             # Panel NA: la franja incluye el lado de EUA; el total cuenta solo lo
             # editado en estados mexicanos, igual que el desglose por estado
@@ -2655,6 +2728,8 @@ def main():
                         continue
                 reg_pl = {k: v for k, v in r.items()
                           if k not in ("edo", "sug", "sig", "sd", "pt")}
+                if reg_pl.get("ef") in lotes:
+                    del reg_pl["ef"]  # es la fecha del guardado masivo de Waze
                 if sin_dir_pl:
                     reg_pl["sd"] = 1
                 if punto_pub:
@@ -2816,7 +2891,7 @@ def main():
                 _champs_celda.clear()
                 _champs_places_celda.clear()
                 _champs_edo_celda.clear()
-                _champs_places_edo_celda.clear()
+                _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear()
                 _candados_celda.clear()
                 _pases_celda.clear()
                 _velocidades_celda.clear()
@@ -2847,7 +2922,7 @@ def main():
                     _champs_celda.clear()
                     _champs_places_celda.clear()
                     _champs_edo_celda.clear()
-                    _champs_places_edo_celda.clear()
+                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear()
                     _candados_celda.clear()
                     _pases_celda.clear()
                     _velocidades_celda.clear()
@@ -2863,7 +2938,7 @@ def main():
                     _champs_celda.clear()  # celda del servidor NA: no cuenta
                     _champs_places_celda.clear()
                     _champs_edo_celda.clear()
-                    _champs_places_edo_celda.clear()
+                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear()
                     _candados_celda.clear()
                     _pases_celda.clear()
                     _velocidades_celda.clear()
@@ -2889,6 +2964,8 @@ def main():
                         _destino[str(idx)] = _rep
                     else:
                         _destino.pop(str(idx), None)
+                guardar_dias_de_places(str(idx), places_dia_info, casas_dia_info,
+                                       estados_mx, _est_celda)
                 if _candados_celda:
                     _hoy_c = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M")
                     _prev_c = {p.get("id"): p.get("v", "")
@@ -3021,7 +3098,7 @@ def main():
                 _champs_celda.clear()
                 _champs_places_celda.clear()
                 _champs_edo_celda.clear()
-                _champs_places_edo_celda.clear()
+                _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear()
                 _candados_celda.clear()
                 _pases_celda.clear()
                 _velocidades_celda.clear()
@@ -3063,7 +3140,7 @@ def main():
                     _champs_celda.clear()
                     _champs_places_celda.clear()
                     _champs_edo_celda.clear()
-                    _champs_places_edo_celda.clear()
+                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear()
                     _candados_celda.clear()
                     _pases_celda.clear()
                     _velocidades_celda.clear()
@@ -3081,7 +3158,7 @@ def main():
                     _champs_celda.clear()  # celda del servidor NA: no cuenta
                     _champs_places_celda.clear()
                     _champs_edo_celda.clear()
-                    _champs_places_edo_celda.clear()
+                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear()
                     _candados_celda.clear()
                     _pases_celda.clear()
                     _velocidades_celda.clear()
@@ -3107,6 +3184,8 @@ def main():
                         _destino[str(idx)] = _rep
                     else:
                         _destino.pop(str(idx), None)
+                guardar_dias_de_places(str(idx), places_dia_info, casas_dia_info,
+                                       estados_mx, _est_celda)
                 if _candados_celda:
                     _hoy_c = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M")
                     _prev_c = {p.get("id"): p.get("v", "")
