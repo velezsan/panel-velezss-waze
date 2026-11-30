@@ -183,7 +183,7 @@
     else lista=lista.filter(function(f){return f.pos<=TOPE||f.champ;});
     // tarjeta de arriba
     $('ed-titulo').textContent=actual||TODO;
-    $('ed-n').textContent=fmt(d.editores!=null?d.editores:todas.filter(function(f){return f.seg||f.places;}).length);
+    $('ed-n').textContent=fmt(Math.max(todas.length,d.editores||0));
     $('ed-seg').textContent=fmt(d.total_seg!=null?d.total_seg:suma(d.seg));
     $('ed-pl').textContent=fmt(d.total_places!=null?d.total_places:suma(d.places));
     [].forEach.call(document.querySelectorAll('#vista button'),function(x){x.className=x.dataset.v===vista?'on':'';});
