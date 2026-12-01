@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-01T22:33:20+00:00",
+ "actualizado": "2026-12-01T23:22:50+00:00",
  "env": "row",
- "total": 108786,
+ "total": 108790,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -102,7 +102,7 @@
   {
    "estado": "México",
    "slug": "mexico",
-   "total": 9410,
+   "total": 9408,
    "ciudades": 386
   },
   {
@@ -174,7 +174,7 @@
   {
    "estado": "Tlaxcala",
    "slug": "tlaxcala",
-   "total": 1996,
+   "total": 2002,
    "ciudades": 129
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 27.4,
+  "porcentaje_vuelta": 27.7,
   "modo": "completo"
  },
  "aviso": "",
