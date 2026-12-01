@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-01T10:44:24+00:00",
+ "actualizado": "2026-12-01T11:25:22+00:00",
  "env": "row",
  "total": 108755,
  "estados": [
@@ -126,7 +126,7 @@
   {
    "estado": "Puebla",
    "slug": "puebla",
-   "total": 7357,
+   "total": 7358,
    "ciudades": 621
   },
   {
@@ -180,7 +180,7 @@
   {
    "estado": "Veracruz",
    "slug": "veracruz",
-   "total": 7480,
+   "total": 7479,
    "ciudades": 709
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 24.5,
+  "porcentaje_vuelta": 24.6,
   "modo": "completo"
  },
  "aviso": "",
