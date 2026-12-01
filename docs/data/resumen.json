@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-01T13:05:24+00:00",
+ "actualizado": "2026-12-01T13:46:25+00:00",
  "env": "row",
- "total": 108756,
+ "total": 108757,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -126,7 +126,7 @@
   {
    "estado": "Puebla",
    "slug": "puebla",
-   "total": 7358,
+   "total": 7359,
    "ciudades": 621
   },
   {
