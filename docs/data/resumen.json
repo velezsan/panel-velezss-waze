@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-01T12:24:26+00:00",
+ "actualizado": "2026-12-01T13:05:24+00:00",
  "env": "row",
- "total": 108755,
+ "total": 108756,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -90,8 +90,8 @@
   {
    "estado": "Michoacán",
    "slug": "michoacan",
-   "total": 4468,
-   "ciudades": 332
+   "total": 4469,
+   "ciudades": 333
   },
   {
    "estado": "Morelos",
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 24.8,
+  "porcentaje_vuelta": 25.1,
   "modo": "completo"
  },
  "aviso": "",
