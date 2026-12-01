@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-01T05:00:30+00:00",
+ "actualizado": "2026-12-01T05:42:07+00:00",
  "env": "row",
- "total": 108726,
+ "total": 108745,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -24,7 +24,7 @@
   {
    "estado": "Campeche",
    "slug": "campeche",
-   "total": 173,
+   "total": 171,
    "ciudades": 28
   },
   {
@@ -96,8 +96,8 @@
   {
    "estado": "Morelos",
    "slug": "morelos",
-   "total": 2481,
-   "ciudades": 133
+   "total": 2502,
+   "ciudades": 134
   },
   {
    "estado": "México",
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 22.8,
+  "porcentaje_vuelta": 23.2,
   "modo": "completo"
  },
  "aviso": "",
