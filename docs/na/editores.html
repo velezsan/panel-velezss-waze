@@ -49,6 +49,7 @@
   .barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2f7fe0,#6db6ff)}
   tr.champ .barra i{background:linear-gradient(90deg,#c98a2b,#ffb454)}
   .foro b{color:var(--text)}
+  .nota-pl{color:var(--muted);font-size:.85rem;line-height:1.45;margin:14px 2px 0}
   .vacio{border:1px dashed var(--line);border-radius:16px;color:var(--muted);padding:44px 20px;text-align:center}
   @media (max-width:640px){
     main{padding-left:14px;padding-right:14px}
@@ -100,6 +101,7 @@
     </div>
     <div class="resumen" id="resumen"></div>
     <div id="contenido" class="t-scroll"></div>
+    <p class="nota-pl">En Places solo cuentan las ediciones comprobadas. No cuentan los cambios que son solo de fotos ni los que son solo del enlace con Google.</p>
   </section>
 </main>
 <script>
@@ -180,7 +182,9 @@
   };
 
   function pintar(){
-    var d=datosDe(actual), todas=filasDe(d), orden=$('sel-orden').value;
+    // las cuentas automáticas de Waze no son editores
+    var ROBOT=/(^|[^a-z])(feed|bot)([^a-z]|$)|^waze3rdparty$|^wazeparking\d*$|^inactive user$|^admin$/;
+    var d=datosDe(actual), todas=filasDe(d).filter(function(f){return !ROBOT.test(f.nombre.toLowerCase());}), orden=$('sel-orden').value;
     var lista=todas.filter(function(f){return vista==='todos'||f.champ;});
     lista.sort(function(x,y){return y[orden]-x[orden]||y.total-x.total||y.seg-x.seg||x.nombre.localeCompare(y.nombre,'es');});
     lista.forEach(function(f,i){f.pos=i+1;});
