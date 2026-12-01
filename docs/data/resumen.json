@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-01T02:40:42+00:00",
+ "actualizado": "2026-12-01T03:21:37+00:00",
  "env": "row",
- "total": 108744,
+ "total": 108727,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -138,7 +138,7 @@
   {
    "estado": "Quintana Roo",
    "slug": "quintana-roo",
-   "total": 2010,
+   "total": 1998,
    "ciudades": 43
   },
   {
@@ -162,8 +162,8 @@
   {
    "estado": "Tabasco",
    "slug": "tabasco",
-   "total": 1375,
-   "ciudades": 52
+   "total": 1370,
+   "ciudades": 51
   },
   {
    "estado": "Tamaulipas",
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 22.2,
+  "porcentaje_vuelta": 22.5,
   "modo": "completo"
  },
  "aviso": "",
