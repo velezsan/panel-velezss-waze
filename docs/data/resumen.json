@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-01T16:44:58+00:00",
+ "actualizado": "2026-12-01T17:28:12+00:00",
  "env": "row",
- "total": 108751,
+ "total": 108745,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -42,7 +42,7 @@
   {
    "estado": "Ciudad de México",
    "slug": "ciudad-de-mexico",
-   "total": 957,
+   "total": 949,
    "ciudades": 16
   },
   {
@@ -102,8 +102,8 @@
   {
    "estado": "México",
    "slug": "mexico",
-   "total": 9373,
-   "ciudades": 385
+   "total": 9375,
+   "ciudades": 386
   },
   {
    "estado": "Nayarit",
