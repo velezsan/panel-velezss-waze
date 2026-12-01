@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-01T18:09:17+00:00",
+ "actualizado": "2026-12-01T18:50:23+00:00",
  "env": "row",
  "total": 108745,
  "estados": [
@@ -42,7 +42,7 @@
   {
    "estado": "Ciudad de México",
    "slug": "ciudad-de-mexico",
-   "total": 949,
+   "total": 952,
    "ciudades": 16
   },
   {
@@ -102,7 +102,7 @@
   {
    "estado": "México",
    "slug": "mexico",
-   "total": 9375,
+   "total": 9372,
    "ciudades": 386
   },
   {
