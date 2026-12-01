@@ -1119,7 +1119,8 @@ _NO_CUENTA_PLACE = {"id", "updatedOn", "createdOn", "createdBy", "images", "perm
                     "externalProviderIDs", "venueUpdateRequests"}
 MARGEN_MEM_PLACES_MS = 3600 * 1000
 _places_vistos_celda = {}  # id -> (huella, userName, fecha ms, creado ms, estado Waze); se vacía por celda
-_RE_ROBOT = re.compile(r"(^|[^a-z])feed([^a-z]|$)|^waze3rdparty$|^inactive user$")
+_RE_ROBOT = re.compile(r"(^|[^a-z])(feed|bot)([^a-z]|$)|^waze3rdparty$|^wazeparking\d*$"
+                       r"|^inactive user$|^admin$")
 
 
 def es_robot(nombre):
