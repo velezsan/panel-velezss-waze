@@ -13,6 +13,7 @@ Uso:
 """
 import argparse
 import gzip
+import hashlib
 import json
 import math
 import os
@@ -1101,6 +1102,126 @@ def guardar_dias_de_places(idx, places_dia_info, casas_dia_info, estados_mx, est
         casas_dia_info[idx] = {d: len(v) for d, v in _casas_dia_celda.items()}
     else:
         casas_dia_info.pop(idx, None)
+# --- ediciones de places comprobadas (solo si el workflow define PLACES_MEMORIA)
+# La fecha de "última actualización" de un place no sirve para saber si alguien lo
+# editó: Waze la mueve cuando un usuario sube una foto desde la app, cuando se
+# aprueba o rechaza una sugerencia y en procesos automáticos de todos los días, y
+# en todos esos casos deja como "último editor" a quien lo editó la vez anterior
+# (visto el 1-dic-2026: un editor sin tocar el mapa desde septiembre aparecía con
+# 77 places en la frontera). Por eso el escáner recuerda cómo estaba cada place
+# (una huella de su contenido y de su último editor) y solo cuenta una edición
+# cuando, al volver a pasar, la huella cambió. La memoria vive fuera del repo, en
+# el caché de Actions; si se pierde, se vuelve a aprender y mientras no se cuenta.
+MEM_PLACES = {"activa": False, "ruta": "", "celdas": {}, "sucia": False}
+# lo que no cuenta como edición: fechas, fotos, permisos de quien pregunta y los
+# enlaces con Google (los mueven los procesos automáticos de Waze)
+_NO_CUENTA_PLACE = {"id", "updatedOn", "createdOn", "createdBy", "images", "permissions",
+                    "externalProviderIDs", "venueUpdateRequests"}
+MARGEN_MEM_PLACES_MS = 3600 * 1000
+_places_vistos_celda = {}  # id -> (huella, userName, fecha ms, creado ms, estado Waze); se vacía por celda
+_RE_ROBOT = re.compile(r"(^|[^a-z])feed([^a-z]|$)|^waze3rdparty$|^inactive user$")
+
+
+def es_robot(nombre):
+    """Cuentas automáticas de Waze (matching feed, evcs feed, Waze3rdParty…): no son editores."""
+    return bool(_RE_ROBOT.search((nombre or "").strip().lower()))
+
+
+# Waze devuelve varias listas de un place en orden distinto cada vez que se le
+# pregunta (tipos de estacionamiento, puertos de un cargador…), así que para la
+# huella se ordenan todas menos las que sí tienen orden: la forma y las categorías.
+_ORDEN_FIJO_PLACE = {"geometry", "categories", "coordinates"}
+
+
+def _normal_place(v, fijo=False):
+    if isinstance(v, float):
+        return round(v, 6)
+    if isinstance(v, list):
+        out = [_normal_place(x, fijo) for x in v]
+        if fijo:
+            return out
+        return sorted(out, key=lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False, default=str))
+    if isinstance(v, dict):
+        return {k: _normal_place(x, fijo or k in _ORDEN_FIJO_PLACE) for k, x in v.items()}
+    return v
+
+
+def huella_place(ven):
+    """Huella corta del contenido de un place y de su último editor (sin fechas ni fotos)."""
+    cuerpo = {k: _normal_place(v, k in _ORDEN_FIJO_PLACE)
+              for k, v in ven.items() if k not in _NO_CUENTA_PLACE}
+    txt = json.dumps(cuerpo, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str)
+    return hashlib.blake2b(txt.encode("utf-8"), digest_size=5).hexdigest()
+
+
+def cargar_memoria_places(ruta):
+    """Activa la memoria de places y carga lo que haya. Devuelve cuántas celdas recuerda."""
+    MEM_PLACES.update(activa=True, ruta=ruta, celdas={}, sucia=False)
+    try:
+        with gzip.open(ruta, "rt", encoding="utf-8") as f:
+            d = json.load(f)
+        if isinstance(d, dict) and isinstance(d.get("celdas"), dict):
+            MEM_PLACES["celdas"] = d["celdas"]
+    except (OSError, ValueError, EOFError):
+        pass
+    return len(MEM_PLACES["celdas"])
+
+
+def guardar_memoria_places():
+    if not (MEM_PLACES["activa"] and MEM_PLACES["sucia"]):
+        return
+    try:
+        os.makedirs(os.path.dirname(MEM_PLACES["ruta"]) or ".", exist_ok=True)
+        tmp = MEM_PLACES["ruta"] + ".tmp"
+        with gzip.open(tmp, "wt", encoding="utf-8", compresslevel=4) as f:
+            json.dump({"celdas": MEM_PLACES["celdas"]}, f, ensure_ascii=False, separators=(",", ":"))
+        os.replace(tmp, MEM_PLACES["ruta"])
+        MEM_PLACES["sucia"] = False
+    except OSError as e:
+        log(f"No se pudo guardar la memoria de places ({e})")
+
+
+def comprobar_places_celda(idx, places_ok_info):
+    """Compara los places recién leídos de una celda con lo que se recordaba de ellos.
+
+    Deja en places_ok_info[idx] las ediciones comprobadas de la ventana,
+    {id: [userName, día, estado Waze]}, y con ellas llena los contadores de la
+    celda. La primera vez que se ve una celda solo se aprende: no se cuenta nada.
+    """
+    ahora = time.time() * 1000
+    corte = ahora - VENTANA_CHAMPS_DIAS * 86400 * 1000
+    ok = dict(places_ok_info.get(idx) or {})
+    previa = MEM_PLACES["celdas"].get(idx) if MEM_PLACES["activa"] else None
+    if isinstance(previa, dict):
+        visto = (previa.get("t") or 0) - MARGEN_MEM_PLACES_MS
+        antes = previa.get("v") or {}
+        for vid, (huella, un, cuando, creado, edo) in _places_vistos_celda.items():
+            ant = antes.get(vid)
+            if ant == huella:
+                continue  # sigue igual: si la fecha se movió, no fue una persona
+            if not un or es_robot(un) or cuando < corte or en_lote_de_waze(cuando):
+                continue
+            if cuando < visto:
+                continue  # el cambio es anterior a la última lectura: no se puede fechar
+            if ant is None and creado < visto:
+                continue  # ya existía y no se había visto aquí: no se sabe quién lo tocó
+            ok[vid] = [un, _fecha_corta(cuando), edo]
+    if MEM_PLACES["activa"]:
+        MEM_PLACES["celdas"][idx] = {"t": int(ahora),
+                                     "v": {vid: d[0] for vid, d in _places_vistos_celda.items()}}
+        MEM_PLACES["sucia"] = True
+    dia_corte = _fecha_corta(corte)
+    ok = {vid: d for vid, d in ok.items() if d[1] >= dia_corte}
+    if ok:
+        places_ok_info[idx] = ok
+    else:
+        places_ok_info.pop(idx, None)
+    for vid, (un, dia, edo) in ok.items():
+        _champs_places_celda.setdefault(un, set()).add(vid)
+        _champs_places_edo_celda.setdefault((edo, un), set()).add(vid)
+        _places_dia_celda.setdefault((edo, un, dia), set()).add(vid)
+
+
 # La página de editores cuenta a todos, pero solo publica a los que más editaron
 # (y siempre a los Local Champs): así el archivo no crece con cada usuario nuevo.
 TOP_EDITORES = 200
@@ -1476,17 +1597,22 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
     # lo mismo con los places: vienen en la misma respuesta
     try:
         for ven in _objetos(data, "venues"):
+            if ven.get("id") is not None:
+                # cómo está el place ahora; al cerrar la celda se compara con la
+                # memoria (comprobar_places_celda) y de ahí salen las ediciones
+                _con_fecha = bool(ven.get("updatedOn"))
+                _places_vistos_celda[str(ven.get("id"))] = (
+                    huella_place(ven),
+                    usuarios.get(ven.get("updatedBy") if _con_fecha else ven.get("createdBy"), ""),
+                    (ven.get("updatedOn") if _con_fecha else ven.get("createdOn")) or 0,
+                    ven.get("createdOn") or 0,
+                    _ciudad_estado({"primaryStreetID": ven.get("streetID")},
+                                   streets, cities, states)[2])
             if (ven.get("updatedOn") or 0) >= corte and not en_lote_de_waze(ven.get("updatedOn")):
-                _dia_pl = _fecha_corta(ven.get("updatedOn"))
+                # las casas siguen sirviendo para reconocer los guardados masivos
                 if ven.get("residential"):
-                    _casas_dia_celda.setdefault(_dia_pl, set()).add(ven.get("id"))
-                un_pl = usuarios.get(ven.get("updatedBy"), "")
-                if un_pl:
-                    _champs_places_celda.setdefault(un_pl, set()).add(ven.get("id"))
-                    _edo_pl = _ciudad_estado({"primaryStreetID": ven.get("streetID")},
-                                             streets, cities, states)[2]
-                    _champs_places_edo_celda.setdefault((_edo_pl, un_pl), set()).add(ven.get("id"))
-                    _places_dia_celda.setdefault((_edo_pl, un_pl, _dia_pl), set()).add(ven.get("id"))
+                    _casas_dia_celda.setdefault(_fecha_corta(ven.get("updatedOn")),
+                                                set()).add(ven.get("id"))
     except Exception:
         pass
 
@@ -2160,6 +2286,19 @@ def main():
     # con eso se reconocen y se descuentan los guardados masivos de Waze
     places_dia_info = estado.get("places_dia", {})
     casas_dia_info = estado.get("casas_dia", {})
+    # idx -> {id del place: [userName, día, estado Waze]}: ediciones comprobadas
+    places_ok_info = estado.get("places_ok")
+    if places_ok_info is None:
+        # primera corrida con ediciones comprobadas: lo que se contaba por la
+        # fecha de Waze se borra y los places empiezan de cero
+        log("Places: se empieza a contar solo ediciones comprobadas (contadores en cero)")
+        places_ok_info = {}
+        champs_places_info, champs_places_edo_info, places_dia_info = {}, {}, {}
+    _mem_places = os.environ.get("PLACES_MEMORIA", "").strip()
+    if _mem_places:
+        log(f"memoria de places: {cargar_memoria_places(_mem_places)} celdas recordadas")
+    else:
+        log("Sin PLACES_MEMORIA: no se pueden comprobar ediciones de places")
     candados_info = estado.get("candados", {})  # idx -> [registros de candado bajo]
     pases_info = estado.get("pases", {})  # idx -> [segmentos con pases de peaje]
     comentarios_info = estado.get("comentarios", {})  # idx -> [notas de mapa]
@@ -2179,6 +2318,8 @@ def main():
         champs_places_edo_info = {}
         places_dia_info = {}
         casas_dia_info = {}
+        places_ok_info = {}
+        MEM_PLACES["celdas"] = {}
         candados_info = {}
         pases_info = {}
         comentarios_info = {}
@@ -2377,6 +2518,7 @@ def main():
                        "champs_edo": champs_edo_info,
                        "champs_places_edo": champs_places_edo_info,
                        "places_dia": places_dia_info, "casas_dia": casas_dia_info,
+                       "places_ok": places_ok_info,
                        "candados": candados_info,
                        "pases": pases_info, "comentarios": comentarios_info,
                        "ortografia": ortografia_info,
@@ -2385,6 +2527,7 @@ def main():
                        "celdas_falladas": cola_pendiente(),
                        "env": env, "celda_grados": celda, "bbox_escaneo": bbox_mx})
         save_json(STATE_PATH, estado, compact=True)
+        guardar_memoria_places()
         if os.path.exists(STATE_PATH[:-3]):
             os.remove(STATE_PATH[:-3])  # la memoria sin comprimir ya no hace falta
         # datos para el mapa de escaneo del panel
@@ -2469,6 +2612,11 @@ def main():
                     tot_champs[_u] = tot_champs.get(_u, 0) + _n
                 for _u, _n in _d["places"].items():
                     tot_places[_u] = tot_places.get(_u, 0) + _n
+        # las cuentas automáticas de Waze no son editores: fuera de las tablas
+        for _tabla in ([tot_champs, tot_places]
+                       + [_t for _d in champs_por_edo.values() for _t in (_d["seg"], _d["places"])]):
+            for _u in [u for u in _tabla if es_robot(u)]:
+                del _tabla[_u]
         _guardar_editores(tot_champs, tot_places)
         _edos_pub = {}
         for _est, _d in champs_por_edo.items():
@@ -2891,7 +3039,7 @@ def main():
                 _champs_celda.clear()
                 _champs_places_celda.clear()
                 _champs_edo_celda.clear()
-                _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear()
+                _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear()
                 _candados_celda.clear()
                 _pases_celda.clear()
                 _velocidades_celda.clear()
@@ -2922,7 +3070,7 @@ def main():
                     _champs_celda.clear()
                     _champs_places_celda.clear()
                     _champs_edo_celda.clear()
-                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear()
+                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear()
                     _candados_celda.clear()
                     _pases_celda.clear()
                     _velocidades_celda.clear()
@@ -2938,7 +3086,7 @@ def main():
                     _champs_celda.clear()  # celda del servidor NA: no cuenta
                     _champs_places_celda.clear()
                     _champs_edo_celda.clear()
-                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear()
+                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear()
                     _candados_celda.clear()
                     _pases_celda.clear()
                     _velocidades_celda.clear()
@@ -2952,6 +3100,7 @@ def main():
                     champs_info[str(idx)] = {k: len(v) for k, v in _champs_celda.items()}
                 else:
                     champs_info.pop(str(idx), None)
+                comprobar_places_celda(str(idx), places_ok_info)
                 if _champs_places_celda:
                     champs_places_info[str(idx)] = {k: len(v) for k, v in _champs_places_celda.items()}
                 else:
@@ -3098,7 +3247,7 @@ def main():
                 _champs_celda.clear()
                 _champs_places_celda.clear()
                 _champs_edo_celda.clear()
-                _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear()
+                _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear()
                 _candados_celda.clear()
                 _pases_celda.clear()
                 _velocidades_celda.clear()
@@ -3140,7 +3289,7 @@ def main():
                     _champs_celda.clear()
                     _champs_places_celda.clear()
                     _champs_edo_celda.clear()
-                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear()
+                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear()
                     _candados_celda.clear()
                     _pases_celda.clear()
                     _velocidades_celda.clear()
@@ -3158,7 +3307,7 @@ def main():
                     _champs_celda.clear()  # celda del servidor NA: no cuenta
                     _champs_places_celda.clear()
                     _champs_edo_celda.clear()
-                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear()
+                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear()
                     _candados_celda.clear()
                     _pases_celda.clear()
                     _velocidades_celda.clear()
@@ -3172,6 +3321,7 @@ def main():
                     champs_info[str(idx)] = {k: len(v) for k, v in _champs_celda.items()}
                 else:
                     champs_info.pop(str(idx), None)
+                comprobar_places_celda(str(idx), places_ok_info)
                 if _champs_places_celda:
                     champs_places_info[str(idx)] = {k: len(v) for k, v in _champs_places_celda.items()}
                 else:
