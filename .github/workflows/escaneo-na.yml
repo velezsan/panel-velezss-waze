@@ -55,10 +55,25 @@ jobs:
           restore-keys: |
             inegi-na-
 
+      - name: Recuperar la memoria de places
+        # Cómo estaba cada place la última vez que se leyó: con eso el escáner
+        # sabe si alguien lo editó de verdad o si Waze solo le movió la fecha.
+        # Vive en el caché de Actions (no en el repo). Si no hay o falla, se
+        # vuelve a aprender y mientras tanto no se cuentan ediciones de places.
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/places-memoria
+          key: places-na-${{ github.run_id }}
+          restore-keys: |
+            places-na-
+
       - name: Correr escáner (servidor NA)
         env:
           # memoria del INEGI: solo se pregunta por segmentos nuevos o editados
           INEGI_MEMORIA: /home/runner/inegi-memoria/inegi.json
+          # memoria de places: solo cuentan las ediciones que se comprueban
+          PLACES_MEMORIA: /home/runner/places-memoria/places.json.gz
           # freno para Waze: una celda cada 8 s como máximo (vuelta a NA ≈ 2 horas)
           ESCANER_SEG_ENTRE_PETICIONES: '8'
         run: |
@@ -75,6 +90,14 @@ jobs:
         with:
           path: /home/runner/inegi-memoria
           key: inegi-na-${{ github.run_id }}
+
+      - name: Guardar la memoria de places
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: /home/runner/places-memoria
+          key: places-na-${{ github.run_id }}
 
       - name: Guardar resultados
         run: |
