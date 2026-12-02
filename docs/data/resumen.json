@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-02T12:24:17+00:00",
+ "actualizado": "2026-12-02T13:05:11+00:00",
  "env": "row",
- "total": 108755,
+ "total": 108762,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -84,7 +84,7 @@
   {
    "estado": "Jalisco",
    "slug": "jalisco",
-   "total": 10319,
+   "total": 10318,
    "ciudades": 446
   },
   {
@@ -108,8 +108,8 @@
   {
    "estado": "Nayarit",
    "slug": "nayarit",
-   "total": 3598,
-   "ciudades": 184
+   "total": 3603,
+   "ciudades": 185
   },
   {
    "estado": "Nuevo León",
@@ -132,13 +132,13 @@
   {
    "estado": "Querétaro",
    "slug": "queretaro",
-   "total": 2214,
-   "ciudades": 147
+   "total": 2216,
+   "ciudades": 148
   },
   {
    "estado": "Quintana Roo",
    "slug": "quintana-roo",
-   "total": 1999,
+   "total": 2000,
    "ciudades": 43
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 33.4,
+  "porcentaje_vuelta": 34.0,
   "modo": "completo"
  },
  "aviso": "",
