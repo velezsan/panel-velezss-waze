@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-02T19:02:31+00:00",
+ "actualizado": "2026-12-02T19:43:21+00:00",
  "env": "row",
- "total": 108545,
+ "total": 108495,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -108,8 +108,8 @@
   {
    "estado": "Nayarit",
    "slug": "nayarit",
-   "total": 3603,
-   "ciudades": 185
+   "total": 3553,
+   "ciudades": 184
   },
   {
    "estado": "Nuevo León",
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 39.2,
+  "porcentaje_vuelta": 40.2,
   "modo": "completo"
  },
  "aviso": "",
