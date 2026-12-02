@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-02T09:32:43+00:00",
+ "actualizado": "2026-12-02T10:21:38+00:00",
  "env": "row",
- "total": 108881,
+ "total": 108884,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -84,7 +84,7 @@
   {
    "estado": "Jalisco",
    "slug": "jalisco",
-   "total": 10316,
+   "total": 10317,
    "ciudades": 446
   },
   {
@@ -138,7 +138,7 @@
   {
    "estado": "Quintana Roo",
    "slug": "quintana-roo",
-   "total": 1997,
+   "total": 1999,
    "ciudades": 43
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 31.3,
+  "porcentaje_vuelta": 31.9,
   "modo": "completo"
  },
  "aviso": "",
