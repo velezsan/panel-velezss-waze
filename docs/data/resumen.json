@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-02T06:42:45+00:00",
+ "actualizado": "2026-12-02T07:23:37+00:00",
  "env": "row",
- "total": 108859,
+ "total": 108863,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -78,7 +78,7 @@
   {
    "estado": "Hidalgo",
    "slug": "hidalgo",
-   "total": 4647,
+   "total": 4644,
    "ciudades": 277
   },
   {
@@ -102,7 +102,7 @@
   {
    "estado": "México",
    "slug": "mexico",
-   "total": 9518,
+   "total": 9525,
    "ciudades": 389
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 29.0,
+  "porcentaje_vuelta": 29.6,
   "modo": "completo"
  },
  "aviso": "",
