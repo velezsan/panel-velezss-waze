@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-02T11:43:22+00:00",
+ "actualizado": "2026-12-02T12:24:17+00:00",
  "env": "row",
  "total": 108755,
  "estados": [
@@ -84,7 +84,7 @@
   {
    "estado": "Jalisco",
    "slug": "jalisco",
-   "total": 10318,
+   "total": 10319,
    "ciudades": 446
   },
   {
@@ -132,8 +132,8 @@
   {
    "estado": "Querétaro",
    "slug": "queretaro",
-   "total": 2217,
-   "ciudades": 148
+   "total": 2214,
+   "ciudades": 147
   },
   {
    "estado": "Quintana Roo",
@@ -180,7 +180,7 @@
   {
    "estado": "Veracruz",
    "slug": "veracruz",
-   "total": 7485,
+   "total": 7487,
    "ciudades": 709
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 33.0,
+  "porcentaje_vuelta": 33.4,
   "modo": "completo"
  },
  "aviso": "",
