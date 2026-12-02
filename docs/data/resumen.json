@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-02T04:27:57+00:00",
+ "actualizado": "2026-12-02T05:09:00+00:00",
  "env": "row",
- "total": 108807,
+ "total": 108926,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -102,7 +102,7 @@
   {
    "estado": "México",
    "slug": "mexico",
-   "total": 9419,
+   "total": 9516,
    "ciudades": 389
   },
   {
@@ -126,8 +126,8 @@
   {
    "estado": "Puebla",
    "slug": "puebla",
-   "total": 7336,
-   "ciudades": 621
+   "total": 7358,
+   "ciudades": 623
   },
   {
    "estado": "Querétaro",
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 28.4,
+  "porcentaje_vuelta": 28.5,
   "modo": "completo"
  },
  "aviso": "",
