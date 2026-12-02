@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-02T21:19:46+00:00",
+ "actualizado": "2026-12-02T22:00:34+00:00",
  "env": "row",
- "total": 108501,
+ "total": 108502,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -168,7 +168,7 @@
   {
    "estado": "Tamaulipas",
    "slug": "tamaulipas",
-   "total": 1223,
+   "total": 1224,
    "ciudades": 99
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 42.1,
+  "porcentaje_vuelta": 43.1,
   "modo": "completo"
  },
  "aviso": "",
