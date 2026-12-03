@@ -1,11 +1,21 @@
 {
- "actualizado": "2026-12-02T16:52:13+00:00",
+ "actualizado": "2026-12-03T14:48:43+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
  "temas_revisados": 84,
  "peticiones": 88,
  "errores": 0,
  "champs": {
+  "eumirgarciac2": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 21
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
   "camachista": {
    "desbloqueos": {
     "temas": 0,
@@ -29,27 +39,17 @@
   "gwm_": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 42
+    "respuestas": 41
    },
    "otras": {
     "temas": 0,
     "respuestas": 2
    }
   },
-  "eumirgarciac2": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 20
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
   "maalrivba": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 5
+    "respuestas": 4
    },
    "otras": {
     "temas": 0,
@@ -88,6 +88,36 @@
   }
  },
  "usuarios": {
+  "world_54amegop": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "TheSammirs": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "EumirGarciaC2": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 21
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
   "CarolinaHerreraMeow33": {
    "desbloqueos": {
     "temas": 1,
@@ -191,7 +221,7 @@
   "GWM": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 42
+    "respuestas": 41
    },
    "otras": {
     "temas": 0,
@@ -248,16 +278,6 @@
     "respuestas": 2
    }
   },
-  "EumirGarciaC2": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 20
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
   "world_yeh8sazm": {
    "desbloqueos": {
     "temas": 2,
@@ -281,7 +301,7 @@
   "maalrivba": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 5
+    "respuestas": 4
    },
    "otras": {
     "temas": 0,
@@ -542,16 +562,6 @@
    "desbloqueos": {
     "temas": 0,
     "respuestas": 2
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "world_vc5fl480": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 0
    },
    "otras": {
     "temas": 0,
