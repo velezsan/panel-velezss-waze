@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-03T14:46:49+00:00",
+ "actualizado": "2026-12-03T15:41:03+00:00",
  "env": "row",
- "total": 108430,
+ "total": 108431,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -48,7 +48,7 @@
   {
    "estado": "Coahuila",
    "slug": "coahuila",
-   "total": 3410,
+   "total": 3411,
    "ciudades": 110
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 59.9,
+  "porcentaje_vuelta": 60.4,
   "modo": "completo"
  },
  "aviso": "",
