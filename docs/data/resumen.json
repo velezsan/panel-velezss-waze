@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-03T11:07:15+00:00",
+ "actualizado": "2026-12-03T11:56:55+00:00",
  "env": "row",
- "total": 108476,
+ "total": 108430,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -150,7 +150,7 @@
   {
    "estado": "Sinaloa",
    "slug": "sinaloa",
-   "total": 1789,
+   "total": 1743,
    "ciudades": 137
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 57.5,
+  "porcentaje_vuelta": 57.6,
   "modo": "completo"
  },
  "aviso": "",
