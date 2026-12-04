@@ -56,6 +56,7 @@ COMENTARIOS_DIR = os.path.join(DATA_DIR, "comentarios")
 ORTOGRAFIA_DIR = os.path.join(DATA_DIR, "ortografia")
 VELOCIDADES_DIR = os.path.join(DATA_DIR, "velocidades")
 ANCHO_DIR = os.path.join(DATA_DIR, "ancho")
+ROJOS_DIR = os.path.join(DATA_DIR, "rojos")
 PLACES_DIR = os.path.join(DATA_DIR, "places")
 PALABRAS_PATH = os.path.join(BASE, "scanner", "palabras_mal_escritas.json")
 
@@ -1306,6 +1307,18 @@ _ancho_celda = {}  # id -> autopista o carretera sin Road Width (se vacía por c
 TIPOS_ANCHO = (3, 6, 7)
 # orden de los datos de cada segmento en docs/data*/ancho/<estado>.json
 CAMPOS_ANCHO = ["id", "lat", "lon", "rt", "f", "s", "ciudad", "nombre", "c", "ed", "ef"]
+# Segmentos "en rojo": los que alguien dibujó y nunca confirmó (sin calle ni
+# ciudad, ni siquiera la casilla de "sin nombre"). El WME los pinta de rojo y
+# Waze los manda sin calle asignada (primaryStreetID vacío).
+_rojos_celda = {}  # id -> segmento sin confirmar (se vacía por celda)
+# orden de los datos de cada segmento en docs/data*/rojos/<estado>.json:
+# id, lat, lon, tipo de vía, metros, ciudad más cercana, celda, último editor,
+# fecha de la última edición, día en que se vio por primera vez
+CAMPOS_ROJOS = ["id", "lat", "lon", "rt", "m", "zona", "c", "ed", "ef", "v"]
+# En el Panel NA la celda trae también el lado de EUA: aquí queda una función
+# que dice si un estado (como lo nombra Waze) es mexicano, para que la ciudad
+# "más cercana" de un segmento en rojo no salga del otro lado de la frontera.
+ZONA_SOLO_MX = None
 _places_celda = {}  # id -> place con problema (se vacía por celda)
 # revisión de ortografía en los nombres de calle (solo Panel NA por ahora)
 REVISAR_ORTOGRAFIA = False
@@ -1397,6 +1410,30 @@ def cargar_ancho():
             idx = str(r.pop("c"))
             r["edo"] = edo
             info.setdefault(idx, []).append(r)
+    return info
+
+
+def cargar_rojos():
+    """Lee lo ya publicado en ROJOS_DIR y lo regresa por celda: idx -> [registros].
+
+    Igual que el Road Width: la memoria de la sección son los mismos archivos
+    que lee la página, para no engordar scan_state.json.
+    """
+    info = {}
+    try:
+        archivos = [f for f in os.listdir(ROJOS_DIR)
+                    if f.endswith(".json") and f != "index.json"]
+    except OSError:
+        return info
+    for fn in archivos:
+        d = load_json(os.path.join(ROJOS_DIR, fn), {})
+        if not isinstance(d, dict):
+            continue
+        for fila in d.get("segmentos") or []:
+            if not isinstance(fila, list) or len(fila) != len(CAMPOS_ROJOS):
+                continue
+            r = dict(zip(CAMPOS_ROJOS, fila))
+            info.setdefault(str(r.pop("c")), []).append(r)
     return info
 
 
@@ -1866,10 +1903,52 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
             "nombre": nombre_de_calle(sta) or "",
         }
 
+    # segmentos en rojo (sin confirmar), de cualquier tipo de vía: también
+    # terracerías, privadas y callejones, que arriba se apartaron
+    # (si una respuesta grande llega sin calle en NINGÚN segmento, el dato vino
+    # incompleto: no se marca todo en rojo por un fallo del servidor)
+    _sin_calle_r = sum(1 for s in _segs_para_places if s.get("primaryStreetID") is None)
+    if _restr != "TODO" and _sin_calle_r and not (
+            _sin_calle_r > 30 and _sin_calle_r == len(_segs_para_places)):
+        _con_ciudad = None  # (lon, lat, ciudad) de las vías vecinas; solo si hace falta
+        for seg in _segs_para_places:
+            if seg.get("primaryStreetID") is not None or seg.get("id") is None:
+                continue
+            lon_r, lat_r = punto_medio(seg)
+            if lon_r is None:
+                continue
+            if _restr and en_area_restringida(_restr, lon_r, lat_r):
+                continue
+            if _con_ciudad is None:
+                _con_ciudad = []
+                for _s2 in _segs_para_places:
+                    if _s2.get("primaryStreetID") is None:
+                        continue
+                    _ciu2, _edo2 = _ciudad_estado(_s2, streets, cities, states)[1:3]
+                    if not _ciu2 or (ZONA_SOLO_MX and not ZONA_SOLO_MX(_edo2)):
+                        continue
+                    _lo2, _la2 = punto_medio(_s2)
+                    if _lo2 is None or (_restr and en_area_restringida(_restr, _lo2, _la2)):
+                        continue
+                    _con_ciudad.append((_lo2, _la2, _ciu2))
+            zona_r = ""
+            if _con_ciudad:
+                _cos_r = math.cos(math.radians(lat_r)) or 1.0
+                _cerca = min(_con_ciudad, key=lambda p: ((p[0] - lon_r) * _cos_r) ** 2
+                             + (p[1] - lat_r) ** 2)
+                # a más de ~3 km ya no se puede decir que está "cerca de" esa ciudad
+                if (((_cerca[0] - lon_r) * _cos_r) ** 2 + (_cerca[1] - lat_r) ** 2) ** 0.5 <= 0.027:
+                    zona_r = _cerca[2]
+            _rojos_celda[seg.get("id")] = {
+                "id": seg.get("id"), "lat": round(lat_r, 5), "lon": round(lon_r, 5),
+                "rt": seg.get("roadType"), "m": int(round(largo_metros(seg))),
+                "zona": zona_r,
+            }
+
     # último editor y fecha de edición de lo que entró a las listas de segmentos
     _seg_por_id = {s.get("id"): s for s in _segs_para_places}
     for _lista_e in (_candados_celda, _pases_celda, _velocidades_celda, _ancho_celda,
-                     _ortografia_celda):
+                     _ortografia_celda, _rojos_celda):
         for _reg_e in _lista_e.values():
             _seg_e = _seg_por_id.get(_reg_e.get("id"))
             if _seg_e is not None:
@@ -2211,7 +2290,7 @@ def main():
     global STATE_PATH, LASTRUN_PATH, DEBUG_PATH, DATA_DIR, ESTADOS_DIR, CANDADOS_DIR
     global PASES_DIR, REQ_CANDADO_EXTRA, COMENTARIOS_DIR, PEDIR_COMENTARIOS
     global ORTOGRAFIA_DIR, REVISAR_ORTOGRAFIA, PALABRAS_MAL, VELOCIDADES_DIR
-    global PLACES_DIR, PEDIR_PLACES, ANCHO_DIR
+    global PLACES_DIR, PEDIR_PLACES, ANCHO_DIR, ROJOS_DIR, ZONA_SOLO_MX
     global FILTRAR_RESTRINGIDAS
     panel_na = args.panel == "na"
     # secciones que corren en los dos paneles
@@ -2238,6 +2317,7 @@ def main():
         ORTOGRAFIA_DIR = os.path.join(DATA_DIR, "ortografia")
         VELOCIDADES_DIR = os.path.join(DATA_DIR, "velocidades")
         ANCHO_DIR = os.path.join(DATA_DIR, "ancho")
+        ROJOS_DIR = os.path.join(DATA_DIR, "rojos")
         PLACES_DIR = os.path.join(DATA_DIR, "places")
 
     cfg = load_json(CONFIG_PATH, {})
@@ -2269,6 +2349,8 @@ def main():
     estados_mx = EstadosMX(GEOJSON_PATH)
     # nombres válidos de estados mexicanos (para descartar lo que caiga en EUA)
     nombres_mx = {k for k, _r in estados_mx.features} | set(ALIAS_ESTADOS.values())
+    if panel_na:
+        ZONA_SOLO_MX = lambda _e: normalizar_estado(_e, estados_mx) in nombres_mx
     estado = load_json(STATE_PATH, None)
     if estado is None:
         # memoria de antes de comprimirla (el mismo nombre sin .gz)
@@ -2380,6 +2462,7 @@ def main():
     velocidades_info = estado.get("velocidades", {})  # idx -> [velocidades raras]
     places_info = estado.get("places", {})  # idx -> [places con problema]
     ancho_info = cargar_ancho()  # idx -> [autopistas y carreteras sin Road Width]
+    rojos_info = cargar_rojos()  # idx -> [segmentos en rojo, sin confirmar]
     cursor = estado.get("cursor", 0)
     ciclo = estado.get("ciclo", 1)
     if (estado.get("celda_grados") not in (None, celda)
@@ -2403,6 +2486,7 @@ def main():
         velocidades_info = {}
         places_info = {}
         ancho_info = {}
+        rojos_info = {}
 
     if args.modo == "test":
         log("MODO PRUEBA: escaneando solo el centro de Guadalajara")
@@ -2986,6 +3070,40 @@ def main():
             "estados": lista_a,
             "tipos": {str(k): v for k, v in ROAD_TYPE_NAMES.items()},
         }, compact=True)
+        # segmentos en rojo (sin confirmar): reagrupar por estado. No traen
+        # calle ni ciudad, así que el estado sale de dónde caen en el mapa.
+        rojos_por_estado = {}
+        for _idx_r, regs in rojos_info.items():
+            for r in regs:
+                est_r = estados_mx.estado_de(r["lon"], r["lat"])
+                if panel_na:
+                    if est_r not in nombres_mx:
+                        continue  # del lado de EUA: no se incluye
+                    if not estados_mx.dentro_de_alguno(r["lon"], r["lat"]):
+                        continue
+                rojos_por_estado.setdefault(est_r, {})[r["id"]] = [
+                    r["id"], r["lat"], r["lon"], r.get("rt"), r.get("m", 0),
+                    r.get("zona", ""), _idx_r, r.get("ed", ""), r.get("ef", ""),
+                    r.get("v", "")]
+        os.makedirs(ROJOS_DIR, exist_ok=True)
+        slugs_r = set()
+        lista_r = []
+        for est_r, segs_r in sorted(rojos_por_estado.items()):
+            slug_r = slugify(est_r)
+            slugs_r.add(slug_r)
+            save_json(os.path.join(ROJOS_DIR, f"{slug_r}.json"),
+                      {"estado": est_r, "campos": CAMPOS_ROJOS,
+                       "segmentos": list(segs_r.values())}, compact=True)
+            lista_r.append({"estado": est_r, "slug": slug_r, "total": len(segs_r)})
+        for fn in os.listdir(ROJOS_DIR):
+            if fn.endswith(".json") and fn[:-5] != "index" and fn[:-5] not in slugs_r:
+                os.remove(os.path.join(ROJOS_DIR, fn))
+        save_json(os.path.join(ROJOS_DIR, "index.json"), {
+            "actualizado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "total": sum(e["total"] for e in lista_r),
+            "estados": lista_r,
+            "tipos": {str(k): v for k, v in ROAD_TYPE_NAMES.items()},
+        }, compact=True)
         # panel de places (mal escritos y sin dirección): reagrupar por estado
         places_por_estado = {}
         for regs in places_info.values():
@@ -3183,6 +3301,7 @@ def main():
                 _pases_celda.clear()
                 _velocidades_celda.clear()
                 _ancho_celda.clear()
+                _rojos_celda.clear()
                 _places_celda.clear()
                 _comentarios_celda.clear()
                 _ortografia_celda.clear()
@@ -3214,6 +3333,7 @@ def main():
                     _pases_celda.clear()
                     _velocidades_celda.clear()
                     _ancho_celda.clear()
+                    _rojos_celda.clear()
                     _places_celda.clear()
                     _comentarios_celda.clear()
                     _ortografia_celda.clear()
@@ -3230,6 +3350,7 @@ def main():
                     _pases_celda.clear()
                     _velocidades_celda.clear()
                     _ancho_celda.clear()
+                    _rojos_celda.clear()
                     _places_celda.clear()
                     _comentarios_celda.clear()
                     _ortografia_celda.clear()
@@ -3312,6 +3433,15 @@ def main():
                     ancho_info[str(idx)] = list(_ancho_celda.values())
                 else:
                     ancho_info.pop(str(idx), None)
+                if _rojos_celda:
+                    _hoy_r = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+                    _prev_r = {p.get("id"): p.get("v", "")
+                               for p in rojos_info.get(str(idx), [])}
+                    for _rr in _rojos_celda.values():
+                        _rr["v"] = _prev_r.get(_rr["id"]) or _hoy_r  # primera vez que se vio
+                    rojos_info[str(idx)] = list(_rojos_celda.values())
+                else:
+                    rojos_info.pop(str(idx), None)
                 if _places_celda:
                     _hoy_pl = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M")
                     _prev_pl = {p.get("id"): p.get("v", "")
@@ -3401,6 +3531,7 @@ def main():
                 _pases_celda.clear()
                 _velocidades_celda.clear()
                 _ancho_celda.clear()
+                _rojos_celda.clear()
                 _places_celda.clear()
                 _comentarios_celda.clear()
                 _ortografia_celda.clear()
@@ -3443,6 +3574,7 @@ def main():
                     _pases_celda.clear()
                     _velocidades_celda.clear()
                     _ancho_celda.clear()
+                    _rojos_celda.clear()
                     _places_celda.clear()
                     _comentarios_celda.clear()
                     _ortografia_celda.clear()
@@ -3461,6 +3593,7 @@ def main():
                     _pases_celda.clear()
                     _velocidades_celda.clear()
                     _ancho_celda.clear()
+                    _rojos_celda.clear()
                     _places_celda.clear()
                     _comentarios_celda.clear()
                     _ortografia_celda.clear()
@@ -3543,6 +3676,15 @@ def main():
                     ancho_info[str(idx)] = list(_ancho_celda.values())
                 else:
                     ancho_info.pop(str(idx), None)
+                if _rojos_celda:
+                    _hoy_r = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+                    _prev_r = {p.get("id"): p.get("v", "")
+                               for p in rojos_info.get(str(idx), [])}
+                    for _rr in _rojos_celda.values():
+                        _rr["v"] = _prev_r.get(_rr["id"]) or _hoy_r  # primera vez que se vio
+                    rojos_info[str(idx)] = list(_rojos_celda.values())
+                else:
+                    rojos_info.pop(str(idx), None)
                 if _places_celda:
                     _hoy_pl = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M")
                     _prev_pl = {p.get("id"): p.get("v", "")
