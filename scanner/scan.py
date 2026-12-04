@@ -1182,6 +1182,27 @@ def guardar_memoria_places():
         log(f"No se pudo guardar la memoria de places ({e})")
 
 
+# Un place en la orilla de dos celdas llega en las dos lecturas: su edición se
+# cuenta solo en la primera celda que la comprobó.
+_dueno_place = {}  # id del place -> celda donde está contada su edición
+
+
+def sembrar_duenos_places(places_ok_info):
+    """Arma _dueno_place con lo ya contado y quita los repetidos. Devuelve las celdas que cambiaron."""
+    _dueno_place.clear()
+    tocadas = []
+    for idx in sorted(places_ok_info, key=lambda k: (len(str(k)), str(k))):
+        m = places_ok_info[idx]
+        for vid in list(m):
+            if _dueno_place.setdefault(vid, idx) != idx:
+                del m[vid]
+                if idx not in tocadas:
+                    tocadas.append(idx)
+        if not m:
+            del places_ok_info[idx]
+    return tocadas
+
+
 def comprobar_places_celda(idx, places_ok_info):
     """Compara los places recién leídos de una celda con lo que se recordaba de ellos.
 
@@ -1206,12 +1227,17 @@ def comprobar_places_celda(idx, places_ok_info):
                 continue  # el cambio es anterior a la última lectura: no se puede fechar
             if ant is None and creado < visto:
                 continue  # ya existía y no se había visto aquí: no se sabe quién lo tocó
+            if _dueno_place.setdefault(vid, idx) != idx:
+                continue  # place en la orilla: ya está contado en la celda vecina
             ok[vid] = [un, _fecha_corta(cuando), edo]
     if MEM_PLACES["activa"]:
         MEM_PLACES["celdas"][idx] = {"t": int(ahora),
                                      "v": {vid: d[0] for vid, d in _places_vistos_celda.items()}}
         MEM_PLACES["sucia"] = True
     dia_corte = _fecha_corta(corte)
+    for vid in [v for v, d in ok.items() if d[1] < dia_corte]:
+        if _dueno_place.get(vid) == idx:
+            del _dueno_place[vid]
     ok = {vid: d for vid, d in ok.items() if d[1] >= dia_corte}
     if ok:
         places_ok_info[idx] = ok
@@ -2295,6 +2321,27 @@ def main():
         log("Places: se empieza a contar solo ediciones comprobadas (contadores en cero)")
         places_ok_info = {}
         champs_places_info, champs_places_edo_info, places_dia_info = {}, {}, {}
+    # places contados en dos celdas (los de la orilla): se quita el repetido y se
+    # rehacen los contadores de esas celdas con lo que queda
+    for _i in sembrar_duenos_places(places_ok_info):
+        try:
+            _f, _c = divmod(int(_i), cols)
+        except ValueError:
+            continue  # celdas del modo prueba
+        _ec = estados_mx.estado_de(lon1 + (_c + 0.5) * celda, lat1 + (_f + 0.5) * celda)
+        _por_u, _crudo, _crudo_dia = {}, {}, {}
+        for _vid, (_un, _dia, _edo) in (places_ok_info.get(_i) or {}).items():
+            _por_u[_un] = _por_u.get(_un, 0) + 1
+            _crudo.setdefault((_edo, _un), set()).add(_vid)
+            _crudo_dia.setdefault(_dia, {}).setdefault((_edo, _un), set()).add(_vid)
+        for _tabla, _valor in ((champs_places_info, _por_u),
+                               (champs_places_edo_info, repartir_por_estado(_crudo, estados_mx, _ec)),
+                               (places_dia_info, {_d: repartir_por_estado(_x, estados_mx, _ec)
+                                                  for _d, _x in _crudo_dia.items()})):
+            if _valor:
+                _tabla[_i] = _valor
+            else:
+                _tabla.pop(_i, None)
     _mem_places = os.environ.get("PLACES_MEMORIA", "").strip()
     if _mem_places:
         log(f"memoria de places: {cargar_memoria_places(_mem_places)} celdas recordadas")
@@ -2320,6 +2367,7 @@ def main():
         places_dia_info = {}
         casas_dia_info = {}
         places_ok_info = {}
+        _dueno_place.clear()
         MEM_PLACES["celdas"] = {}
         candados_info = {}
         pases_info = {}
