@@ -56,6 +56,7 @@
     'mal-escritas.html': ['ortografia/index.json', 'total', 'Calles'],
     'velocidades.html': ['velocidades/index.json', 'total', 'Segmentos'],
     'ancho.html': ['ancho/index.json', 'total', 'Segmentos'],
+    'rojos.html': ['rojos/index.json', 'total', 'Segmentos'],
     'comentarios.html': ['comentarios/index.json', 'total', 'Comentarios'],
     'places.html': ['places/index.json', 'orto', 'Places'],
     'places-sin-direccion.html': ['places/index.json', 'sin_dir', 'Places'],

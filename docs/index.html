@@ -58,6 +58,11 @@
         <div class="d">Autopistas y carreteras (FW, MH, mH) sin número de carriles en algún sentido.</div>
         <div class="dato"><span class="num" id="a-total">—</span><span class="n" id="n-ancho"></span></div>
       </a>
+      <a class="seccion" href="rojos.html">
+        <div class="cab"><div class="ico" aria-hidden="true">🔴</div><div class="t">Segmentos en rojo</div></div>
+        <div class="d">Segmentos que alguien dibujó y nadie confirmó: sin calle ni ciudad.</div>
+        <div class="dato"><span class="num" id="r-total">—</span><span class="n" id="n-rojos"></span></div>
+      </a>
       <a class="seccion" href="pases.html">
         <div class="cab"><div class="ico" aria-hidden="true">🎫</div><div class="t">Casetas y pases de peaje</div></div>
         <div class="d">Segmentos de peaje y casetas de México, y qué pases acepta cada uno (IAVE, PASE, TELEVía…).</div>
@@ -139,6 +144,7 @@
   lista('ortografia/index.json','o-total','n-ortografia','calles');
   lista('velocidades/index.json','v-total','n-velocidades','segmentos');
   lista('ancho/index.json','a-total','n-ancho','segmentos');
+  lista('rojos/index.json','r-total','n-rojos','segmentos');
   lista('comentarios/index.json','m-total','n-comentarios','notas');
   if($('p-total'))lista('pases/index.json','p-total','n-pases','segmentos');
 
