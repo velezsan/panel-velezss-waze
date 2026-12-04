@@ -1190,7 +1190,7 @@ def guardar_memoria_places():
 # cuenta solo en la primera celda que la comprobó.
 _dueno_place = {}  # id del place -> celda donde está contada su edición
 # Para el detalle de la página de editores: la ciudad donde cayeron las ediciones
-# de segmentos de la celda (ciudad -> ids; se vacía por celda)
+# de segmentos de la celda ((estado Waze, ciudad) -> ids; se vacía por celda)
 _ciudades_celda = {}
 
 
@@ -1642,7 +1642,7 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
                 _st_ch, _ciu_ch, _edo_ch = _ciudad_estado(seg, streets, cities, states)
                 _champs_edo_celda.setdefault((_edo_ch, un), set()).add(seg.get("id"))
                 if _ciu_ch:
-                    _ciudades_celda.setdefault(_ciu_ch, set()).add(seg.get("id"))
+                    _ciudades_celda.setdefault((_edo_ch, _ciu_ch), set()).add(seg.get("id"))
 
     # lo mismo con los places: vienen en la misma respuesta
     try:
@@ -3240,10 +3240,15 @@ def main():
                 else:
                     champs_info.pop(str(idx), None)
                 comprobar_places_celda(str(idx), places_ok_info)
-                if _champs_celda and _ciudades_celda:
+                # en el Panel NA la celda trae también el lado de EUA: la ciudad
+                # se toma solo de lo editado en estados mexicanos (si no, Juárez
+                # salía como "El Paso")
+                _ciu_ok = {k: v for k, v in _ciudades_celda.items()
+                           if not panel_na or normalizar_estado(k[0], estados_mx) in nombres_mx}
+                if _champs_celda and _ciu_ok:
                     ciudad_info[str(idx)] = max(
-                        _ciudades_celda, key=lambda k: (len(_ciudades_celda[k]), k))
-                elif not _champs_celda:
+                        _ciu_ok, key=lambda k: (len(_ciu_ok[k]), k[1]))[1]
+                else:
                     ciudad_info.pop(str(idx), None)
                 if _champs_places_celda:
                     champs_places_info[str(idx)] = {k: len(v) for k, v in _champs_places_celda.items()}
@@ -3466,10 +3471,15 @@ def main():
                 else:
                     champs_info.pop(str(idx), None)
                 comprobar_places_celda(str(idx), places_ok_info)
-                if _champs_celda and _ciudades_celda:
+                # en el Panel NA la celda trae también el lado de EUA: la ciudad
+                # se toma solo de lo editado en estados mexicanos (si no, Juárez
+                # salía como "El Paso")
+                _ciu_ok = {k: v for k, v in _ciudades_celda.items()
+                           if not panel_na or normalizar_estado(k[0], estados_mx) in nombres_mx}
+                if _champs_celda and _ciu_ok:
                     ciudad_info[str(idx)] = max(
-                        _ciudades_celda, key=lambda k: (len(_ciudades_celda[k]), k))
-                elif not _champs_celda:
+                        _ciu_ok, key=lambda k: (len(_ciu_ok[k]), k[1]))[1]
+                else:
                     ciudad_info.pop(str(idx), None)
                 if _champs_places_celda:
                     champs_places_info[str(idx)] = {k: len(v) for k, v in _champs_places_celda.items()}
