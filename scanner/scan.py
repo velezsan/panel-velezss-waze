@@ -1185,6 +1185,17 @@ def guardar_memoria_places():
 # Un place en la orilla de dos celdas llega en las dos lecturas: su edición se
 # cuenta solo en la primera celda que la comprobó.
 _dueno_place = {}  # id del place -> celda donde está contada su edición
+# Para el detalle de la página de editores: la ciudad donde cayeron las ediciones
+# de segmentos de la celda (ciudad -> ids; se vacía por celda)
+_ciudades_celda = {}
+
+
+def _lugar_place(ven):
+    """Dónde está un place y cómo se llama: (lon, lat, nombre), para armar su enlace al editor."""
+    lon, lat = centro_geometria(ven.get("geometry"))
+    return (round(lon, 5) if lon is not None else None,
+            round(lat, 5) if lat is not None else None,
+            (ven.get("name") or "").strip()[:60])
 
 
 def sembrar_duenos_places(places_ok_info):
@@ -1217,7 +1228,7 @@ def comprobar_places_celda(idx, places_ok_info):
     if isinstance(previa, dict):
         visto = (previa.get("t") or 0) - MARGEN_MEM_PLACES_MS
         antes = previa.get("v") or {}
-        for vid, (huella, un, cuando, creado, edo) in _places_vistos_celda.items():
+        for vid, (huella, un, cuando, creado, edo, lon, lat, nombre) in _places_vistos_celda.items():
             ant = antes.get(vid)
             if ant == huella:
                 continue  # sigue igual: si la fecha se movió, no fue una persona
@@ -1229,7 +1240,12 @@ def comprobar_places_celda(idx, places_ok_info):
                 continue  # ya existía y no se había visto aquí: no se sabe quién lo tocó
             if _dueno_place.setdefault(vid, idx) != idx:
                 continue  # place en la orilla: ya está contado en la celda vecina
-            ok[vid] = [un, _fecha_corta(cuando), edo]
+            ok[vid] = [un, _fecha_corta(cuando), edo, lon, lat, nombre]
+    # lo contado antes de guardar el lugar (o que se movió) toma el de esta lectura
+    for vid, d in ok.items():
+        v = _places_vistos_celda.get(vid)
+        if v and list(d[3:6]) != list(v[5:8]):
+            d[3:] = list(v[5:8])
     if MEM_PLACES["activa"]:
         MEM_PLACES["celdas"][idx] = {"t": int(ahora),
                                      "v": {vid: d[0] for vid, d in _places_vistos_celda.items()}}
@@ -1243,7 +1259,8 @@ def comprobar_places_celda(idx, places_ok_info):
         places_ok_info[idx] = ok
     else:
         places_ok_info.pop(idx, None)
-    for vid, (un, dia, edo) in ok.items():
+    for vid, d in ok.items():
+        un, dia, edo = d[0], d[1], d[2]
         _champs_places_celda.setdefault(un, set()).add(vid)
         _champs_places_edo_celda.setdefault((edo, un), set()).add(vid)
         _places_dia_celda.setdefault((edo, un, dia), set()).add(vid)
@@ -1618,8 +1635,10 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
             un = usuarios.get(seg.get("updatedBy"), "")
             if un:
                 _champs_celda.setdefault(un, set()).add(seg.get("id"))
-                _edo_ch = _ciudad_estado(seg, streets, cities, states)[2]
+                _st_ch, _ciu_ch, _edo_ch = _ciudad_estado(seg, streets, cities, states)
                 _champs_edo_celda.setdefault((_edo_ch, un), set()).add(seg.get("id"))
+                if _ciu_ch:
+                    _ciudades_celda.setdefault(_ciu_ch, set()).add(seg.get("id"))
 
     # lo mismo con los places: vienen en la misma respuesta
     try:
@@ -1634,7 +1653,7 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
                     (ven.get("updatedOn") if _con_fecha else ven.get("createdOn")) or 0,
                     ven.get("createdOn") or 0,
                     _ciudad_estado({"primaryStreetID": ven.get("streetID")},
-                                   streets, cities, states)[2])
+                                   streets, cities, states)[2]) + _lugar_place(ven)
             if (ven.get("updatedOn") or 0) >= corte and not en_lote_de_waze(ven.get("updatedOn")):
                 # las casas siguen sirviendo para reconocer los guardados masivos
                 if ven.get("residential"):
@@ -2330,7 +2349,8 @@ def main():
             continue  # celdas del modo prueba
         _ec = estados_mx.estado_de(lon1 + (_c + 0.5) * celda, lat1 + (_f + 0.5) * celda)
         _por_u, _crudo, _crudo_dia = {}, {}, {}
-        for _vid, (_un, _dia, _edo) in (places_ok_info.get(_i) or {}).items():
+        for _vid, _d in (places_ok_info.get(_i) or {}).items():
+            _un, _dia, _edo = _d[0], _d[1], _d[2]
             _por_u[_un] = _por_u.get(_un, 0) + 1
             _crudo.setdefault((_edo, _un), set()).add(_vid)
             _crudo_dia.setdefault(_dia, {}).setdefault((_edo, _un), set()).add(_vid)
@@ -2342,6 +2362,8 @@ def main():
                 _tabla[_i] = _valor
             else:
                 _tabla.pop(_i, None)
+    # idx -> ciudad donde cayeron las ediciones de segmentos de la celda
+    ciudad_info = estado.get("ciudad_celda", {})
     _mem_places = os.environ.get("PLACES_MEMORIA", "").strip()
     if _mem_places:
         log(f"memoria de places: {cargar_memoria_places(_mem_places)} celdas recordadas")
@@ -2367,6 +2389,7 @@ def main():
         places_dia_info = {}
         casas_dia_info = {}
         places_ok_info = {}
+        ciudad_info = {}
         _dueno_place.clear()
         MEM_PLACES["celdas"] = {}
         candados_info = {}
@@ -2567,7 +2590,7 @@ def main():
                        "champs_edo": champs_edo_info,
                        "champs_places_edo": champs_places_edo_info,
                        "places_dia": places_dia_info, "casas_dia": casas_dia_info,
-                       "places_ok": places_ok_info,
+                       "places_ok": places_ok_info, "ciudad_celda": ciudad_info,
                        "candados": candados_info,
                        "pases": pases_info, "comentarios": comentarios_info,
                        "ortografia": ortografia_info,
@@ -2683,6 +2706,62 @@ def main():
             "celdas_exactas": celdas_exactas,
             "celdas_aproximadas": celdas_aprox,
             "estados": {k: _edos_pub[k] for k in sorted(_edos_pub)},
+        }, compact=True)
+        # detalle para la página de editores: en qué celdas editó segmentos cada
+        # quien (con cuántos) y qué places se le comprobaron, con lo necesario para
+        # abrirlos en el editor de Waze
+        _est_det, _est_pos = [], {}
+
+        def _ie(_nombre):
+            if _nombre not in _est_pos:
+                _est_pos[_nombre] = len(_est_det)
+                _est_det.append(_nombre)
+            return _est_pos[_nombre]
+
+        def _edo_centro(_i):
+            _f, _c = divmod(int(_i), cols)
+            return estados_mx.estado_de(lon1 + (_c + 0.5) * celda, lat1 + (_f + 0.5) * celda)
+
+        _zonas, _ciu_det, _pl_det = {}, {}, {}
+        for _i, _m in champs_info.items():
+            try:
+                _reparto = champs_edo_info.get(_i) or {_edo_centro(_i): _m}
+            except ValueError:
+                continue  # celdas del modo prueba
+            for _est, _usuarios in _reparto.items():
+                if panel_na and _est not in nombres_mx:
+                    continue  # del lado de EUA: no se incluye
+                for _u, _n in _usuarios.items():
+                    if es_robot(_u):
+                        continue
+                    _zonas.setdefault(_u, []).append([int(_i), _n, _ie(_est)])
+                    if ciudad_info.get(_i):
+                        _ciu_det[_i] = ciudad_info[_i]
+        for _i, _m in places_ok_info.items():
+            try:
+                _ec = _edo_centro(_i)
+            except ValueError:
+                continue
+            for _vid, _d in _m.items():
+                _est = normalizar_estado(_d[2], estados_mx) or _ec
+                if (panel_na and _est not in nombres_mx) or _d[1] in lotes:
+                    continue
+                _d6 = list(_d) + [None, None, ""][max(0, len(_d) - 3):]
+                _pl_det.setdefault(_d[0], []).append(
+                    [_vid, _d6[3], _d6[4], _d[1], _d6[5] or "", _ie(_est)])
+        for _l in _zonas.values():
+            _l.sort(key=lambda z: (-z[1], z[0]))
+        for _l in _pl_det.values():
+            _l.sort(key=lambda p: (p[3], str(p[0])), reverse=True)
+        save_json(os.path.join(DATA_DIR, "editores-detalle.json"), {
+            "actualizado": datetime.now(timezone.utc).isoformat(),
+            "malla": {"lon1": lon1, "lat1": lat1, "celda": celda, "cols": cols},
+            "estados": _est_det,
+            "ciudades": _ciu_det,                        # celda -> ciudad
+            "colsZonas": ["celda", "segmentos", "estado"],
+            "zonas": _zonas,                             # editor -> [[celda, segmentos, estado]]
+            "colsPlaces": ["id", "lon", "lat", "dia", "nombre", "estado"],
+            "places": _pl_det,                           # editor -> [[id, lon, lat, día, nombre, estado]]
         }, compact=True)
         # panel de candados bajos: reagrupar por estado
         cand_por_estado = {}
@@ -3088,7 +3167,7 @@ def main():
                 _champs_celda.clear()
                 _champs_places_celda.clear()
                 _champs_edo_celda.clear()
-                _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear()
+                _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear(); _ciudades_celda.clear()
                 _candados_celda.clear()
                 _pases_celda.clear()
                 _velocidades_celda.clear()
@@ -3119,7 +3198,7 @@ def main():
                     _champs_celda.clear()
                     _champs_places_celda.clear()
                     _champs_edo_celda.clear()
-                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear()
+                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear(); _ciudades_celda.clear()
                     _candados_celda.clear()
                     _pases_celda.clear()
                     _velocidades_celda.clear()
@@ -3135,7 +3214,7 @@ def main():
                     _champs_celda.clear()  # celda del servidor NA: no cuenta
                     _champs_places_celda.clear()
                     _champs_edo_celda.clear()
-                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear()
+                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear(); _ciudades_celda.clear()
                     _candados_celda.clear()
                     _pases_celda.clear()
                     _velocidades_celda.clear()
@@ -3150,6 +3229,11 @@ def main():
                 else:
                     champs_info.pop(str(idx), None)
                 comprobar_places_celda(str(idx), places_ok_info)
+                if _champs_celda and _ciudades_celda:
+                    ciudad_info[str(idx)] = max(
+                        _ciudades_celda, key=lambda k: (len(_ciudades_celda[k]), k))
+                elif not _champs_celda:
+                    ciudad_info.pop(str(idx), None)
                 if _champs_places_celda:
                     champs_places_info[str(idx)] = {k: len(v) for k, v in _champs_places_celda.items()}
                 else:
@@ -3296,7 +3380,7 @@ def main():
                 _champs_celda.clear()
                 _champs_places_celda.clear()
                 _champs_edo_celda.clear()
-                _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear()
+                _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear(); _ciudades_celda.clear()
                 _candados_celda.clear()
                 _pases_celda.clear()
                 _velocidades_celda.clear()
@@ -3338,7 +3422,7 @@ def main():
                     _champs_celda.clear()
                     _champs_places_celda.clear()
                     _champs_edo_celda.clear()
-                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear()
+                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear(); _ciudades_celda.clear()
                     _candados_celda.clear()
                     _pases_celda.clear()
                     _velocidades_celda.clear()
@@ -3356,7 +3440,7 @@ def main():
                     _champs_celda.clear()  # celda del servidor NA: no cuenta
                     _champs_places_celda.clear()
                     _champs_edo_celda.clear()
-                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear()
+                    _champs_places_edo_celda.clear(); _places_dia_celda.clear(); _casas_dia_celda.clear(); _places_vistos_celda.clear(); _ciudades_celda.clear()
                     _candados_celda.clear()
                     _pases_celda.clear()
                     _velocidades_celda.clear()
@@ -3371,6 +3455,11 @@ def main():
                 else:
                     champs_info.pop(str(idx), None)
                 comprobar_places_celda(str(idx), places_ok_info)
+                if _champs_celda and _ciudades_celda:
+                    ciudad_info[str(idx)] = max(
+                        _ciudades_celda, key=lambda k: (len(_ciudades_celda[k]), k))
+                elif not _champs_celda:
+                    ciudad_info.pop(str(idx), None)
                 if _champs_places_celda:
                     champs_places_info[str(idx)] = {k: len(v) for k, v in _champs_places_celda.items()}
                 else:
