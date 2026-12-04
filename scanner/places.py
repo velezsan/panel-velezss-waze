@@ -1979,6 +1979,73 @@ def _patron_keep():
     return _RE_KEEP
 
 
+# ---------------------------------------------------------------------------
+# Las palabras de la lista de calles también valen para places (4-dic-2026)
+# ---------------------------------------------------------------------------
+# Santiago pidió que la lista de calles mal escritas (palabras_mal_escritas.json)
+# corrija también los nombres de places: "El Patio de Sebastian" -> "Sebastián".
+# Esto SÍ se aparta de su userscript, que no trae esas palabras, así que va
+# aparte de ACCENT_FIXES (que sigue siendo copia literal) y se puede apagar con
+# USAR_ACENTOS_CALLES para comparar contra el JavaScript.
+#   - Se busca sin acentos ni eñes, como en calles (Zuñiga -> Zúñiga).
+#   - No se aplican las de "_solo_calles" (America, Vision, Union...): en places
+#     salen dentro de nombres de empresa en inglés.
+#   - No se corrige junto a su excepción ("Sebastian Bach", "Oscar Wilde") ni
+#     junto a una palabra en inglés ("New Mexico", "Guardian Industries").
+# La misma regla de excepciones la usa el escáner para las calles.
+import json as _json
+import os as _os
+import unicodedata as _ud
+
+USAR_ACENTOS_CALLES = True
+ACENTOS_CALLES = {}       # forma sin acentos ni eñes -> forma correcta (solo las que valen en places)
+EXCEPCIONES_ACENTO = {}   # palabra -> vecinas con las que no se corrige
+VECINAS_EN_INGLES = set()
+_RE_VECINA = re.compile("[" + LETRA + "]+")
+
+
+def plano(s):
+    """Minúsculas, sin acentos y con la eñe vuelta n."""
+    s = _ud.normalize("NFD", s)
+    s = "".join(c for c in s if _ud.category(c) != "Mn")
+    return s.replace("ñ", "n").replace("Ñ", "N").lower()
+
+
+def cargar_acentos_calles(ruta=None):
+    """Lee palabras_mal_escritas.json. Devuelve cuántas palabras quedan para places."""
+    ruta = ruta or _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
+                                 "palabras_mal_escritas.json")
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            d = _json.load(f)
+    except (OSError, ValueError):
+        d = {}
+    solo = {plano(k) for k in (d.get("_solo_calles") or {})}
+    ACENTOS_CALLES.clear()
+    ACENTOS_CALLES.update({plano(k): v for k, v in (d.get("palabras") or {}).items()
+                           if plano(k) not in solo})
+    EXCEPCIONES_ACENTO.clear()
+    EXCEPCIONES_ACENTO.update({plano(k): {plano(x) for x in v}
+                               for k, v in (d.get("_excepciones") or {}).items()})
+    VECINAS_EN_INGLES.clear()
+    VECINAS_EN_INGLES.update(plano(x) for x in (d.get("_vecinas_en_ingles") or []))
+    return len(ACENTOS_CALLES)
+
+
+def es_excepcion_de_acento(palabra_plana, antes, despues):
+    """True si a esa palabra no se le pone acento por la que tiene al lado."""
+    a = _RE_VECINA.findall(antes)
+    d = _RE_VECINA.findall(despues)
+    vecinas = {plano(a[-1])} if a else set()
+    if d:
+        vecinas.add(plano(d[0]))
+    return bool(vecinas & VECINAS_EN_INGLES
+                or vecinas & EXCEPCIONES_ACENTO.get(palabra_plana, set()))
+
+
+cargar_acentos_calles()
+
+
 def fix_grammar(texto):
     """Misma salida que fixGrammar() del userscript."""
     guardadas = []
@@ -2042,6 +2109,13 @@ def fix_grammar(texto):
             return _sin_duplicar(ACCENT_FIXES[l], original[:offset], original[offset + len(w):])
         if u in ALLOWED:
             return u
+        if USAR_ACENTOS_CALLES and w.rstrip(".") == cl:
+            # palabra de la lista de calles: se le pone su acento o su eñe
+            llave = plano(l)
+            bien = ACENTOS_CALLES.get(llave)
+            if bien and not es_excepcion_de_acento(
+                    llave, original[:offset], original[offset + len(w):]):
+                return bien + w[len(cl):]
         if es_inicial(w):
             return w.upper()   # arreglo 2: "Jorge A. Treviño" conserva la inicial
         if l in CONDITIONAL_ARTICLES:

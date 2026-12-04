@@ -39,7 +39,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from places import (fix_grammar, necesita_correccion, siglas_aplastadas,
                     es_punto_que_debe_ser_area,
                     SIN_CALLE_EXENTAS, ALLOWED, KEEP_AS_IS, RESPETAR_FORMA,
-                    NO_SON_SIGLAS)
+                    NO_SON_SIGLAS, es_excepcion_de_acento)
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_PATH = os.path.join(BASE, "scanner", "config.json")
@@ -793,6 +793,10 @@ def revisar_ortografia(nombre):
         # (Zuñiga, que tiene la eñe pero le falta el acento de Zúñiga)
         bien = PALABRAS_MAL.get(_plano(t))
         if not bien:
+            return t
+        # junto a su excepción (Sebastian Bach) o a una palabra en inglés (New
+        # Mexico, Guardian Industries) no se corrige: el nombre no es español
+        if es_excepcion_de_acento(_plano(t), m.string[:m.start()], m.string[m.end():]):
             return t
         if t.isupper() and len(t) > 1:
             nuevo = bien.upper()
@@ -2816,6 +2820,13 @@ def main():
                     if not r.get("edo") and not estados_mx.dentro_de_alguno(r["lon"], r["lat"]):
                         continue
                 reg_o = {k: v for k, v in r.items() if k != "edo"}
+                # se vuelve a revisar con la lista de hoy: si quitaron la palabra
+                # o le pusieron una excepción, la calle sale de la lista ya, sin
+                # esperar a que el escáner vuelva a pasar por ahí
+                _sug_o, _pal_o = revisar_ortografia(r.get("nombre", ""))
+                if not _sug_o:
+                    continue
+                reg_o["sug"], reg_o["pal"] = _sug_o, sorted(set(_pal_o))
                 calles_o = orto_por_estado.setdefault(est_o, {})
                 previa = calles_o.get(r["sid"])
                 if previa:

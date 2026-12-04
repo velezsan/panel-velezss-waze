@@ -12,6 +12,7 @@ import sys
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import places
 from places import fix_grammar, necesita_correccion, siglas_aplastadas
 
 # (nombre, lo que devuelve el JavaScript)
@@ -229,7 +230,45 @@ IDEMPOTENTES = [
 ]
 
 
+# Las palabras de la lista de calles también corrigen places (4-dic-2026). Esto
+# se aparta del userscript a propósito, así que se prueba aparte.
+# (nombre, lo que debe proponer el panel)
+CALLES_EN_PLACES = [
+    ("El Patio De Sebastian", "El Patio de Sebastián"),
+    ("Farmacia Paris", "Farmacia París"),
+    ("FARMACIA JUAREZ", "Farmacia Juárez"),
+    ("Tacos Zuñiga", "Tacos Zúñiga"),            # medio corregida: tenía la eñe
+    ("Tienda Zúñiga", "Tienda Zúñiga"),           # ya estaba bien
+    ("Escuela Benito Juarez.", "Escuela Benito Juárez."),   # conserva el punto
+    ("Abarrotes Rio Lerma", "Abarrotes Río Lerma"),
+    ("Taqueria Los Angeles", "Taquería Los Ángeles"),
+    # excepciones por la palabra de al lado
+    ("Juan Sebastian Bach", "Juan Sebastian Bach"),
+    ("Felix Mendelssohn", "Felix Mendelssohn"),
+    ("Los Angeles Lakers Store", "Los Angeles Lakers Store"),
+    # nombres en inglés: no se tocan
+    ("Guardian Industries", "Guardian Industries"),
+    ("Arteche North America", "Arteche North America"),
+    ("Trailer Park", "Trailer Park"),
+    ("Brand Precision Parts", "Brand Precision Parts"),
+    # palabras que solo valen para calles
+    ("Carniceria Union", "Carniceria Union"),
+    ("Estetica Rubi", "Estetica Rubi"),
+    # las que se quitaron de la lista
+    ("Cancha de Beisbol", "Cancha de Beisbol"),
+    ("Jose Antonio Alzate", "José Antonio Alzate"),
+    ("Cinemex Cortazar", "Cinemex Cortazar"),
+    # las siglas y las marcas siguen mandando
+    ("ASPID", "ASPID"),
+    ("IMSS UMF 33", "IMSS UMF 33"),
+    ("Oxxo Lazaro Cardenas", "Oxxo Lázaro Cárdenas"),
+]
+
+
 def main():
+    # todo lo de abajo se compara contra el JavaScript, que no trae las
+    # palabras de calles: se apagan aquí y se prueban aparte, al final
+    places.USAR_ACENTOS_CALLES = False
     fallos = []
     for nombre, esperado in PARES:
         obtenido = fix_grammar(nombre)
@@ -299,8 +338,25 @@ def main():
             malos += 1
         print(f"  {'ok ' if ok else 'MAL'} {nombre!r} -> {obtenido}")
 
+    # las palabras de calles, ya encendidas
+    places.USAR_ACENTOS_CALLES = True
+    print("\npalabras de la lista de calles en places:")
+    malas_calles = 0
+    for nombre, esperado in CALLES_EN_PLACES:
+        obtenido = fix_grammar(nombre)
+        ok = obtenido == esperado
+        if not ok:
+            malas_calles += 1
+        print(f"  {'ok ' if ok else 'MAL'} {nombre!r} -> {obtenido!r}")
+    # con ellas encendidas, lo ya correcto tampoco se toca
+    for nombre in IDEMPOTENTES:
+        obtenido = fix_grammar(nombre)
+        if obtenido != nombre:
+            malas_calles += 1
+            print(f"  MAL (ya estaba bien) {nombre!r} -> {obtenido!r}")
+
     print()
-    if fallos or malos or malas_mejoras or malas_idem:
+    if fallos or malos or malas_mejoras or malas_idem or malas_calles:
         print("HAY PROBLEMAS")
         sys.exit(1)
     print("TODO BIEN")
