@@ -1,15 +1,25 @@
 {
- "actualizado": "2026-12-03T14:48:43+00:00",
+ "actualizado": "2026-12-04T12:52:48+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 84,
- "peticiones": 88,
+ "temas_revisados": 83,
+ "peticiones": 87,
  "errores": 0,
  "champs": {
+  "arturoae": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 3
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
   "eumirgarciac2": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 21
+    "respuestas": 20
    },
    "otras": {
     "temas": 0,
@@ -26,20 +36,10 @@
     "respuestas": 4
    }
   },
-  "arturoae": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 3
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 1
-   }
-  },
   "gwm_": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 41
+    "respuestas": 39
    },
    "otras": {
     "temas": 0,
@@ -88,6 +88,26 @@
   }
  },
  "usuarios": {
+  "world_flc51nw2": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 3
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "arturoae": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 3
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
   "world_54amegop": {
    "desbloqueos": {
     "temas": 1,
@@ -111,7 +131,7 @@
   "EumirGarciaC2": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 21
+    "respuestas": 20
    },
    "otras": {
     "temas": 0,
@@ -178,26 +198,6 @@
     "respuestas": 0
    }
   },
-  "world_flc51nw2": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 2
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "arturoae": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 3
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 1
-   }
-  },
   "BellVillense": {
    "desbloqueos": {
     "temas": 0,
@@ -221,7 +221,7 @@
   "GWM": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 41
+    "respuestas": 39
    },
    "otras": {
     "temas": 0,
@@ -320,8 +320,8 @@
   },
   "JorgeLAB": {
    "desbloqueos": {
-    "temas": 5,
-    "respuestas": 1
+    "temas": 4,
+    "respuestas": 0
    },
    "otras": {
     "temas": 0,
@@ -508,16 +508,6 @@
     "respuestas": 0
    }
   },
-  "ElKapitan": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
   "world_gcr4fuhs": {
    "desbloqueos": {
     "temas": 1,
@@ -572,13 +562,13 @@
  "otros_frecuentes": {
   "xl45": 47,
   "world_yeh8sazm": 6,
-  "JorgeLAB": 6,
   "DINSA_CENTRO": 6,
+  "world_flc51nw2": 4,
   "jcog69": 4,
+  "JorgeLAB": 4,
   "world_r6y4yry5": 4,
   "LuisCav29": 4,
   "world_9jx5hsnm": 4,
-  "world_flc51nw2": 3,
   "lilloscar": 3,
   "world_t766j8xl": 3,
   "tataamiranda": 2,
