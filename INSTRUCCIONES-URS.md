@@ -167,3 +167,8 @@ Lo aprendido el 23 de noviembre de 2026:
 
 - **El WME no deja bajar `urs-cosecha.js` desde raw.githubusercontent.com** (su política de seguridad bloquea ese `fetch`), así que los bloques 1 y 2 se pegan a mano en la herramienta de JavaScript. El bloque 3 también se pega, porque GitHub no permite `eval`.
 - **La pestaña de GitHub se abre hasta que la lectura terminó** (`window.H.fase === 'listo'`). Si se abre antes y se queda cinco minutos en segundo plano, Chrome la recarga y se pierden el receptor y la liga con el WME. Los datos no se pierden: siguen en `window.H` de la pestaña del WME, y basta volver a inyectar el botón, abrirla de nuevo y mandar todo enseguida.
+
+Lo que cambió el 4 de diciembre de 2026:
+
+- **Hay un tercer archivo por panel: `urs-cerrados.json`.** Es la lista de URs cerrados de cada editor (id, ubicación, estado y día), que `BUILD` devuelve en `cerr`. La página de Editores la pide cuando alguien da clic en el número de «URs cerrados» de un editor y arma con ella los enlaces al WME. Se sube junto con los otros dos, en el mismo commit de cada panel.
+- **Si Waze contesta 429, hay que parar.** Pasó ese día leyendo places sin sesión desde el otro navegador: con una petición cada 4 segundos volvió a cortar a la sexta. No se insiste ni se cambia de navegador para brincarlo; se espera y se sigue después.

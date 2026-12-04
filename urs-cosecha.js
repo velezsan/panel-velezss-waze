@@ -199,6 +199,17 @@ window.BUILD = async (recs, panel, ahora) => {
     if (!MX.has(e)) continue;
     const d = porEditorEdo[e] = porEditorEdo[e] || {}; d[x.ed] = (d[x.ed] || 0) + 1;
   }
+  // la lista de cerrados de cada editor, para abrirlos desde la página de Editores (urs-cerrados.json):
+  // [id, lon, lat, estado (posición en `estados`; -1 si no es de México), día (días desde 1970)]
+  const cEst = [], cPos = new Map(); const iCE = s => { if (!cPos.has(s)) { cPos.set(s, cEst.length); cEst.push(s); } return cPos.get(s); };
+  const r5 = x => Math.round(x * 1e5) / 1e5; const cerrDe = {};
+  for (const x of ce) {
+    if (!x.ed || x.lon == null || x.lat == null) continue;
+    const e0 = (x.edo || '').trim(); const e = ALIAS[e0.toLowerCase()] || e0;
+    (cerrDe[x.ed] = cerrDe[x.ed] || []).push([x.id, r5(x.lon), r5(x.lat), MX.has(e) ? iCE(e) : -1, Math.floor((x.a || x.c) / 86400)]);
+  }
+  for (const k of Object.keys(cerrDe)) cerrDe[k].sort((a, b) => b[4] - a[4] || b[0] - a[0]);
+  const cerr = { generado: ahora, dias: 40, estados: cEst, cols: ['id', 'lon', 'lat', 'estado', 'dia'], urs: cerrDe };
   const acum = {}; for (const k of Object.keys(union)) acum[k] = union[k].length;         // histórico, corrida tras corrida
   const tipos = Object.assign({}, old.tipos); for (const x of R) if (!tipos[String(x.t)]) tipos[String(x.t)] = 'Tipo ' + x.t;
   const tCe = ce.map(x => x.a || x.c); const ven = ce.length ? [Math.min(...tCe), Math.max(...tCe)] : [0, 0];
@@ -209,8 +220,9 @@ window.BUILD = async (recs, panel, ahora) => {
     cerradosPorChamp: ventana, cerradosPorChampEstado: porEdo, cerradosPorEditor: porEditor, cerradosPorEditorEstado: porEditorEdo, cerradosVentanaDias: 40, cerradosAcumulados: acum, cerradosDesde: ven[0], champsTotal: champs.length
   };
   const side = { generado: ahora, fuente: 'WME ' + (esNA ? 'NA' : 'ROW'), desde: oldS.desde, nota: oldS.nota, cerradosChamps: union, cerradosPorChamp: acum };
-  return { datos, side, resumen: { panel, leidos: R.length, abiertos: urs.length, antes: old.n, cerrados: ce.length, sinContestar: urs.filter(u => !editores[u[6]]).length, mas28dias: urs.filter(u => (ahora - u[4]) / 86400 >= 28).length, champs: champs.length, recuperados, ventana, acum, estadosConCerrados: Object.keys(porEdo).length, cerradosSinEstado: sinEdo } };
+  return { datos, side, cerr, resumen: { panel, leidos: R.length, abiertos: urs.length, antes: old.n, cerrados: ce.length, sinContestar: urs.filter(u => !editores[u[6]]).length, mas28dias: urs.filter(u => (ahora - u[4]) / 86400 >= 28).length, champs: champs.length, recuperados, ventana, acum, estadosConCerrados: Object.keys(porEdo).length, cerradosSinEstado: sinEdo } };
 };
-// Se suben docs/urs-datos.json + docs/urs-cerrados-champs.json (un commit) y los
-// mismos dos nombres en docs/na (otro commit). Antes de enviar el primero se guardan
-// los cuatro textos en sessionStorage, porque al enviar el formulario la página se va.
+// Se suben docs/urs-datos.json + docs/urs-cerrados-champs.json + docs/urs-cerrados.json
+// (un commit) y los mismos tres nombres en docs/na (otro commit): datos, side y cerr.
+// Antes de enviar el primero se guardan los seis textos en sessionStorage, porque al
+// enviar el formulario la página se va.
