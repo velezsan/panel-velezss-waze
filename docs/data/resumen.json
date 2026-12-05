@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-05T15:18:54+00:00",
+ "actualizado": "2026-12-05T15:59:49+00:00",
  "env": "row",
- "total": 108399,
+ "total": 108402,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -120,7 +120,7 @@
   {
    "estado": "Oaxaca",
    "slug": "oaxaca",
-   "total": 7681,
+   "total": 7684,
    "ciudades": 499
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 10.1,
+  "porcentaje_vuelta": 10.7,
   "modo": "completo"
  },
  "aviso": "",
