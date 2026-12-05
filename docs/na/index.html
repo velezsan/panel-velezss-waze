@@ -63,6 +63,21 @@
         <div class="d">Segmentos que alguien dibujó y nadie confirmó: sin calle ni ciudad.</div>
         <div class="dato"><span class="num" id="r-total">—</span><span class="n" id="n-rojos"></span></div>
       </a>
+      <a class="seccion" href="sin-velocidad.html">
+        <div class="cab"><div class="ico" aria-hidden="true">🚫</div><div class="t">Sin límite de velocidad</div></div>
+        <div class="d">Segmentos de cualquier tipo de vía sin límite de velocidad en algún sentido.</div>
+        <div class="dato"><span class="num" id="sv-total">—</span><span class="n" id="n-sinvel"></span></div>
+      </a>
+      <a class="seccion" href="camaras.html">
+        <div class="cab"><div class="ico" aria-hidden="true">📷</div><div class="t">Cámaras de velocidad promedio</div></div>
+        <div class="d">Segmentos marcados como tramo con cámara de velocidad promedio.</div>
+        <div class="dato"><span class="num" id="cm-total">—</span><span class="n" id="n-camaras"></span></div>
+      </a>
+      <a class="seccion" href="vencidas.html">
+        <div class="cab"><div class="ico" aria-hidden="true">📅</div><div class="t">Restricciones vencidas</div></div>
+        <div class="d">Restricciones por fecha que ya terminaron y siguen puestas en el segmento.</div>
+        <div class="dato"><span class="num" id="rv-total">—</span><span class="n" id="n-vencidas"></span></div>
+      </a>
       <a class="seccion" href="pases.html">
         <div class="cab"><div class="ico" aria-hidden="true">🎫</div><div class="t">Casetas y pases de peaje</div></div>
         <div class="d">Segmentos de peaje y casetas de la franja, y carriles SENTRI, FAST y Ready Lane: qué pases acepta cada uno.</div>
@@ -145,6 +160,9 @@
   lista('velocidades/index.json','v-total','n-velocidades','segmentos');
   lista('ancho/index.json','a-total','n-ancho','segmentos');
   lista('rojos/index.json','r-total','n-rojos','segmentos');
+  lista('sinvel/index.json','sv-total','n-sinvel','segmentos');
+  lista('camaras/index.json','cm-total','n-camaras','segmentos');
+  lista('vencidas/index.json','rv-total','n-vencidas','segmentos');
   lista('comentarios/index.json','m-total','n-comentarios','notas');
   if($('p-total'))lista('pases/index.json','p-total','n-pases','segmentos');
 
