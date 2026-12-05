@@ -26,7 +26,7 @@ import unicodedata
 import zlib
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 try:
     import requests
@@ -57,6 +57,9 @@ ORTOGRAFIA_DIR = os.path.join(DATA_DIR, "ortografia")
 VELOCIDADES_DIR = os.path.join(DATA_DIR, "velocidades")
 ANCHO_DIR = os.path.join(DATA_DIR, "ancho")
 ROJOS_DIR = os.path.join(DATA_DIR, "rojos")
+SINVEL_DIR = os.path.join(DATA_DIR, "sinvel")
+CAMARAS_DIR = os.path.join(DATA_DIR, "camaras")
+VENCIDAS_DIR = os.path.join(DATA_DIR, "vencidas")
 PLACES_DIR = os.path.join(DATA_DIR, "places")
 PALABRAS_PATH = os.path.join(BASE, "scanner", "palabras_mal_escritas.json")
 
@@ -1413,6 +1416,165 @@ def cargar_ancho():
     return info
 
 
+# Tres listas más que revisan TODAS las vías de la respuesta. Igual que el Road
+# Width, su memoria son los archivos publicados (no engordan scan_state.json) y
+# cada segmento va como lista; las tres comparten las posiciones de los campos.
+_sinvel_celda = {}    # id -> segmento sin límite de velocidad en algún sentido
+_camaras_celda = {}   # id -> segmento marcado con cámara de velocidad promedio
+_vencidas_celda = {}  # id -> segmento con restricciones cuya fecha ya pasó
+# f: sentido al que le falta el límite (1=A→B, 2=B→A, 3=los dos); s: sentidos del segmento
+CAMPOS_SINVEL = ["id", "lat", "lon", "rt", "f", "s", "ciudad", "nombre", "c", "ed", "ef"]
+# d: sentido con cámara (1=A→B, 2=B→A, 3=los dos); vel: límite en ese sentido
+CAMPOS_CAMARAS = ["id", "lat", "lon", "rt", "d", "vel", "ciudad", "nombre", "c", "ed", "ef"]
+# n: restricciones vencidas; fin: fecha en que terminó la última de ellas
+CAMPOS_VENCIDAS = ["id", "lat", "lon", "rt", "n", "fin", "ciudad", "nombre", "c", "ed", "ef"]
+
+
+def sin_limite(seg):
+    """Sentidos permitidos del segmento que no tienen límite de velocidad.
+
+    Devuelve (falta, sentidos) con el mismo significado que sin_ancho().
+    """
+    ida = bool(seg.get("fwdDirection"))
+    reg = bool(seg.get("revDirection"))
+    if not ida and not reg:
+        ida = reg = True  # sentido sin definir: se revisan los dos
+    falta = 0
+    if ida and not seg.get("fwdMaxSpeed"):
+        falta |= 1
+    if reg and not seg.get("revMaxSpeed"):
+        falta |= 2
+    return falta, (2 if ida and reg else 1)
+
+
+def camara_promedio(seg):
+    """Sentidos marcados con cámara de velocidad promedio (1=A→B, 2=B→A, 3=los dos).
+
+    Waze lo guarda en el primer bit de fwdFlags y revFlags (comprobado con los
+    segmentos de la QRO-100 que tienen la casilla marcada).
+    """
+    d = 0
+    try:
+        if int(seg.get("fwdFlags") or 0) & 1:
+            d |= 1
+        if int(seg.get("revFlags") or 0) & 1:
+            d |= 2
+    except (TypeError, ValueError):
+        return 0
+    return d
+
+
+_RE_FECHA_ISO = re.compile(r"^\s*(\d{4})-(\d{2})-(\d{2})")
+_muestras_restr = []  # para la bitácora: las primeras restricciones con fechas de la corrida
+
+
+def _fin_de_restriccion(v):
+    """Fecha de fin de un periodo de restricción como AAAA-MM-DD ('' si no se entiende)."""
+    if isinstance(v, bool):
+        return ""
+    if isinstance(v, (int, float)) and v > 0:
+        try:
+            return datetime.fromtimestamp(v / 1000 if v > 1e11 else v,
+                                          timezone.utc).strftime("%Y-%m-%d")
+        except (ValueError, OSError, OverflowError):
+            return ""
+    if isinstance(v, str):
+        m = _RE_FECHA_ISO.match(v)
+        if m:
+            return "-".join(m.groups())
+    return ""
+
+
+def restricciones_vencidas(seg, hoy):
+    """Fechas de fin (AAAA-MM-DD) de las restricciones del segmento que ya vencieron.
+
+    Una restricción cuenta como vencida solo si tiene periodos con fecha y
+    TODOS terminaron antes de hoy. Las que no tienen fecha de fin (las de
+    siempre, o las de pases de peaje) nunca vencen.
+    """
+    fines = []
+    for r in seg.get("restrictions") or []:
+        if not isinstance(r, dict):
+            continue
+        periodos = r.get("timeFrames")
+        if len(_muestras_restr) < 3 and "date" in json.dumps(r).lower():
+            _muestras_restr.append(1)
+            log("muestra de restricción con fechas: " + json.dumps(r, ensure_ascii=False)[:600])
+        if not isinstance(periodos, list) or not periodos:
+            continue
+        ultimo = ""
+        for p in periodos:
+            fin = _fin_de_restriccion((p or {}).get("endDate")) if isinstance(p, dict) else ""
+            if not fin or fin >= hoy:
+                ultimo = ""
+                break
+            ultimo = max(ultimo, fin)
+        if ultimo:
+            fines.append(ultimo)
+    return fines
+
+
+def cargar_lista_publicada(carpeta, campos):
+    """Lee los archivos por estado de una sección y los regresa por celda: idx -> [registros]."""
+    info = {}
+    try:
+        archivos = [f for f in os.listdir(carpeta)
+                    if f.endswith(".json") and f != "index.json"]
+    except OSError:
+        return info
+    for fn in archivos:
+        d = load_json(os.path.join(carpeta, fn), {})
+        if not isinstance(d, dict):
+            continue
+        edo = d.get("estado") or ""
+        for fila in d.get("segmentos") or []:
+            if not isinstance(fila, list) or len(fila) != len(campos):
+                continue
+            r = dict(zip(campos, fila))
+            idx = str(r.pop("c"))
+            r["edo"] = edo
+            info.setdefault(idx, []).append(r)
+    return info
+
+
+def publicar_lista_por_estado(carpeta, campos, info, estados_mx, nombres_mx, panel_na):
+    """Escribe <estado>.json e index.json de una sección guardada por celda. Regresa el total."""
+    por_estado = {}
+    for _idx, regs in info.items():
+        for r in regs:
+            est = normalizar_estado(r.get("edo", ""), estados_mx)
+            if est and est not in nombres_mx:
+                continue  # Waze lo da por de otro país (Texas, California…): no se incluye
+            if not est:
+                # sin ciudad: el estado sale de dónde cae en el mapa
+                if panel_na and not estados_mx.dentro_de_alguno(r["lon"], r["lat"]):
+                    continue
+                est = estados_mx.estado_de(r["lon"], r["lat"])
+            por_estado.setdefault(est, {})[r["id"]] = [
+                (_idx if c == "c" else r.get(c, "")) for c in campos]
+    os.makedirs(carpeta, exist_ok=True)
+    slugs = set()
+    lista = []
+    for est, segs in sorted(por_estado.items()):
+        slug = slugify(est)
+        slugs.add(slug)
+        save_json(os.path.join(carpeta, f"{slug}.json"),
+                  {"estado": est, "campos": campos, "segmentos": list(segs.values())},
+                  compact=True)
+        lista.append({"estado": est, "slug": slug, "total": len(segs)})
+    for fn in os.listdir(carpeta):
+        if fn.endswith(".json") and fn[:-5] != "index" and fn[:-5] not in slugs:
+            os.remove(os.path.join(carpeta, fn))
+    total = sum(e["total"] for e in lista)
+    save_json(os.path.join(carpeta, "index.json"), {
+        "actualizado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "total": total,
+        "estados": lista,
+        "tipos": {str(k): v for k, v in ROAD_TYPE_NAMES.items()},
+    }, compact=True)
+    return total
+
+
 def cargar_rojos():
     """Lee lo ya publicado en ROJOS_DIR y lo regresa por celda: idx -> [registros].
 
@@ -1945,10 +2107,50 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
                 "zona": zona_r,
             }
 
+    # sin límite de velocidad, con cámara de velocidad promedio y con
+    # restricciones vencidas: se revisan todas las vías que sí son de este servidor
+    if _restr == "TODO":
+        _segs_todos = []
+    elif _restr:
+        _segs_todos = [s for s in _segs_para_places
+                       if punto_medio(s)[0] is None
+                       or not en_area_restringida(_restr, *punto_medio(s))]
+    else:
+        _segs_todos = _segs_para_places
+    # "hoy" en hora del centro de México, para no dar por vencido lo que vence hoy
+    _hoy_mx = (datetime.now(timezone.utc) - timedelta(hours=6)).strftime("%Y-%m-%d")
+    for seg in _segs_todos:
+        if seg.get("id") is None:
+            continue
+        falta_l, sentidos_l = sin_limite(seg)
+        cam_l = camara_promedio(seg)
+        venc_l = restricciones_vencidas(seg, _hoy_mx) if seg.get("restrictions") else []
+        if not (falta_l or cam_l or venc_l):
+            continue
+        lon_l, lat_l = punto_medio(seg)
+        if lon_l is None:
+            continue
+        stl, ciudad_l, edo_l = _ciudad_estado(seg, streets, cities, states)
+        _base_l = {
+            "id": seg.get("id"), "lat": round(lat_l, 5), "lon": round(lon_l, 5),
+            "rt": seg.get("roadType"), "ciudad": ciudad_l, "edo": edo_l,
+            "nombre": nombre_de_calle(stl) or "",
+        }
+        if falta_l:
+            _sinvel_celda[seg.get("id")] = dict(_base_l, f=falta_l, s=sentidos_l)
+        if cam_l:
+            _vels = [str(v) for v in ((seg.get("fwdMaxSpeed") if cam_l & 1 else None),
+                                      (seg.get("revMaxSpeed") if cam_l & 2 else None)) if v]
+            _camaras_celda[seg.get("id")] = dict(
+                _base_l, d=cam_l, vel=" / ".join(dict.fromkeys(_vels)))
+        if venc_l:
+            _vencidas_celda[seg.get("id")] = dict(_base_l, n=len(venc_l), fin=max(venc_l))
+
     # último editor y fecha de edición de lo que entró a las listas de segmentos
     _seg_por_id = {s.get("id"): s for s in _segs_para_places}
     for _lista_e in (_candados_celda, _pases_celda, _velocidades_celda, _ancho_celda,
-                     _ortografia_celda, _rojos_celda):
+                     _ortografia_celda, _rojos_celda, _sinvel_celda, _camaras_celda,
+                     _vencidas_celda):
         for _reg_e in _lista_e.values():
             _seg_e = _seg_por_id.get(_reg_e.get("id"))
             if _seg_e is not None:
@@ -2291,6 +2493,7 @@ def main():
     global PASES_DIR, REQ_CANDADO_EXTRA, COMENTARIOS_DIR, PEDIR_COMENTARIOS
     global ORTOGRAFIA_DIR, REVISAR_ORTOGRAFIA, PALABRAS_MAL, VELOCIDADES_DIR
     global PLACES_DIR, PEDIR_PLACES, ANCHO_DIR, ROJOS_DIR, ZONA_SOLO_MX
+    global SINVEL_DIR, CAMARAS_DIR, VENCIDAS_DIR
     global FILTRAR_RESTRINGIDAS
     panel_na = args.panel == "na"
     # secciones que corren en los dos paneles
@@ -2318,6 +2521,9 @@ def main():
         VELOCIDADES_DIR = os.path.join(DATA_DIR, "velocidades")
         ANCHO_DIR = os.path.join(DATA_DIR, "ancho")
         ROJOS_DIR = os.path.join(DATA_DIR, "rojos")
+        SINVEL_DIR = os.path.join(DATA_DIR, "sinvel")
+        CAMARAS_DIR = os.path.join(DATA_DIR, "camaras")
+        VENCIDAS_DIR = os.path.join(DATA_DIR, "vencidas")
         PLACES_DIR = os.path.join(DATA_DIR, "places")
 
     cfg = load_json(CONFIG_PATH, {})
@@ -2463,6 +2669,9 @@ def main():
     places_info = estado.get("places", {})  # idx -> [places con problema]
     ancho_info = cargar_ancho()  # idx -> [autopistas y carreteras sin Road Width]
     rojos_info = cargar_rojos()  # idx -> [segmentos en rojo, sin confirmar]
+    sinvel_info = cargar_lista_publicada(SINVEL_DIR, CAMPOS_SINVEL)
+    camaras_info = cargar_lista_publicada(CAMARAS_DIR, CAMPOS_CAMARAS)
+    vencidas_info = cargar_lista_publicada(VENCIDAS_DIR, CAMPOS_VENCIDAS)
     cursor = estado.get("cursor", 0)
     ciclo = estado.get("ciclo", 1)
     if (estado.get("celda_grados") not in (None, celda)
@@ -2487,6 +2696,9 @@ def main():
         places_info = {}
         ancho_info = {}
         rojos_info = {}
+        sinvel_info = {}
+        camaras_info = {}
+        vencidas_info = {}
 
     if args.modo == "test":
         log("MODO PRUEBA: escaneando solo el centro de Guadalajara")
@@ -3070,6 +3282,12 @@ def main():
             "estados": lista_a,
             "tipos": {str(k): v for k, v in ROAD_TYPE_NAMES.items()},
         }, compact=True)
+        # sin límite de velocidad, cámaras de velocidad promedio y restricciones vencidas
+        for _carp_l, _campos_l, _info_l in ((SINVEL_DIR, CAMPOS_SINVEL, sinvel_info),
+                                            (CAMARAS_DIR, CAMPOS_CAMARAS, camaras_info),
+                                            (VENCIDAS_DIR, CAMPOS_VENCIDAS, vencidas_info)):
+            publicar_lista_por_estado(_carp_l, _campos_l, _info_l, estados_mx,
+                                      nombres_mx, panel_na)
         # segmentos en rojo (sin confirmar): reagrupar por estado. No traen
         # calle ni ciudad, así que el estado sale de dónde caen en el mapa.
         rojos_por_estado = {}
@@ -3302,6 +3520,7 @@ def main():
                 _velocidades_celda.clear()
                 _ancho_celda.clear()
                 _rojos_celda.clear()
+                _sinvel_celda.clear(); _camaras_celda.clear(); _vencidas_celda.clear()
                 _places_celda.clear()
                 _comentarios_celda.clear()
                 _ortografia_celda.clear()
@@ -3334,6 +3553,7 @@ def main():
                     _velocidades_celda.clear()
                     _ancho_celda.clear()
                     _rojos_celda.clear()
+                    _sinvel_celda.clear(); _camaras_celda.clear(); _vencidas_celda.clear()
                     _places_celda.clear()
                     _comentarios_celda.clear()
                     _ortografia_celda.clear()
@@ -3351,6 +3571,7 @@ def main():
                     _velocidades_celda.clear()
                     _ancho_celda.clear()
                     _rojos_celda.clear()
+                    _sinvel_celda.clear(); _camaras_celda.clear(); _vencidas_celda.clear()
                     _places_celda.clear()
                     _comentarios_celda.clear()
                     _ortografia_celda.clear()
@@ -3442,6 +3663,13 @@ def main():
                     rojos_info[str(idx)] = list(_rojos_celda.values())
                 else:
                     rojos_info.pop(str(idx), None)
+                for _col_l, _inf_l in ((_sinvel_celda, sinvel_info),
+                                       (_camaras_celda, camaras_info),
+                                       (_vencidas_celda, vencidas_info)):
+                    if _col_l:
+                        _inf_l[str(idx)] = list(_col_l.values())
+                    else:
+                        _inf_l.pop(str(idx), None)
                 if _places_celda:
                     _hoy_pl = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M")
                     _prev_pl = {p.get("id"): p.get("v", "")
@@ -3532,6 +3760,7 @@ def main():
                 _velocidades_celda.clear()
                 _ancho_celda.clear()
                 _rojos_celda.clear()
+                _sinvel_celda.clear(); _camaras_celda.clear(); _vencidas_celda.clear()
                 _places_celda.clear()
                 _comentarios_celda.clear()
                 _ortografia_celda.clear()
@@ -3575,6 +3804,7 @@ def main():
                     _velocidades_celda.clear()
                     _ancho_celda.clear()
                     _rojos_celda.clear()
+                    _sinvel_celda.clear(); _camaras_celda.clear(); _vencidas_celda.clear()
                     _places_celda.clear()
                     _comentarios_celda.clear()
                     _ortografia_celda.clear()
@@ -3594,6 +3824,7 @@ def main():
                     _velocidades_celda.clear()
                     _ancho_celda.clear()
                     _rojos_celda.clear()
+                    _sinvel_celda.clear(); _camaras_celda.clear(); _vencidas_celda.clear()
                     _places_celda.clear()
                     _comentarios_celda.clear()
                     _ortografia_celda.clear()
@@ -3685,6 +3916,13 @@ def main():
                     rojos_info[str(idx)] = list(_rojos_celda.values())
                 else:
                     rojos_info.pop(str(idx), None)
+                for _col_l, _inf_l in ((_sinvel_celda, sinvel_info),
+                                       (_camaras_celda, camaras_info),
+                                       (_vencidas_celda, vencidas_info)):
+                    if _col_l:
+                        _inf_l[str(idx)] = list(_col_l.values())
+                    else:
+                        _inf_l.pop(str(idx), None)
                 if _places_celda:
                     _hoy_pl = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M")
                     _prev_pl = {p.get("id"): p.get("v", "")
