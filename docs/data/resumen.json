@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-06T19:03:51+00:00",
+ "actualizado": "2026-12-06T19:44:50+00:00",
  "env": "row",
- "total": 108427,
+ "total": 108426,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -126,7 +126,7 @@
   {
    "estado": "Puebla",
    "slug": "puebla",
-   "total": 7359,
+   "total": 7358,
    "ciudades": 623
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 25.1,
+  "porcentaje_vuelta": 25.4,
   "modo": "completo"
  },
  "aviso": "",
