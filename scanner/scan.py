@@ -1579,14 +1579,15 @@ def publicar_lista_por_estado(carpeta, campos, info, estados_mx, nombres_mx, pan
 
 
 # "Recién editados con pendientes": hasta cuántos días atrás se mira, cuántos
-# se publican (ver aplicar_pendientes) y cómo se llama cada pendiente
+# se publican (ver aplicar_pendientes) y cómo se llama cada pendiente. "Sin Road
+# Width" no entra: son demasiados y tapaban lo demás (tiene su propia sección).
 VENTANA_RECIENTES_DIAS = 60
 MAX_RECIENTES = 5000
 MIN_RECIENTES = 300
 POR_TEMA_RECIENTES = 100
 TEMAS_RECIENTES = {
     "sn": "Sin nombre", "rojo": "En rojo", "sinvel": "Sin límite de velocidad",
-    "vel": "Velocidad mal puesta", "ancho": "Sin Road Width", "lk": "Bloqueo bajo",
+    "vel": "Velocidad mal puesta", "lk": "Bloqueo bajo",
     "orto": "Calle mal escrita", "venc": "Restricción vencida",
     "pl": "Place mal escrito", "sd": "Place sin dirección", "pt": "Debería ser área",
 }
@@ -3451,7 +3452,6 @@ def main():
                     _anota_rec("s", _r.get("id"), _est_r, _r, _tema_r,
                                _r.get("nombre"), _r.get("ciudad"))
         for _tema_r, _grupo_r, _campos_r in (
-                ("ancho", ancho_por_estado, CAMPOS_ANCHO),
                 ("rojo", rojos_por_estado, CAMPOS_ROJOS),
                 ("sinvel", _pub_l.get(SINVEL_DIR) or {}, CAMPOS_SINVEL),
                 ("venc", _pub_l.get(VENCIDAS_DIR) or {}, CAMPOS_VENCIDAS)):
