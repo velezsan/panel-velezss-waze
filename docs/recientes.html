@@ -142,12 +142,13 @@
       info=d;
       const orden=Object.keys(d.temas||{});
       todos=(d.lista||[]).map(f=>({k:f[0],id:f[1],lat:f[2],lon:f[3],ef:f[4],ed:f[5],estado:f[6],ciudad:f[7],nombre:f[8],rt:f[9],
-        temas:(f[10]||[]).slice().sort((a,b)=>orden.indexOf(a)-orden.indexOf(b))}));
+        temas:(f[10]||[]).filter(t=>t!=='ancho').sort((a,b)=>orden.indexOf(a)-orden.indexOf(b))})).filter(r=>r.temas.length);
       if(!todos.length){$('contenido').innerHTML='<div class="cargando">Aún no hay datos. Se llena con cada corrida del escáner.</div>';return;}
       const chip=$('resumen-chip');
       chip.style.display='inline-block';
       const act=d.actualizado?new Date(d.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
-      chip.textContent=`${fmt(d.semana)} editados en 7 días con pendientes · actualizado ${act}`;
+      const hace7=new Date(new Date(d.actualizado||Date.now()).getTime()-7*864e5).toISOString().slice(0,10);
+      chip.textContent=`${fmt(todos.filter(r=>r.ef>=hace7).length)} editados en 7 días con pendientes · actualizado ${act}`;
       opciones();
       filtrar();
     })
