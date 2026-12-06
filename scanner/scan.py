@@ -1538,7 +1538,10 @@ def cargar_lista_publicada(carpeta, campos):
 
 
 def publicar_lista_por_estado(carpeta, campos, info, estados_mx, nombres_mx, panel_na):
-    """Escribe <estado>.json e index.json de una sección guardada por celda. Regresa el total."""
+    """Escribe <estado>.json e index.json de una sección guardada por celda.
+
+    Regresa lo publicado: estado -> {id: fila}.
+    """
     por_estado = {}
     for _idx, regs in info.items():
         for r in regs:
@@ -1572,7 +1575,21 @@ def publicar_lista_por_estado(carpeta, campos, info, estados_mx, nombres_mx, pan
         "estados": lista,
         "tipos": {str(k): v for k, v in ROAD_TYPE_NAMES.items()},
     }, compact=True)
-    return total
+    return por_estado
+
+
+# "Recién editados con pendientes": hasta cuántos días atrás se mira, cuántos
+# se publican (ver aplicar_pendientes) y cómo se llama cada pendiente
+VENTANA_RECIENTES_DIAS = 60
+MAX_RECIENTES = 5000
+MIN_RECIENTES = 300
+POR_TEMA_RECIENTES = 100
+TEMAS_RECIENTES = {
+    "sn": "Sin nombre", "rojo": "En rojo", "sinvel": "Sin límite de velocidad",
+    "vel": "Velocidad mal puesta", "ancho": "Sin Road Width", "lk": "Bloqueo bajo",
+    "orto": "Calle mal escrita", "venc": "Restricción vencida",
+    "pl": "Place mal escrito", "sd": "Place sin dirección", "pt": "Debería ser área",
+}
 
 
 def cargar_rojos():
@@ -3283,11 +3300,12 @@ def main():
             "tipos": {str(k): v for k, v in ROAD_TYPE_NAMES.items()},
         }, compact=True)
         # sin límite de velocidad, cámaras de velocidad promedio y restricciones vencidas
+        _pub_l = {}  # carpeta -> lo publicado (sirve abajo para "recién editados")
         for _carp_l, _campos_l, _info_l in ((SINVEL_DIR, CAMPOS_SINVEL, sinvel_info),
                                             (CAMARAS_DIR, CAMPOS_CAMARAS, camaras_info),
                                             (VENCIDAS_DIR, CAMPOS_VENCIDAS, vencidas_info)):
-            publicar_lista_por_estado(_carp_l, _campos_l, _info_l, estados_mx,
-                                      nombres_mx, panel_na)
+            _pub_l[_carp_l] = publicar_lista_por_estado(_carp_l, _campos_l, _info_l,
+                                                        estados_mx, nombres_mx, panel_na)
         # segmentos en rojo (sin confirmar): reagrupar por estado. No traen
         # calle ni ciudad, así que el estado sale de dónde caen en el mapa.
         rojos_por_estado = {}
@@ -3394,6 +3412,88 @@ def main():
             "sin_dir": sum(e["sin_dir"] for e in lista_pl),
             "puntos": sum(e["puntos"] for e in lista_pl),
             "estados": lista_pl,
+        }, compact=True)
+        # Recién editados con pendientes: de todo lo que se acaba de publicar en
+        # las listas de problemas, los segmentos y places con la edición más
+        # reciente (un objeto que está en varias listas sale una sola vez, con
+        # todos sus pendientes). No cuentan las cuentas automáticas de Waze.
+        _ahora_rec = datetime.now(timezone.utc)
+        _corte_rec = (_ahora_rec - timedelta(days=VENTANA_RECIENTES_DIAS)).strftime("%Y-%m-%d")
+        _sem_rec = (_ahora_rec - timedelta(days=7)).strftime("%Y-%m-%d")
+        _tope_rec = (_ahora_rec + timedelta(days=1)).strftime("%Y-%m-%d")
+        _recientes = {}
+
+        def _anota_rec(clase, _id, est, r, tema, nombre="", ciudad=""):
+            ed, ef = r.get("ed") or "", r.get("ef") or ""
+            if (not ed or not ef or ef < _corte_rec or ef > _tope_rec or es_robot(ed)
+                    or _id is None or r.get("lat") is None or r.get("lon") is None):
+                return
+            e = _recientes.get((clase, str(_id)))
+            if e is None:
+                e = _recientes[(clase, str(_id))] = [
+                    clase, _id, r["lat"], r["lon"], ef, ed, est, "", "", r.get("rt"), []]
+            if tema not in e[10]:
+                e[10].append(tema)
+            if not e[7] and ciudad:
+                e[7] = ciudad
+            if not e[8] and nombre:
+                e[8] = nombre
+            if ef > e[4]:
+                e[4], e[5] = ef, ed
+
+        for _est_r, _m_r in almacen.items():
+            for _r in _m_r.values():
+                _anota_rec("s", _r.get("id"), _est_r, _r, "sn", "", _r.get("ciudad"))
+        for _tema_r, _grupo_r in (("lk", cand_por_estado), ("orto", orto_por_estado),
+                                  ("vel", vel_por_estado)):
+            for _est_r, _m_r in _grupo_r.items():
+                for _r in _m_r.values():
+                    _anota_rec("s", _r.get("id"), _est_r, _r, _tema_r,
+                               _r.get("nombre"), _r.get("ciudad"))
+        for _tema_r, _grupo_r, _campos_r in (
+                ("ancho", ancho_por_estado, CAMPOS_ANCHO),
+                ("rojo", rojos_por_estado, CAMPOS_ROJOS),
+                ("sinvel", _pub_l.get(SINVEL_DIR) or {}, CAMPOS_SINVEL),
+                ("venc", _pub_l.get(VENCIDAS_DIR) or {}, CAMPOS_VENCIDAS)):
+            for _est_r, _m_r in _grupo_r.items():
+                for _f in _m_r.values():
+                    _r = dict(zip(_campos_r, _f))
+                    _anota_rec("s", _r.get("id"), _est_r, _r, _tema_r, _r.get("nombre"),
+                               _r.get("ciudad") or _r.get("zona"))
+        for _est_r, _m_r in places_por_estado.items():
+            for _r in _m_r.values():
+                for _tema_r, _campo_r in (("pl", "sug"), ("sd", "sd"), ("pt", "pt")):
+                    if _r.get(_campo_r):
+                        _anota_rec("p", _r.get("id"), _est_r, _r, _tema_r,
+                                   _r.get("nom"), _r.get("ciudad"))
+        _lista_rec = sorted(_recientes.values(),
+                            key=lambda e: (e[4], len(e[10]), str(e[1])), reverse=True)
+        # se publican: los de la última semana (todos, hasta el tope), y de ahí
+        # para atrás lo necesario para que haya al menos MIN_RECIENTES en total
+        # y POR_TEMA_RECIENTES de cada pendiente
+        _ya_rec = set()
+        _pub_rec = []
+        _por_tema_rec = {}
+        for _n_rec, e in enumerate(_lista_rec):
+            _entra = (_n_rec < MIN_RECIENTES
+                      or (e[4] >= _sem_rec and len(_pub_rec) < MAX_RECIENTES))
+            for _t in e[10]:
+                if _por_tema_rec.get(_t, 0) < POR_TEMA_RECIENTES:
+                    _por_tema_rec[_t] = _por_tema_rec.get(_t, 0) + 1
+                    _entra = True
+            if _entra and id(e) not in _ya_rec:
+                _ya_rec.add(id(e))
+                _pub_rec.append(e)
+        save_json(os.path.join(DATA_DIR, "recientes.json"), {
+            "actualizado": _ahora_rec.isoformat(timespec="seconds"),
+            "dias": VENTANA_RECIENTES_DIAS,
+            "total": len(_lista_rec),
+            "semana": sum(1 for e in _lista_rec if e[4] >= _sem_rec),
+            "campos": ["k", "id", "lat", "lon", "ef", "ed", "estado", "ciudad", "nombre",
+                       "rt", "temas"],
+            "temas": TEMAS_RECIENTES,
+            "tipos": {str(k): v for k, v in ROAD_TYPE_NAMES.items()},
+            "lista": _pub_rec,
         }, compact=True)
         # resumen de las mayúsculas que la corrección aplastaría, con ejemplos:
         # es lo que Santiago revisa una por una para curar la lista de siglas
