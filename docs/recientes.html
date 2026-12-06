@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recién editados · velezss ROW</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1d2639; --line:#2a3550;
+    --text:#e8ecf4; --muted:#93a0b8; --accent:#4da3ff; --accent2:#7fd18c; --warn:#ffb454;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.45}
+  header{padding:24px 20px 8px;max-width:1100px;margin:0 auto}
+  h1{margin:0 0 4px;font-size:1.3rem;font-weight:700}
+  .sub{color:var(--muted);font-size:.92rem;margin:0}
+  .sub a{color:var(--accent);text-decoration:none}
+  main{max-width:1100px;margin:0 auto;padding:14px 20px 60px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;align-items:center}
+  select{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+         border-radius:8px;padding:8px 10px;font-size:.92rem;min-width:150px}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
+        border-radius:12px;overflow:hidden;font-size:.92rem}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:none}
+  a.wme{display:inline-block;background:var(--accent);color:#08131f;font-weight:600;
+        padding:5px 11px;border-radius:7px;text-decoration:none;font-size:.85rem;white-space:nowrap}
+  a.wme:hover{filter:brightness(1.1)}
+  tr.visitado td{opacity:.45}
+  a.wme.hecho{background:var(--accent2)}
+  .quitar{color:var(--muted);cursor:pointer;margin-left:7px;font-size:.85rem}
+  .quitar:hover{color:var(--text)}
+  .chip{display:inline-block;background:#243049;border-radius:6px;padding:2px 8px;font-size:.8rem;color:var(--muted)}
+  .chip.nuevo{background:#1e3a24;color:#7fd18c}
+  .lk{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lk b{color:var(--warn)}
+  .lk span{color:var(--accent2)}
+  .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:16px 0}
+  .pager button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+        border-radius:8px;padding:7px 14px;cursor:pointer;font-size:.9rem}
+  .pager button:disabled{opacity:.4;cursor:default}
+  .pager input{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;
+        padding:7px 6px;width:64px;font-size:.9rem;text-align:center}
+  .pager #pg-total{color:var(--muted);font-size:.9rem}
+  .cargando{color:var(--muted);padding:40px;text-align:center}
+  .nota{color:var(--muted);font-size:.85rem;margin-top:12px}
+  .temas{display:flex;flex-wrap:wrap;gap:5px}
+  .chip.tema{background:#3a2c18;color:var(--warn)}
+</style>
+<link rel="stylesheet" href="estilo.css">
+<script src="barra.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>🕒 Recién editados con pendientes</h1>
+  <p class="sub">Segmentos y places con la edición más reciente que siguen en alguna lista del panel ·
+    <a href="index.html">← Volver al panel</a></p>
+</header>
+<main>
+  <div class="controls">
+    <select id="sel-tema"><option value="">Todos los pendientes</option></select>
+    <select id="sel-editor"><option value="">Todos los editores</option></select>
+    <select id="sel-clase">
+      <option value="">Segmentos y places</option>
+      <option value="s">Solo segmentos</option>
+      <option value="p">Solo places</option>
+    </select>
+    <span class="chip" id="resumen-chip" style="display:none"></span>
+  </div>
+  <div id="contenido"><div class="cargando">Cargando datos…</div></div>
+  <div class="pager" id="pager" style="display:none"><button id="mas"></button></div>
+</main>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const fmt=n=>Number(n||0).toLocaleString('es-MX');
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const PASO=100;
+  let info=null, todos=[], filas=[], visibles=PASO;
+
+  let visitados=new Set();
+  try{visitados=new Set(JSON.parse(localStorage.getItem('svs_visitados_recientes')||'[]'));}catch(e){}
+  function guardar(){try{localStorage.setItem('svs_visitados_recientes',JSON.stringify([...visitados]));}catch(e){}}
+
+  const enlace=r=>`https://www.waze.com/editor?env=row&lat=${r.lat}&lon=${r.lon}`+(r.k==='p'?`&zoomLevel=18&venues=${r.id}`:`&zoomLevel=17&segments=${r.id}`);
+  const tipoTxt=r=>r.k==='p'?'Place':((info.tipos&&info.tipos[String(r.rt)])||'Segmento');
+  const temaTxt=t=>(info.temas&&info.temas[t])||t;
+
+  function opciones(){
+    const orden=Object.keys(info.temas||{});
+    const porTema={}, porEd={};
+    todos.forEach(r=>{r.temas.forEach(t=>{porTema[t]=(porTema[t]||0)+1;});porEd[r.ed]=(porEd[r.ed]||0)+1;});
+    $('sel-tema').innerHTML='<option value="">Todos los pendientes</option>'+orden.filter(t=>porTema[t]).map(t=>`<option value="${esc(t)}">${esc(temaTxt(t))}</option>`).join('');
+    $('sel-editor').innerHTML='<option value="">Todos los editores</option>'+Object.keys(porEd).sort((a,b)=>porEd[b]-porEd[a]||a.localeCompare(b,'es')).map(e=>`<option value="${esc(e)}">${esc(e)} (${fmt(porEd[e])})</option>`).join('');
+  }
+
+  function filtrar(){
+    const t=$('sel-tema').value, e=$('sel-editor').value, k=$('sel-clase').value;
+    filas=todos.filter(r=>(!t||r.temas.includes(t))&&(!e||r.ed===e)&&(!k||r.k===k));
+    visibles=PASO;
+    pintar();
+  }
+
+  function pintar(){
+    let html='<table><thead><tr><th>Tipo</th><th>Nombre</th><th>Lugar</th><th>Pendientes</th><th>Última edición</th><th></th></tr></thead><tbody>';
+    if(!filas.length)html+='<tr><td colspan="6" class="cargando">No hay nada con esos filtros. 🎉</td></tr>';
+    filas.slice(0,visibles).forEach(r=>{
+      const llave=r.k+r.id, vis=visitados.has(llave);
+      html+=`<tr${vis?' class="visitado"':''}><td><span class="chip">${esc(tipoTxt(r))}</span></td>
+        <td>${r.nombre?esc(r.nombre):'<span class="chip">sin nombre</span>'}</td>
+        <td>${r.ciudad?esc(r.ciudad)+' ':''}<span class="chip">${esc(r.estado)}</span></td>
+        <td><span class="temas">${r.temas.map(t=>`<span class="chip tema">${esc(temaTxt(t))}</span>`).join('')}</span></td>
+        <td>${window.ultEd?ultEd(r):esc(r.ed)}</td>
+        <td><a class="wme${vis?' hecho':''}" data-id="${esc(llave)}" target="wme" href="${enlace(r)}">${vis?'✓ Abierto':'Abrir en WME'}</a>${vis?`<span class="quitar" data-quitar="${esc(llave)}" title="Desmarcar">✕</span>`:''}</td></tr>`;
+    });
+    html+='</tbody></table>';
+    $('contenido').innerHTML=html;
+    const faltan=filas.length-Math.min(visibles,filas.length);
+    $('pager').style.display=faltan>0?'flex':'none';
+    $('mas').textContent=`Mostrar ${fmt(Math.min(PASO,faltan))} más (quedan ${fmt(faltan)})`;
+  }
+
+  $('contenido').addEventListener('click',e=>{
+    const q=e.target.closest('.quitar');
+    if(q){visitados.delete(q.dataset.quitar);guardar();pintar();return;}
+    marcarVisto(e);
+  });
+  function marcarVisto(e){
+    const a=e.target.closest('a.wme');
+    if(a&&a.dataset.id){visitados.add(a.dataset.id);guardar();setTimeout(pintar,150);}
+  }
+  $('contenido').addEventListener('contextmenu',marcarVisto);
+  $('contenido').addEventListener('auxclick',marcarVisto);
+  $('mas').addEventListener('click',()=>{visibles+=PASO;pintar();});
+  ['sel-tema','sel-editor','sel-clase'].forEach(id=>$(id).addEventListener('change',filtrar));
+
+  fetch('data/recientes.json',{cache:'no-store'})
+    .then(r=>{if(!r.ok)throw 0;return r.json();})
+    .then(d=>{
+      info=d;
+      const orden=Object.keys(d.temas||{});
+      todos=(d.lista||[]).map(f=>({k:f[0],id:f[1],lat:f[2],lon:f[3],ef:f[4],ed:f[5],estado:f[6],ciudad:f[7],nombre:f[8],rt:f[9],
+        temas:(f[10]||[]).slice().sort((a,b)=>orden.indexOf(a)-orden.indexOf(b))}));
+      if(!todos.length){$('contenido').innerHTML='<div class="cargando">Aún no hay datos. Se llena con cada corrida del escáner.</div>';return;}
+      const chip=$('resumen-chip');
+      chip.style.display='inline-block';
+      const act=d.actualizado?new Date(d.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
+      chip.textContent=`${fmt(d.semana)} editados en 7 días con pendientes · actualizado ${act}`;
+      opciones();
+      filtrar();
+    })
+    .catch(()=>{
+      $('contenido').innerHTML='<div class="cargando">Los datos se generan con las corridas del escáner. Si esta sección es nueva, estará disponible después de la próxima corrida.</div>';
+    });
+})();
+</script>
+</body>
+</html>
