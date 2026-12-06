@@ -123,6 +123,11 @@
         <div class="d">Quién editó más segmentos y places en 60 días, con filtro de Local Champs.</div>
         <div class="dato"><span class="num" id="ch-total">—</span><span class="n" id="n-champs"></span></div>
       </a>
+      <a class="seccion" href="recientes.html">
+        <div class="cab"><div class="ico" aria-hidden="true">🕒</div><div class="t">Recién editados con pendientes</div></div>
+        <div class="d">Lo último que se editó y quedó sin nombre, sin límite, mal escrito o con otro pendiente.</div>
+        <div class="dato"><span class="num" id="rc-total">—</span><span class="n" id="n-recientes"></span></div>
+      </a>
     </div>
   </section>
 </main>
@@ -160,6 +165,8 @@
   lista('velocidades/index.json','v-total','n-velocidades','segmentos');
   lista('ancho/index.json','a-total','n-ancho','segmentos');
   lista('rojos/index.json','r-total','n-rojos','segmentos');
+  json(D+'recientes.json').then(function(d){pon('rc-total',fmt(d.semana));pon('n-recientes','editados en 7 días');})
+    .catch(function(){pon('rc-total','—');pon('n-recientes','sin datos todavía');});
   lista('sinvel/index.json','sv-total','n-sinvel','segmentos');
   lista('camaras/index.json','cm-total','n-camaras','segmentos');
   lista('vencidas/index.json','rv-total','n-vencidas','segmentos');
