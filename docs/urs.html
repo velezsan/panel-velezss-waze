@@ -3,53 +3,155 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
 <title>URs abiertos · velezss ROW</title>
 <style>
   :root{
     --bg:#0f1420; --panel:#171e2e; --panel2:#1d2639; --line:#2a3550;
-    --text:#e8ecf4; --muted:#93a0b8; --accent:#4da3ff; --accent2:#7fd18c; --warn:#ffb454; --rojo:#ff7b7b;
+    --text:#e8ecf4; --muted:#93a0b8; --accent:#4da3ff; --accent2:#7fd18c; --warn:#ffb454;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
        background:var(--bg);color:var(--text);line-height:1.45}
-  header{padding:24px 20px 8px;max-width:1150px;margin:0 auto}
-  h1{margin:0 0 4px;font-size:1.3rem;font-weight:700}
-  .sub{color:var(--muted);font-size:.92rem;margin:0}
-  .sub a{color:var(--accent);text-decoration:none}
-  main{max-width:1150px;margin:0 auto;padding:14px 20px 60px}
-  .controls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;align-items:center}
-  select{background:var(--panel2);color:var(--text);border:1px solid var(--line);
-         border-radius:8px;padding:8px 10px;font-size:.92rem;min-width:150px;max-width:260px}
-  input[type=search]{background:var(--panel2);color:var(--text);border:1px solid var(--line);
-         border-radius:8px;padding:8px 10px;font-size:.92rem;min-width:200px}
+  a{color:var(--accent)}
+  /* ---- encabezado ---- */
+  body.candado header.hero{max-width:1100px;margin:0 auto;padding:40px 20px 6px;display:grid;
+    grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:center}
+  body.candado h1{font-size:clamp(1.7rem,3.4vw,2.35rem);line-height:1.08;letter-spacing:-.03em;margin:0 0 10px;font-weight:800}
+  body.candado .hero .sub{color:var(--muted);font-size:1rem;margin:0;max-width:52ch}
+  body.candado .hero .sub a{text-decoration:none;font-weight:600;white-space:nowrap}
+  .cobertura{display:flex;align-items:center;gap:18px;background:linear-gradient(160deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:18px;padding:16px 18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -18px rgba(0,0,0,.8)}
+  .anillo-caja{position:relative;flex:none;width:112px;height:112px}
+  .anillo{width:112px;height:112px;transform:rotate(-90deg)}
+  .anillo circle{fill:none;stroke-width:11}
+  .anillo .fondo{stroke:#0e1422}
+  .anillo-caja .centro{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 16px}
+  .anillo-caja .centro b{font-size:1.3rem;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .anillo-caja .centro span{color:var(--muted);font-size:.64rem;line-height:1.15;margin-top:4px}
+  .cob-datos{flex:1;min-width:0}
+  .cob-datos .l{color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cob-datos .fila{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding:3px 0;color:var(--muted)}
+  .cob-datos .fila b{color:var(--text);font-variant-numeric:tabular-nums}
+  .cob-datos .pie{color:var(--muted);font-size:.78rem;margin-top:8px;padding-top:8px;border-top:1px solid rgba(42,53,80,.8)}
+  .cob-datos .pie b{color:var(--text);font-weight:600}
+  body.candado main{max-width:1100px;margin:0 auto;padding:4px 20px 90px}
+  body.candado .bloque{margin-top:30px}
+  /* ---- tipo de vía: fichas que filtran ---- */
+  .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+  .tile{display:flex;align-items:center;gap:11px;padding:13px 12px;border-radius:16px;cursor:pointer;text-align:left;
+    color:var(--text);font:inherit;background:linear-gradient(165deg,var(--panel2) 0%,var(--panel) 55%);
+    border:1px solid var(--line);--tono:#c3cde0;--suave:rgba(147,160,184,.14);
+    transition:transform .16s,border-color .16s,box-shadow .16s,background .16s;min-width:0}
+  .tile:hover{transform:translateY(-2px);border-color:var(--tono)}
+  .tile .ico,.g-ico{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:.82rem;
+    font-weight:800;letter-spacing:-.01em;color:var(--tono);background:var(--suave);border:1px solid rgba(255,255,255,.05)}
+  .tile .ico.e{font-size:1.1rem}
+  .tile .tx{min-width:0}
+  .tile b{display:block;font-size:1.3rem;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:var(--tono);font-variant-numeric:tabular-nums}
+  .tile .tx span{display:block;color:var(--muted);font-size:.78rem;line-height:1.25;margin-top:2px}
+  /* un color por tipo de vía, el mismo en toda la página */
+  .tile.t3,.t3{--tono:#b693ff;--suave:rgba(182,147,255,.15)}
+  .tile.t6,.t6{--tono:#ffb454;--suave:rgba(255,180,84,.15)}
+  .tile.t7,.t7{--tono:#f0d264;--suave:rgba(240,210,100,.14)}
+  .tile.t4,.t4{--tono:#9fb0cc;--suave:rgba(159,176,204,.15)}
+  .tile.t2,.t2{--tono:#4da3ff;--suave:rgba(77,163,255,.14)}
+  .tile.on{border-color:var(--tono);background:linear-gradient(165deg,var(--suave),var(--panel) 70%);
+    box-shadow:0 0 0 1px var(--suave),0 14px 30px -20px rgba(0,0,0,.9)}
+  .tile.on .tx span{color:var(--text)}
+  /* ---- estados ---- */
+  .estados{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .edo{display:flex;flex-direction:column;gap:8px;padding:11px 14px 12px;border-radius:14px;cursor:pointer;text-align:left;
+    color:var(--text);font:inherit;background:var(--panel);border:1px solid var(--line);min-width:0;
+    transition:transform .16s,border-color .16s,background .16s}
+  .edo:hover{transform:translateY(-2px);border-color:var(--accent2)}
+  .edo .cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .edo .nom{font-weight:650;font-size:.94rem;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .edo .n{color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums}
+  .edo .barra{height:5px;border-radius:99px;background:#0e1422;border:1px solid rgba(42,53,80,.8);overflow:hidden}
+  .edo .barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4f9e5f,#7fd18c);
+    transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .edo.todo .nom{color:var(--accent2)}
+  .edo.cero{opacity:.45}
+  .edo.on{border-color:var(--accent2);background:rgba(127,209,140,.09)}
+  .edo.on .n{color:var(--text)}
+  .estados.plegado{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .estados.plegado .edo{flex:0 1 270px}
+  .cambiar{background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 14px;
+    font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;transition:border-color .15s,color .15s}
+  .cambiar:hover{border-color:var(--accent2);color:var(--accent2)}
+  /* ---- barra de filtros ---- */
+  .filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border-radius:16px;
+    background:rgba(23,30,46,.72);border:1px solid var(--line)}
+  .filtros select{background-color:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+    padding:0 34px 0 12px;font-size:.92rem;min-width:150px;flex:0 1 auto;max-width:100%}
+  .filtros input[type=search]{background-color:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+    padding:8px 10px;font-size:.92rem;flex:1 1 180px;min-width:150px}
+  .vista{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel2);margin-left:auto;flex:none}
+  .vista button{background:none;border:0;color:var(--muted);font:inherit;font-size:.88rem;font-weight:600;
+      padding:9px 14px;cursor:pointer;transition:color .15s,background .15s}
+  .vista button:hover{color:var(--text)}
+  .vista button.on{background:var(--accent);color:#06121f}
+  .resumen{color:var(--muted);font-size:.86rem;margin:12px 2px 14px}
+  .resumen b{color:var(--text);font-weight:600}
+  /* ---- tarjetas por vía ---- */
+  .grupos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .grupo{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;overflow:hidden;
+    padding:16px 18px 14px 20px;border-radius:16px;border:1px solid var(--line);
+    background:linear-gradient(165deg,var(--panel2) 0%,var(--panel) 55%);
+    box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -18px rgba(0,0,0,.8);
+    transition:border-color .16s,opacity .16s}
+  .grupo::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tono)}
+  .grupo:hover{border-color:#3b4b72}
+  .grupo.abierto{grid-column:1/-1}
+  .grupo.visto:not(.abierto){opacity:.55}
+  .g-cab{display:flex;align-items:flex-start;gap:12px}
+  .g-nom{flex:1;min-width:0}
+  .g-tit{font-weight:700;font-size:1.02rem;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .g-tit small{color:var(--muted);font-weight:500;font-size:.78rem;margin-left:6px;white-space:nowrap}
+  .g-sub{color:var(--muted);font-size:.84rem;margin-top:3px;line-height:1.4}
+  .g-sub .et{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--tono);margin-right:6px}
+  .g-frac{flex:none;text-align:right;line-height:1}
+  .g-frac b{font-size:1.55rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .g-frac span{display:block;color:var(--muted);font-size:.7rem;margin-top:4px}
+  /* candado: los niveles que ya tiene (naranja) y los que le faltan (verde punteado) */
+  .lk{display:inline-flex;align-items:center;gap:9px;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+  .lk .esc{display:inline-flex;gap:3px}
+  .lk .esc i{width:13px;height:13px;border-radius:4px;border:1.5px solid #33415f}
+  .lk .esc i.a{background:var(--warn);border-color:var(--warn)}
+  .lk .esc i.f{border-color:var(--accent2);border-style:dashed;background:rgba(127,209,140,.12)}
+  .lk b{color:var(--warn)}
+  .lk em{font-style:normal;color:var(--muted);font-weight:500}
+  .lk span.req{color:var(--accent2)}
+  .g-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:12px;border-top:1px solid rgba(42,53,80,.8)}
+  .g-acc .lk{margin-right:auto;padding-right:8px}
+  .ver{background:none;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:6px 11px;
+       font:inherit;font-size:.84rem;cursor:pointer;transition:border-color .15s,color .15s}
+  .ver:hover{border-color:var(--accent);color:var(--accent)}
+  .g-segs,.t-scroll{overflow-x:auto}
+  .g-segs table{font-size:.88rem;background:rgba(15,20,32,.55);box-shadow:none}
+  /* ---- tabla y piezas comunes ---- */
   table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
         border-radius:12px;overflow:hidden;font-size:.92rem}
-  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
-  th{background:var(--panel2);color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{background:var(--panel2);color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
   tr:last-child td{border-bottom:none}
   a.wme{display:inline-block;background:var(--accent);color:#08131f;font-weight:600;
         padding:5px 11px;border-radius:7px;text-decoration:none;font-size:.85rem;white-space:nowrap}
   a.wme:hover{filter:brightness(1.1)}
   tr.visitado td{opacity:.45}
   a.wme.hecho{background:var(--accent2)}
-  .quitar{color:var(--muted);cursor:pointer;margin-left:7px;font-size:.85rem}
+  .quitar{color:var(--muted);cursor:pointer;margin-left:2px;font-size:.85rem;padding:4px}
   .quitar:hover{color:var(--text)}
   .chip{display:inline-block;background:#243049;border-radius:6px;padding:2px 8px;font-size:.8rem;color:var(--muted)}
-  .chip.viejo{background:#3a1c1c;color:#ff9f9f}
   .chip.nuevo{background:#1e3a24;color:#7fd18c}
-  .chip.solo{background:#3a2c14;color:#ffd9a0}
-  .quien{color:var(--accent2);cursor:pointer;text-decoration:underline dotted}
-  .ciudad{color:var(--muted);font-size:.85rem}
-  .desc{color:var(--muted);font-size:.85rem;margin-top:3px;font-style:italic}
-  .vistas{display:flex;gap:8px;margin:14px 0 2px}
-  .vistas button{background:var(--panel2);color:var(--muted);border:1px solid var(--line);
-        border-radius:8px;padding:8px 14px;cursor:pointer;font-size:.92rem}
-  .vistas button.on{background:var(--accent);color:#08131f;font-weight:600;border-color:var(--accent)}
-  .tarjetas{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 2px}
-  .tar{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
-  .tar b{display:block;font-size:1.25rem;line-height:1.2}
-  .tar span{color:var(--muted);font-size:.8rem}
-  .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:16px 0}
+  .tipo{color:var(--tono);font-size:.8rem;font-weight:600;margin-top:2px}
+  .ciudad{color:var(--muted);font-size:.85rem;margin-top:2px}
+  .acc{white-space:nowrap;text-align:right}
+  .pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:16px 0}
   .pager button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
         border-radius:8px;padding:7px 14px;cursor:pointer;font-size:.9rem}
   .pager button:disabled{opacity:.4;cursor:default}
@@ -57,80 +159,141 @@
         padding:7px 6px;width:64px;font-size:.9rem;text-align:center}
   .pager #pg-total{color:var(--muted);font-size:.9rem}
   .cargando{color:var(--muted);padding:40px;text-align:center}
-  .nota{color:var(--muted);font-size:.85rem;margin-top:12px}
-  @media (max-width:760px){ th:nth-child(4),td:nth-child(4),th:nth-child(6),td:nth-child(6){display:none} }
+  .vacio{border:1px dashed var(--line);border-radius:16px;color:var(--muted);padding:44px 20px;text-align:center}
+  @media (max-width:1000px){
+    .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:900px){
+    body.candado header.hero{grid-template-columns:1fr;padding-top:28px;gap:18px}
+    .estados{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grupos{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    body.candado header.hero,body.candado main{padding-left:14px;padding-right:14px}
+    .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .estados{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .estados.plegado .edo{flex:1 1 100%}
+    .filtros select{flex:1 1 140px;min-width:0}
+    .vista{margin-left:0;width:100%}
+    .vista button{flex:1}
+    .o-m,td .lk .esc{display:none}
+    th,td{padding:9px 8px}
+    .cobertura{gap:14px}
+  }
+  /* ---- URs y PURs: colores de las fichas y piezas de la tabla ---- */
+  .tile.c-nar,.c-nar{--tono:#ffb454;--suave:rgba(255,180,84,.15)}
+  .tile.c-ver,.c-ver{--tono:#7fd18c;--suave:rgba(127,209,140,.15)}
+  .tile.c-ama,.c-ama{--tono:#f0d264;--suave:rgba(240,210,100,.14)}
+  .tile.c-azu,.c-azu{--tono:#4da3ff;--suave:rgba(77,163,255,.14)}
+  .tile.c-mor,.c-mor{--tono:#b693ff;--suave:rgba(182,147,255,.15)}
+  .tile.c-roj,.c-roj{--tono:#ff8a8a;--suave:rgba(255,138,138,.14)}
+  .tile .ico.e{font-size:1.15rem}
+  .cob-datos .fila i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;background:var(--tono)}
+  .chip.viejo{background:#3a1c1c;color:#ff9f9f}
+  .chip.solo{background:#3a2c14;color:#ffd9a0}
+  .et{display:inline-block;font-size:.8rem;font-weight:700;color:var(--tono);background:var(--suave);border-radius:7px;padding:3px 9px;white-space:nowrap}
+  .quien{color:var(--accent2);cursor:pointer;text-decoration:underline dotted}
+  .desc{color:var(--muted);font-size:.85rem;margin-top:3px;font-style:italic;max-width:46ch}
+  .t-scroll table{min-width:640px}
+  td.nw{white-space:nowrap}
 </style>
 <link rel="stylesheet" href="estilo.css">
 <script src="barra.js" defer></script>
 </head>
-<body>
-<header>
-  <h1>🚧 URs abiertos</h1>
-  <p class="sub">Solicitudes de actualización de todo México, tomadas del editor ·
-    <a href="index.html">← Volver al panel</a> ·
-    <a href="comentarios.html">Comentarios →</a></p>
+<body class="candado">
+<header class="hero">
+  <div>
+    <div class="eyebrow">Servidor ROW · México</div>
+    <h1>URs abiertos</h1>
+    <p class="sub">Solicitudes de actualización de los conductores en todo México, tomadas del editor.
+      <a href="index.html">← Volver al panel</a></p>
+  </div>
+  <div class="cobertura">
+    <div class="anillo-caja">
+      <svg class="anillo" viewBox="0 0 120 120" role="img" aria-label="Contestados y sin contestar">
+        <circle class="fondo" cx="60" cy="60" r="50"/><g id="anillo-arcos"></g>
+      </svg>
+      <div class="centro"><b id="cob-total">—</b><span>URs abiertos</span></div>
+    </div>
+    <div class="cob-datos">
+      <div class="l" id="cob-titulo">Todo México</div>
+      <div class="fila c-nar"><span><i></i>Sin contestar</span><b id="cob-sin">—</b></div>
+      <div class="fila c-ver"><span><i></i>Ya contestados</span><b id="cob-con">—</b></div>
+      <div class="fila"><span>Por cerrarse (+28 días)</span><b id="cob-viejos">—</b></div>
+      <div class="pie">Leído del editor <b id="cob-fecha">—</b></div>
+    </div>
+  </div>
 </header>
 <main>
-  <div class="vistas">
-    <button id="v-abiertos" class="on">URs abiertos</button>
-    <button id="v-champs">Reportes de los champs</button>
-  </div>
-  <div class="tarjetas" id="tarjetas"></div>
-  <div class="controls">
-    <select id="sel-estado"><option value="">Todos los estados</option></select>
-    <select id="sel-tipo"><option value="">Todos los tipos</option></select>
-    <select id="sel-edad">
-      <option value="">Cualquier antigüedad</option>
-      <option value="0">Reportados hoy</option>
-      <option value="7">De más de 7 días</option>
-      <option value="14">De más de 14 días</option>
-      <option value="21">De más de 21 días</option>
-      <option value="28">De más de 28 días (se cierran solos)</option>
-    </select>
-    <select id="sel-quien"><option value="">Quien reportó: todos</option></select>
-    <select id="sel-ed">
-      <option value="">Con y sin editor</option>
-      <option value="no">Nadie los ha contestado</option>
-      <option value="si">Ya los contestó alguien</option>
-    </select>
-    <select id="sel-orden">
-      <option value="">Orden: los más viejos primero</option>
-      <option value="nuevo">Orden: los más nuevos primero</option>
-      <option value="act">Orden: última actividad</option>
-    </select>
-    <input type="search" id="buscar" placeholder="Buscar id, ciudad, quien reportó…">
-  </div>
-  <div id="contenido"><div class="cargando">Cargando URs…</div></div>
-  <div class="pager" id="pager" style="display:none">
-    <button id="pg-first" title="Primera página">«</button>
-    <button id="pg-prev">← Anterior</button>
-    <span id="pg-info"></span>
-    <input type="number" id="pg-num" min="1" value="1" title="Escribe la página y presiona Enter">
-    <span id="pg-total"></span>
-    <button id="pg-next">Siguiente →</button>
-    <button id="pg-last" title="Última página">»</button>
-  </div>
+  <section class="bloque">
+    <h2>Qué ver</h2>
+    <div class="tiles" id="tarjetas"></div>
+  </section>
+  <section class="bloque verde">
+    <h2>Estado</h2>
+    <div class="estados" id="estados"><div class="vacio" style="grid-column:1/-1">Cargando…</div></div>
+  </section>
+  <section class="bloque naranja" id="sec-lista">
+    <h2>URs</h2>
+    <div class="filtros" id="controles">
+      <select id="sel-tipo" aria-label="Tipo"><option value="">Todos los tipos</option></select>
+      <select id="sel-edad" aria-label="Antigüedad">
+        <option value="">Cualquier antigüedad</option>
+        <option value="0">Reportados hoy</option>
+        <option value="7">De más de 7 días</option>
+        <option value="14">De más de 14 días</option>
+        <option value="21">De más de 21 días</option>
+        <option value="28">De más de 28 días</option>
+      </select>
+      <select id="sel-quien" aria-label="Quién reportó"><option value="">Quien reportó: todos</option></select>
+      <select id="sel-orden" aria-label="Orden">
+        <option value="">Orden: los más viejos primero</option>
+        <option value="nuevo">Orden: los más nuevos primero</option>
+        <option value="act">Orden: última actividad</option>
+      </select>
+      <input type="search" id="buscar" placeholder="Buscar id, ciudad, quien reportó…">
+    </div>
+    <div class="resumen" id="resumen-chip"></div>
+    <div id="contenido"><div class="cargando">Cargando URs…</div></div>
+    <div class="pager" id="pager" style="display:none">
+      <button id="pg-first" title="Primera página">«</button>
+      <button id="pg-prev">← Anterior</button>
+      <span id="pg-info"></span>
+      <input type="number" id="pg-num" min="1" value="1" title="Escribe la página y presiona Enter">
+      <span id="pg-total"></span>
+      <button id="pg-next">Siguiente →</button>
+      <button id="pg-last" title="Última página">»</button>
+    </div>
+  </section>
 </main>
 <script>
 (function(){
+  const ENV='row', LLAVE='svs_visitados_urs', TODO='Todo México';
   const $=id=>document.getElementById(id);
-  const fmt=n=>n.toLocaleString('es-MX');
+  const fmt=n=>Number(n||0).toLocaleString('es-MX');
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const DIA=86400000;
+  const DIA=86400000, POR=100;
   // columnas: 0 id, 1 lon, 2 lat, 3 tipo, 4 reportado, 5 actualizado,
   //           6 iEditor, 7 iReportero, 8 iEstado, 9 iCiudad, 10 descripción
-  //           (en la vista de champs, 11 = 1 si sigue abierto)
-  let D=null, lista=[], pagina=0, porPagina=100, vista='abiertos';
-  const datos=()=>vista==='champs'?(D.champs||[]):D.urs;
+  //           (en los reportes de los champs, 11 = 1 si sigue abierto)
+  let D=null, vista='', edoSel='__todos', verEstados=false, lista=[], pagina=0;
+  // las fichas de arriba: qué se ve, con su color
+  const VISTAS=[['','🚧','','Todos los abiertos'],['sin','!','c-nar','Sin contestar'],['con','✓','c-ver','Ya contestados'],
+                ['viejos','14+','c-ama','De más de 14 días'],['desc','“ ”','c-azu','Con descripción'],['champs','★','c-mor','Reportes de los champs']];
 
   let visitados=new Set();
-  try{visitados=new Set(JSON.parse(localStorage.getItem('svs_visitados_urs')||'[]'));}catch(e){}
-  function guardar(){try{localStorage.setItem('svs_visitados_urs',JSON.stringify([...visitados]));}catch(e){}}
+  try{visitados=new Set(JSON.parse(localStorage.getItem(LLAVE)||'[]'));}catch(e){}
+  function guardar(){try{localStorage.setItem(LLAVE,JSON.stringify([...visitados]));}catch(e){}}
 
-  const permalink=u=>`https://www.waze.com/es-419/editor?env=row&lat=${u[2]}&lon=${u[1]}&zoomLevel=17&mapUpdateRequest=${u[0]}`;
+  const permalink=u=>`https://www.waze.com/es-419/editor?env=${ENV}&lat=${u[2]}&lon=${u[1]}&zoomLevel=17&mapUpdateRequest=${u[0]}`;
   const dias=ts=>ts?Math.floor((Date.now()-ts*1000)/DIA):null;
   const quien=u=>(D.reporteros[u[7]]||'');
   const conUsuario=n=>!!n&&!/^world_/i.test(n);
+  const editor=u=>D.editores[u[6]]||'';
+  const datosDe=v=>v==='champs'?D.champs:D.urs;
+  // Waze da el nombre largo de algunos estados; aquí va el corto, como en el resto del panel
+  const CORTO={'Coahuila de Zaragoza':'Coahuila','Michoacán de Ocampo':'Michoacán','Veracruz de Ignacio de la Llave':'Veracruz','Estado de México':'México','Querétaro de Arteaga':'Querétaro','Distrito Federal':'Ciudad de México'};
+  const edoNombre=i=>CORTO[D.estados[i]]||D.estados[i]||'Sin estado';
   function hace(ts){
     if(!ts)return '—';
     const m=Math.floor((Date.now()-ts*1000)/60000);
@@ -141,104 +304,123 @@
   }
   const fecha=ts=>ts?new Date(ts*1000).toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'—';
 
-  function tarjetas(){
-    const u=datos();
-    const act=D.generado?new Date(D.generado*1000).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
-    const conDesc=u.filter(x=>x[10]).length;
-    let tar;
-    if(vista==='champs'){
-      const abiertos=u.filter(x=>x[11]).length;
-      const quienes=new Set(u.map(x=>quien(x))).size;
-      tar=[['Reportes de los champs',fmt(u.length)],
-           ['Siguen abiertos',fmt(abiertos)],
-           ['Champs que reportaron',fmt(quienes)],
-           ['Con descripción',fmt(conDesc)],
-           ['Leído del editor',act]];
-    }else{
-      tar=[['URs abiertos',fmt(u.length)],
-           ['Nadie los ha contestado',fmt(u.filter(x=>!D.editores[x[6]]).length)],
-           ['Por cerrarse (+28 días)',fmt(u.filter(x=>dias(x[4])>=28).length)],
-           ['Con descripción',fmt(conDesc)],
-           ['Leído del editor',act]];
+  // ---------- filtros
+  function deVista(u,v){
+    if(v==='sin')return !editor(u);
+    if(v==='con')return !!editor(u);
+    if(v==='viejos')return dias(u[4])>=14;
+    if(v==='desc')return !!u[10];
+    return true;
+  }
+  function pasa(u,sin){
+    if(sin!=='edo'&&edoSel!=='__todos'&&String(u[8])!==edoSel)return false;
+    const ft=$('sel-tipo').value, fd=$('sel-edad').value, fq=$('sel-quien').value, q=$('buscar').value.trim().toLowerCase();
+    if(ft!==''&&String(u[3])!==ft)return false;
+    if(fd!==''){const d=dias(u[4]); if(fd==='0'?d!==0:d<Number(fd))return false;}
+    if(fq){
+      const n=quien(u);
+      if(fq==='usuario'&&!conUsuario(n))return false;
+      if(fq==='anon'&&conUsuario(n))return false;
+      if(fq.startsWith('u:')&&n!==fq.slice(2))return false;
     }
-    $('tarjetas').innerHTML=tar.map(t=>`<div class="tar"><b>${esc(t[1])}</b><span>${esc(t[0])}</span></div>`).join('');
+    if(q){
+      const txt=(u[0]+' '+edoNombre(u[8])+' '+(D.ciudades[u[9]]||'')+' '+editor(u)+' '+quien(u)+' '+(D.tipos[u[3]]||'')+' '+(u[10]||'')).toLowerCase();
+      if(!txt.includes(q))return false;
+    }
+    return true;
+  }
+
+  // ---------- resumen de arriba: los abiertos del estado elegido
+  function pintarResumen(){
+    const u=D.urs.filter(x=>edoSel==='__todos'||String(x[8])===edoSel);
+    const sin=u.filter(x=>!editor(x)).length, con=u.length-sin;
+    $('cob-titulo').textContent=edoSel==='__todos'?TODO:edoNombre(edoSel);
+    $('cob-total').textContent=fmt(u.length);
+    $('cob-sin').textContent=fmt(sin);
+    $('cob-con').textContent=fmt(con);
+    $('cob-viejos').textContent=fmt(u.filter(x=>dias(x[4])>=28).length);
+    $('cob-fecha').textContent=D.generado?new Date(D.generado*1000).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
+    const C=314.16, partes=[[sin,'#ffb454','Sin contestar'],[con,'#7fd18c','Ya contestados']].filter(p=>p[0]);
+    const hueco=partes.length>1?3:0; let pos=0, arcos='';
+    partes.forEach(p=>{
+      const largo=Math.max(C*p[0]/u.length-hueco,1.5);
+      arcos+=`<circle cx="60" cy="60" r="50" stroke="${p[1]}" stroke-dasharray="${largo.toFixed(2)} ${(C-largo).toFixed(2)}" stroke-dashoffset="${(-pos).toFixed(2)}"><title>${p[2]}: ${fmt(p[0])}</title></circle>`;
+      pos+=C*p[0]/u.length;
+    });
+    $('anillo-arcos').innerHTML=arcos;
+  }
+
+  function pintarTarjetas(){
+    $('tarjetas').innerHTML=VISTAS.filter(v=>v[0]!=='champs'||D.champs.length).map(v=>{
+      const n=datosDe(v[0]).filter(u=>deVista(u,v[0])&&pasa(u)).length;
+      return `<button class="tile ${v[2]}${vista===v[0]?' on':''}" data-v="${v[0]}"><span class="ico${v[0]===''?' e':''}" aria-hidden="true">${v[1]}</span>`+
+        `<span class="tx"><b>${fmt(n)}</b><span>${v[3]}</span></span></button>`;
+    }).join('');
+  }
+
+  function pintarEstados(){
+    const cuenta={}; let suma=0;
+    datosDe(vista).forEach(u=>{if(deVista(u,vista)&&pasa(u,'edo')){cuenta[u[8]]=(cuenta[u[8]]||0)+1;suma++;}});
+    const todosLos=new Set(); D.urs.forEach(u=>todosLos.add(u[8])); D.champs.forEach(u=>todosLos.add(u[8]));
+    const orden=[...todosLos].sort((a,b)=>(D.estados[a]?0:1)-(D.estados[b]?0:1)||edoNombre(a).localeCompare(edoNombre(b),'es'));
+    const tope=Math.max(1,...orden.map(i=>cuenta[i]||0));
+    const plegado=!verEstados;
+    const tarjeta=(slug,nombre,num,ancho,cls)=>
+      `<button class="edo${cls?' '+cls:''}${slug===edoSel?' on':''}${num?'':' cero'}" data-s="${slug}">`+
+      `<span class="cab"><span class="nom">${esc(nombre)}</span><span class="n">${fmt(num)}</span></span>`+
+      `<span class="barra"><i style="width:${ancho}%"></i></span></button>`;
+    let html='';
+    if(!plegado||edoSel==='__todos')html+=tarjeta('__todos',TODO,suma,suma?100:0,'todo');
+    orden.forEach(i=>{
+      if(plegado&&String(i)!==edoSel)return;
+      html+=tarjeta(String(i),edoNombre(i),cuenta[i]||0,Math.round(100*(cuenta[i]||0)/tope),'');
+    });
+    if(plegado)html+='<button class="cambiar" id="ver-estados">Cambiar de estado</button>';
+    $('estados').className='estados'+(plegado?' plegado':'');
+    $('estados').innerHTML=html;
   }
 
   function llenarSelects(){
-    ['sel-estado','sel-tipo','sel-quien'].forEach(id=>{
-      const s=$(id); while(s.options.length>1)s.remove(1);});
-    const cE={}, cT={}, cQ={};
-    datos().forEach(u=>{
-      cE[u[8]]=(cE[u[8]]||0)+1;
-      cT[u[3]]=(cT[u[3]]||0)+1;
-      const n=quien(u); if(conUsuario(n))cQ[n]=(cQ[n]||0)+1;
-    });
-    const se=$('sel-estado');
-    Object.keys(cE).map(Number).sort((a,b)=>cE[b]-cE[a]).forEach(i=>{
-      const o=document.createElement('option');
-      o.value=i;o.textContent=`${D.estados[i]||'sin estado'} (${fmt(cE[i])})`;se.appendChild(o);});
+    const tPrev=$('sel-tipo').value, qPrev=$('sel-quien').value;
+    ['sel-tipo','sel-quien'].forEach(id=>{const s=$(id); while(s.options.length>1)s.remove(1);});
+    const cT={}, cQ={};
+    datosDe(vista).forEach(u=>{cT[u[3]]=(cT[u[3]]||0)+1; const n=quien(u); if(conUsuario(n))cQ[n]=(cQ[n]||0)+1;});
     const st=$('sel-tipo');
     Object.keys(cT).map(Number).sort((a,b)=>cT[b]-cT[a]).forEach(i=>{
-      const o=document.createElement('option');
-      o.value=i;o.textContent=`${D.tipos[i]||('Tipo '+i)} (${fmt(cT[i])})`;st.appendChild(o);});
+      const o=document.createElement('option');o.value=i;o.textContent=`${D.tipos[i]||('Tipo '+i)} (${fmt(cT[i])})`;st.appendChild(o);});
     const sq=$('sel-quien');
     const nombres=Object.keys(cQ).sort((a,b)=>cQ[b]-cQ[a]||a.localeCompare(b,'es'));
     const conU=nombres.reduce((a,n)=>a+cQ[n],0);
-    const anon=datos().length-conU;
-    [['usuario',`Solo los que traen usuario (${fmt(conU)})`],
-     ['anon',`Solo los anónimos (${fmt(anon)})`]].forEach(p=>{
+    [['usuario',`Solo los que traen usuario (${fmt(conU)})`],['anon',`Solo los anónimos (${fmt(datosDe(vista).length-conU)})`]].forEach(p=>{
       const o=document.createElement('option');o.value=p[0];o.textContent=p[1];sq.appendChild(o);});
     const gr=document.createElement('optgroup');gr.label='Por usuario';
-    nombres.forEach(n=>{
-      const o=document.createElement('option');o.value='u:'+n;o.textContent=`${n} (${fmt(cQ[n])})`;gr.appendChild(o);});
+    nombres.forEach(n=>{const o=document.createElement('option');o.value='u:'+n;o.textContent=`${n} (${fmt(cQ[n])})`;gr.appendChild(o);});
     if(nombres.length)sq.appendChild(gr);
+    if([...st.options].some(o=>o.value===tPrev))st.value=tPrev;
+    if([...sq.options].some(o=>o.value===qPrev))sq.value=qPrev;
   }
 
   function filtrar(){
-    const fe=$('sel-estado').value, ft=$('sel-tipo').value, fd=$('sel-edad').value,
-          fq=$('sel-quien').value, fed=$('sel-ed').value,
-          q=$('buscar').value.trim().toLowerCase();
-    lista=datos().filter(u=>{
-      if(fe!==''&&String(u[8])!==fe)return false;
-      if(ft!==''&&String(u[3])!==ft)return false;
-      if(fd!==''){const d=dias(u[4]); if(fd==='0'?d!==0:d<Number(fd))return false;}
-      if(fq){
-        const n=quien(u);
-        if(fq==='usuario'&&!conUsuario(n))return false;
-        if(fq==='anon'&&conUsuario(n))return false;
-        if(fq.startsWith('u:')&&n!==fq.slice(2))return false;
-      }
-      if(fed==='no'&&D.editores[u[6]])return false;
-      if(fed==='si'&&!D.editores[u[6]])return false;
-      if(q){
-        const txt=(u[0]+' '+(D.estados[u[8]]||'')+' '+(D.ciudades[u[9]]||'')+' '
-                  +(D.editores[u[6]]||'')+' '+quien(u)+' '+(D.tipos[u[3]]||'')+' '
-                  +(u[10]||'')).toLowerCase();
-        if(!txt.includes(q))return false;
-      }
-      return true;
-    });
+    lista=datosDe(vista).filter(u=>deVista(u,vista)&&pasa(u));
     const o=$('sel-orden').value;
     if(o==='nuevo'||(vista==='champs'&&o===''))lista.sort((a,b)=>b[4]-a[4]);
     else if(o==='act')lista.sort((a,b)=>(b[5]||b[4])-(a[5]||a[4]));
     else lista.sort((a,b)=>a[4]-b[4]);
     pagina=0;
-    pintar();
+    pintarTarjetas();pintarEstados();pintar();
   }
 
   function pintar(){
     const total=lista.length;
-    const ini=pagina*porPagina, fin=Math.min(ini+porPagina,total);
-    let html=`<table><thead><tr><th>Tipo</th><th>Dónde</th><th>Reportado</th><th>Última actividad</th><th>Quién reportó</th><th>Editor</th><th></th></tr></thead><tbody>`;
-    if(!total){
-      html+='<tr><td colspan="7" class="cargando">No hay URs con esos filtros. 🎉</td></tr>';
-    }
+    const ini=pagina*POR, fin=Math.min(ini+POR,total);
+    const v=VISTAS.find(x=>x[0]===vista);
+    $('resumen-chip').innerHTML=`<b>${fmt(total)}</b> ${vista==='champs'?(total===1?'reporte de los champs':'reportes de los champs'):(total===1?'UR':'URs')}${vista&&vista!=='champs'?' · '+esc(v[3].toLowerCase()):''} · ${esc(edoSel==='__todos'?TODO:edoNombre(edoSel))}`;
+    let html='<div class="t-scroll"><table><thead><tr><th>Tipo</th><th>Dónde</th><th>Reportado</th><th class="o-m">Última actividad</th><th>Quién reportó</th><th>Editor</th><th></th></tr></thead><tbody>';
+    if(!total)html+='<tr><td colspan="7" class="cargando">No hay URs con esos filtros. 🎉</td></tr>';
     lista.slice(ini,fin).forEach(u=>{
       const vis=visitados.has(String(u[0]));
       const d=dias(u[4]);
-      const ed=D.editores[u[6]]||'';
-      const n=quien(u);
-      const ciu=D.ciudades[u[9]]||'';
+      const ed=editor(u), n=quien(u), ciu=D.ciudades[u[9]]||'';
       const celdaQuien=conUsuario(n)
         ? `<span class="quien" data-quien="${esc(n)}" title="Ver solo los de ${esc(n)}">${esc(n)}</span>`
         : (n?'<span class="chip">sin usuario</span>':'<span class="chip">anónimo</span>');
@@ -246,17 +428,17 @@
       const desc=u[10]?`<div class="desc" title="${esc(u[10])}">«${esc(u[10].length>150?u[10].slice(0,150)+'…':u[10])}»</div>`:'';
       html+=`<tr class="${vis?'visitado':''}">
         <td>${abierto}${esc(D.tipos[u[3]]||('Tipo '+u[3]))}${desc}</td>
-        <td><span class="chip">${esc(D.estados[u[8]]||'—')}</span>${ciu?'<div class="ciudad">'+esc(ciu)+'</div>':''}</td>
-        <td style="white-space:nowrap">${fecha(u[4])} <span class="chip${d>=28?' viejo':(d===0?' nuevo':'')}">${d>=28?'+'+d+' días':hace(u[4])}</span></td>
-        <td style="white-space:nowrap">${hace(u[5]||u[4])}</td>
+        <td><span class="chip">${esc(edoNombre(u[8]))}</span>${ciu?'<div class="ciudad">'+esc(ciu)+'</div>':''}</td>
+        <td class="nw">${fecha(u[4])} <span class="chip${d>=28?' viejo':(d===0?' nuevo':'')}">${d>=28?'+'+d+' días':hace(u[4])}</span></td>
+        <td class="nw o-m">${hace(u[5]||u[4])}</td>
         <td>${celdaQuien}</td>
         <td>${ed?esc(ed):'<span class="chip solo">nadie</span>'}</td>
-        <td><a class="wme${vis?' hecho':''}" data-id="${u[0]}" target="wme" href="${permalink(u)}">${vis?'✓ Abierto':'Abrir en WME'}</a>${vis?`<span class="quitar" data-quitar="${u[0]}" title="Desmarcar">✕</span>`:''}</td></tr>`;
+        <td class="acc"><a class="wme${vis?' hecho':''}" data-id="${u[0]}" target="wme" href="${permalink(u)}">${vis?'✓ Abierto':'Abrir en WME'}</a>${vis?`<span class="quitar" data-quitar="${u[0]}" title="Desmarcar">✕</span>`:''}</td></tr>`;
     });
-    html+='</tbody></table>';
+    html+='</tbody></table></div>';
     $('contenido').innerHTML=html;
-    const pgs=Math.max(1,Math.ceil(total/porPagina));
-    $('pager').style.display=total>porPagina?'flex':'none';
+    const pgs=Math.max(1,Math.ceil(total/POR));
+    $('pager').style.display=total>POR?'flex':'none';
     $('pg-info').textContent=`${fmt(ini+1)}–${fmt(fin)} de ${fmt(total)} · pág.`;
     $('pg-num').value=pagina+1;
     $('pg-num').max=pgs;
@@ -267,11 +449,24 @@
     $('pg-last').disabled=pagina>=pgs-1;
   }
 
+  // ---------- eventos
+  $('tarjetas').addEventListener('click',e=>{
+    const t=e.target.closest('.tile'); if(!t)return;
+    const antes=vista; vista=t.dataset.v;
+    if((antes==='champs')!==(vista==='champs'))llenarSelects();
+    filtrar();
+  });
+  $('estados').addEventListener('click',e=>{
+    if(e.target.closest('#ver-estados')){verEstados=true;pintarEstados();return;}
+    const x=e.target.closest('.edo'); if(!x)return;
+    edoSel=x.dataset.s; verEstados=false;
+    pintarResumen();filtrar();
+  });
   $('contenido').addEventListener('click',e=>{
     const q=e.target.closest('.quitar');
     if(q){visitados.delete(String(q.dataset.quitar));guardar();pintar();return;}
     const w=e.target.closest('.quien');
-    if(w){$('sel-quien').value='u:'+w.dataset.quien;filtrar();window.scrollTo(0,0);return;}
+    if(w){$('sel-quien').value='u:'+w.dataset.quien;filtrar();$('sec-lista').scrollIntoView({block:'start'});return;}
     marcarVisto(e);
   });
   function marcarVisto(e){
@@ -280,46 +475,37 @@
   }
   $('contenido').addEventListener('contextmenu',marcarVisto);
   $('contenido').addEventListener('auxclick',marcarVisto);
-  $('pg-prev').addEventListener('click',()=>{pagina--;pintar();window.scrollTo(0,0);});
-  $('pg-next').addEventListener('click',()=>{pagina++;pintar();window.scrollTo(0,0);});
-  $('pg-first').addEventListener('click',()=>{pagina=0;pintar();window.scrollTo(0,0);});
-  $('pg-last').addEventListener('click',()=>{pagina=Math.max(0,Math.ceil(lista.length/porPagina)-1);pintar();window.scrollTo(0,0);});
+  const arriba=()=>$('sec-lista').scrollIntoView({block:'start'});
+  $('pg-prev').addEventListener('click',()=>{pagina--;pintar();arriba();});
+  $('pg-next').addEventListener('click',()=>{pagina++;pintar();arriba();});
+  $('pg-first').addEventListener('click',()=>{pagina=0;pintar();arriba();});
+  $('pg-last').addEventListener('click',()=>{pagina=Math.max(0,Math.ceil(lista.length/POR)-1);pintar();arriba();});
   function irAPagina(){
-    const pgs=Math.max(1,Math.ceil(lista.length/porPagina));
+    const pgs=Math.max(1,Math.ceil(lista.length/POR));
     let v=parseInt($('pg-num').value,10);
     if(isNaN(v))v=pagina+1;
     pagina=Math.min(Math.max(v,1),pgs)-1;
-    pintar();window.scrollTo(0,0);
+    pintar();arriba();
   }
   $('pg-num').addEventListener('change',irAPagina);
   $('pg-num').addEventListener('keydown',e=>{if(e.key==='Enter')irAPagina();});
-  ['sel-estado','sel-tipo','sel-edad','sel-quien','sel-ed','sel-orden'].forEach(i=>$(i).addEventListener('change',filtrar));
-  function cambiarVista(v){
-    if(vista===v)return;
-    vista=v;
-    $('v-abiertos').classList.toggle('on',v==='abiertos');
-    $('v-champs').classList.toggle('on',v==='champs');
-    ['sel-estado','sel-tipo','sel-edad','sel-quien','sel-ed','sel-orden'].forEach(i=>{$(i).value='';});
-    $('buscar').value='';
-    tarjetas();llenarSelects();filtrar();window.scrollTo(0,0);
-  }
-  $('v-abiertos').addEventListener('click',()=>cambiarVista('abiertos'));
-  $('v-champs').addEventListener('click',()=>cambiarVista('champs'));
+  ['sel-tipo','sel-edad','sel-quien','sel-orden'].forEach(i=>$(i).addEventListener('change',filtrar));
   $('buscar').addEventListener('input',()=>{clearTimeout(window._bt);window._bt=setTimeout(filtrar,250);});
 
   fetch('urs-datos.json',{cache:'no-store'})
     .then(r=>{if(!r.ok)throw 0;return r.json();})
     .then(d=>{
       D=d;
+      D.editores=D.editores||[''];
       D.reporteros=D.reporteros||[''];
       D.estados=D.estados||[''];
       D.ciudades=D.ciudades||[''];
+      D.tipos=D.tipos||{};
+      D.urs=D.urs||[];
       D.champs=D.champs||[];
-      if(!D.champs.length)$('v-champs').style.display='none';
-      else $('v-champs').textContent=`Reportes de los champs (${fmt(D.champs.length)})`;
-      tarjetas();llenarSelects();filtrar();
+      pintarResumen();llenarSelects();filtrar();
     })
-    .catch(()=>{$('contenido').innerHTML='<div class="cargando">Todavía no hay datos de URs. Se llenan cuando se lee el editor.</div>';});
+    .catch(()=>{$('estados').innerHTML='';$('contenido').innerHTML='<div class="vacio">Todavía no hay datos de URs. Se llenan cuando se lee el editor.</div>';});
 })();
 </script>
 </body>
