@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-07T00:59:53+00:00",
+ "actualizado": "2026-12-07T01:40:55+00:00",
  "env": "row",
- "total": 108445,
+ "total": 108448,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -102,7 +102,7 @@
   {
    "estado": "México",
    "slug": "mexico",
-   "total": 9544,
+   "total": 9546,
    "ciudades": 389
   },
   {
@@ -180,7 +180,7 @@
   {
    "estado": "Veracruz",
    "slug": "veracruz",
-   "total": 7487,
+   "total": 7488,
    "ciudades": 709
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 27.5,
+  "porcentaje_vuelta": 28.0,
   "modo": "completo"
  },
  "aviso": "",
