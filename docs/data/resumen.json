@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-07T15:42:13+00:00",
+ "actualizado": "2026-12-07T16:23:10+00:00",
  "env": "row",
- "total": 108456,
+ "total": 108453,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -84,7 +84,7 @@
   {
    "estado": "Jalisco",
    "slug": "jalisco",
-   "total": 10248,
+   "total": 10245,
    "ciudades": 446
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 34.0,
+  "porcentaje_vuelta": 34.4,
   "modo": "completo"
  },
  "aviso": "",
