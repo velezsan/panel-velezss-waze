@@ -113,6 +113,11 @@
         <div class="d">Solicitudes de los conductores de todo México: cuáles llevan más tiempo y cuáles no ha contestado nadie.</div>
         <div class="dato"><span class="num" id="ur-ab">—</span><span class="n" id="n-urs"></span></div>
       </a>
+      <a class="seccion" href="purs.html">
+        <div class="cab"><div class="ico" aria-hidden="true">📌</div><div class="t">PURs pendientes</div></div>
+        <div class="d">Lugares nuevos, fotos y cambios a places que mandaron los conductores y esperan revisión.</div>
+        <div class="dato"><span class="num" id="pur-total">—</span><span class="n" id="n-purs"></span></div>
+      </a>
       <a class="seccion" href="comentarios.html">
         <div class="cab"><div class="ico" aria-hidden="true">💬</div><div class="t">Comentarios de mapa</div></div>
         <div class="d">Notas del mapa con asunto, descripción, bloqueo, creador y último editor.</div>
@@ -165,6 +170,10 @@
   lista('velocidades/index.json','v-total','n-velocidades','segmentos');
   lista('ancho/index.json','a-total','n-ancho','segmentos');
   lista('rojos/index.json','r-total','n-rojos','segmentos');
+  json('purs-datos.json').then(function(d){
+    var v=(d.purs||[]).filter(function(u){return (Date.now()/1000-u[4])/86400>=30;}).length;
+    pon('pur-total',fmt((d.purs||[]).length));pon('n-purs','pendientes · '+fmt(v)+' de más de 30 días');
+  }).catch(function(){pon('pur-total','—');pon('n-purs','sin datos todavía');});
   json(D+'recientes.json').then(function(d){pon('rc-total',fmt(d.semana));pon('n-recientes','editados en 7 días');})
     .catch(function(){pon('rc-total','—');pon('n-recientes','sin datos todavía');});
   lista('sinvel/index.json','sv-total','n-sinvel','segmentos');
