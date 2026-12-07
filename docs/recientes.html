@@ -48,6 +48,7 @@
   .nota{color:var(--muted);font-size:.85rem;margin-top:12px}
   .temas{display:flex;flex-wrap:wrap;gap:5px}
   .chip.tema{background:#3a2c18;color:var(--warn)}
+  td.escaneo{color:var(--muted);font-size:.85rem;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="estilo.css">
 <script src="barra.js" defer></script>
@@ -87,6 +88,8 @@
   const enlace=r=>`https://www.waze.com/editor?env=row&lat=${r.lat}&lon=${r.lon}`+(r.k==='p'?`&zoomLevel=18&venues=${r.id}`:`&zoomLevel=17&segments=${r.id}`);
   const tipoTxt=r=>r.k==='p'?'Place':((info.tipos&&info.tipos[String(r.rt)])||'Segmento');
   const temaTxt=t=>(info.temas&&info.temas[t])||t;
+  // cuándo lo leyó el escáner: llega en hora UTC y se muestra en la hora de quien mira
+  const escTxt=v=>v?new Date(v+':00Z').toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
 
   function opciones(){
     const orden=Object.keys(info.temas||{});
@@ -104,8 +107,8 @@
   }
 
   function pintar(){
-    let html='<table><thead><tr><th>Tipo</th><th>Nombre</th><th>Lugar</th><th>Pendientes</th><th>Última edición</th><th></th></tr></thead><tbody>';
-    if(!filas.length)html+='<tr><td colspan="6" class="cargando">No hay nada con esos filtros. 🎉</td></tr>';
+    let html='<table><thead><tr><th>Tipo</th><th>Nombre</th><th>Lugar</th><th>Pendientes</th><th>Última edición</th><th>Escaneado</th><th></th></tr></thead><tbody>';
+    if(!filas.length)html+='<tr><td colspan="7" class="cargando">No hay nada con esos filtros. 🎉</td></tr>';
     filas.slice(0,visibles).forEach(r=>{
       const llave=r.k+r.id, vis=visitados.has(llave);
       html+=`<tr${vis?' class="visitado"':''}><td><span class="chip">${esc(tipoTxt(r))}</span></td>
@@ -113,6 +116,7 @@
         <td>${r.ciudad?esc(r.ciudad)+' ':''}<span class="chip">${esc(r.estado)}</span></td>
         <td><span class="temas">${r.temas.map(t=>`<span class="chip tema">${esc(temaTxt(t))}</span>`).join('')}</span></td>
         <td>${window.ultEd?ultEd(r):esc(r.ed)}</td>
+        <td class="escaneo">${escTxt(r.esc)}</td>
         <td><a class="wme${vis?' hecho':''}" data-id="${esc(llave)}" target="wme" href="${enlace(r)}">${vis?'✓ Abierto':'Abrir en WME'}</a>${vis?`<span class="quitar" data-quitar="${esc(llave)}" title="Desmarcar">✕</span>`:''}</td></tr>`;
     });
     html+='</tbody></table>';
@@ -141,7 +145,7 @@
     .then(d=>{
       info=d;
       const orden=Object.keys(d.temas||{});
-      todos=(d.lista||[]).map(f=>({k:f[0],id:f[1],lat:f[2],lon:f[3],ef:f[4],ed:f[5],estado:f[6],ciudad:f[7],nombre:f[8],rt:f[9],
+      todos=(d.lista||[]).map(f=>({k:f[0],id:f[1],lat:f[2],lon:f[3],ef:f[4],ed:f[5],estado:f[6],ciudad:f[7],nombre:f[8],rt:f[9],esc:f[11]||'',
         temas:(f[10]||[]).filter(t=>t!=='ancho').sort((a,b)=>orden.indexOf(a)-orden.indexOf(b))})).filter(r=>r.temas.length);
       if(!todos.length){$('contenido').innerHTML='<div class="cargando">Aún no hay datos. Se llena con cada corrida del escáner.</div>';return;}
       const chip=$('resumen-chip');
