@@ -49,6 +49,9 @@
   .temas{display:flex;flex-wrap:wrap;gap:5px}
   .chip.tema{background:#3a2c18;color:var(--warn)}
   td.escaneo{color:var(--muted);font-size:.85rem;white-space:nowrap}
+  th.ord{cursor:pointer;user-select:none;white-space:nowrap}
+  th.ord:hover{color:var(--text)}
+  th.ord.act{color:var(--accent)}
 </style>
 <link rel="stylesheet" href="estilo.css">
 <script src="barra.js" defer></script>
@@ -80,6 +83,18 @@
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const PASO=100;
   let info=null, todos=[], filas=[], visibles=PASO;
+  // orden de la tabla: por fecha de edición (ef) o por hora de escaneo (esc); -1 = lo más nuevo arriba
+  let ordCol='ef', ordDir=-1;
+  function ordenar(){
+    const otra=ordCol==='ef'?'esc':'ef';
+    const cmp=(a,b)=>a<b?-1:a>b?1:0;
+    filas.sort((x,y)=>{
+      const a=x[ordCol]||'', b=y[ordCol]||'';
+      if(!a!==!b)return a?-1:1;  // lo que no trae dato se va al final
+      return ordDir*cmp(a,b)||-cmp(x[otra]||'',y[otra]||'');
+    });
+  }
+  const thOrd=(col,txt)=>`<th class="ord${ordCol===col?' act':''}" data-ord="${col}" title="Ordenar">${txt} ${ordCol===col?(ordDir<0?'▼':'▲'):'↕'}</th>`;
 
   let visitados=new Set();
   try{visitados=new Set(JSON.parse(localStorage.getItem('svs_visitados_recientes')||'[]'));}catch(e){}
@@ -102,12 +117,13 @@
   function filtrar(){
     const t=$('sel-tema').value, e=$('sel-editor').value, k=$('sel-clase').value;
     filas=todos.filter(r=>(!t||r.temas.includes(t))&&(!e||r.ed===e)&&(!k||r.k===k));
+    ordenar();
     visibles=PASO;
     pintar();
   }
 
   function pintar(){
-    let html='<table><thead><tr><th>Tipo</th><th>Nombre</th><th>Lugar</th><th>Pendientes</th><th>Última edición</th><th>Escaneado</th><th></th></tr></thead><tbody>';
+    let html='<table><thead><tr><th>Tipo</th><th>Nombre</th><th>Lugar</th><th>Pendientes</th>'+thOrd('ef','Última edición')+thOrd('esc','Escaneado')+'<th></th></tr></thead><tbody>';
     if(!filas.length)html+='<tr><td colspan="7" class="cargando">No hay nada con esos filtros. 🎉</td></tr>';
     filas.slice(0,visibles).forEach(r=>{
       const llave=r.k+r.id, vis=visitados.has(llave);
@@ -127,6 +143,11 @@
   }
 
   $('contenido').addEventListener('click',e=>{
+    const th=e.target.closest('th.ord');
+    if(th){
+      if(ordCol===th.dataset.ord)ordDir=-ordDir;else{ordCol=th.dataset.ord;ordDir=-1;}
+      ordenar();visibles=PASO;pintar();return;
+    }
     const q=e.target.closest('.quitar');
     if(q){visitados.delete(q.dataset.quitar);guardar();pintar();return;}
     marcarVisto(e);
