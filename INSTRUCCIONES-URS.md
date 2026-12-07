@@ -172,3 +172,12 @@ Lo que cambió el 4 de diciembre de 2026:
 
 - **Hay un tercer archivo por panel: `urs-cerrados.json`.** Es la lista de URs cerrados de cada editor (id, ubicación, estado y día), que `BUILD` devuelve en `cerr`. La página de Editores la pide cuando alguien da clic en el número de «URs cerrados» de un editor y arma con ella los enlaces al WME. Se sube junto con los otros dos, en el mismo commit de cada panel.
 - **Si Waze contesta 429, hay que parar.** Pasó ese día leyendo places sin sesión desde el otro navegador: con una petición cada 4 segundos volvió a cortar a la sexta. No se insiste ni se cambia de navegador para brincarlo; se espera y se sigue después.
+
+Lo que cambió el 7 de diciembre de 2026:
+
+- **También se leen los PURs.** Viven en la página `docs/purs.html` (y `docs/na/purs.html`) y sus datos en `purs-datos.json`, junto a los de URs y también fuera de `docs/data/`. Los PURs no están en gRPC: se piden a `/row-Descartes/app/v1/Issues/Search/List` (y `/Descartes/…` para NA) con un POST en JSON que lleva `countryId: 145` y `venueUpdateRequestsFilter.page`. Cada página trae hasta 500 solicitudes y `mapIssues.venueUpdateRequests.hasMore` dice si hay otra. Son 3 peticiones en ROW y 1 en NA.
+- **Ese POST pide el token CSRF** en la cabecera `X-CSRF-Token`; sale de la cookie `_csrf_token` y se usa dentro de la página, nunca se imprime ni se guarda.
+- **Sin sesión no hay PURs**: la respuesta de `Features` del modo práctica no trae `venueUpdateRequests`, así que el escáner no los puede ver y por eso van con la cosecha de URs.
+- Los tipos vienen como `VENUE` (lugar nuevo), `IMAGE` (foto nueva) y `REQUEST` con `subType` `UPDATE`, `DELETE` o `FLAG`.
+- **No se abre ningún PUR** ni se le da clic a un renglón de la lista: igual que con los URs, eso lo marca como leído. Tampoco se publica quién mandó cada solicitud.
+- El código está en los bloques 4 y 5 de `urs-cosecha.js`.

@@ -226,3 +226,74 @@ window.BUILD = async (recs, panel, ahora) => {
 // (un commit) y los mismos tres nombres en docs/na (otro commit): datos, side y cerr.
 // Antes de enviar el primero se guardan los seis textos en sessionStorage, porque al
 // enviar el formulario la página se va.
+
+// ===== BLOQUE 4 (pestaña del WME): leer los PURs (Place Update Requests)
+// Los PURs NO vienen en gRPC: siguen en el JSON viejo, Issues/Search/List. Es un POST con
+// el filtro del país y la página; cada página trae hasta 500 solicitudes y `hasMore`.
+// Pide el token CSRF de la cookie (se usa dentro de la página, nunca se imprime).
+// Probado el 7-dic-2026: ROW 3 páginas (1,151 PURs en 1,102 lugares), NA 1 página (80).
+// SOLO LEE: nunca se abre un PUR ni se le da clic a un renglón de la lista.
+window.PU = { row: { v: new Map(), req: 0, err: [], pags: 0, fin: false }, usa: { v: new Map(), req: 0, err: [], pags: 0, fin: false }, fase: 'row', t0: Date.now() };
+(async () => {
+  const dormir = ms => new Promise(r => setTimeout(r, ms));
+  const csrf = () => { const m = document.cookie.match(/(?:^|;\s*)_csrf_token=([^;]+)/); return m ? decodeURIComponent(m[1]) : ''; };
+  const cuerpo = page => JSON.stringify({ fromCreationTime: null, fromUpdateTime: null, toCreationTime: null, toUpdateTime: null, bbox: null, cityId: null, countryId: 145, managedAreaId: null, managedAreaIds: null, stateId: null, userPropertiesFilter: { isRead: null, isStarred: null }, venueUpdateRequestsFilter: { categories: null, lockRanks: [0, 1, 2, 3, 4, 5], page, residential: null, types: null, orderBy: 'SORTING_UPDATE_TIME_DESC' } });
+  for (const env of ['row', 'usa']) {
+    const S = window.PU[env]; window.PU.fase = env;
+    const url = (env === 'usa' ? '/Descartes' : '/row-Descartes') + '/app/v1/Issues/Search/List';
+    for (let page = 1; page <= 30; page++) {
+      let r;
+      try { r = await fetch(url, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json; charset=utf-8', 'accept': 'application/json', 'X-CSRF-Token': csrf() }, body: cuerpo(page) }); } catch (e) { S.err.push('p' + page + ' ' + String(e).slice(0, 40)); break; }
+      S.req++;
+      if (r.status === 429) { window.PU.fase = 'alto429'; return; }   // Waze pide parar: se para
+      if (!r.ok) { S.err.push('p' + page + ' http ' + r.status); break; }
+      const j = await r.json();
+      const st = Object.fromEntries(((j.streets || {}).objects || []).map(x => [x.id, x]));
+      const ci = Object.fromEntries(((j.cities || {}).objects || []).map(x => [x.id, x]));
+      const es = Object.fromEntries(((j.states || {}).objects || []).map(x => [x.id, x]));
+      const vs = (j.venues || {}).objects || [];
+      for (const v of vs) {
+        let c = v.geometry && v.geometry.coordinates; while (c && Array.isArray(c[0])) c = c[0];
+        const calle = st[v.streetID]; const ciudad = calle && ci[calle.cityID]; const estado = ciudad && es[ciudad.stateID];
+        const previo = S.v.get(String(v.id));
+        // t: VENUE (lugar nuevo), IMAGE (foto), UPDATE, DELETE o FLAG (estos tres vienen como REQUEST + subType)
+        const purs = (v.venueUpdateRequests || []).map(p => ({ k: String(p.id || '') + '|' + p.type + '|' + (p.dateAdded || 0), t: p.type === 'REQUEST' ? (p.subType || 'REQUEST') : p.type, f: Math.floor((p.dateAdded || 0) / 1000) }));
+        if (previo) { const ya = new Set(previo.purs.map(p => p.k)); for (const p of purs) if (!ya.has(p.k)) previo.purs.push(p); continue; }
+        S.v.set(String(v.id), { id: String(v.id), lon: c ? c[0] : null, lat: c ? c[1] : null, nom: v.name || '', cat: (v.categories || [])[0] || '', res: v.residential ? 1 : 0, lk: v.lockRank || 0, ciu: ciudad && !ciudad.isEmpty ? (ciudad.name || '') : '', edo: estado ? (estado.name || '') : '', purs });
+      }
+      S.pags = page;
+      const o = (j.mapIssues || {}).venueUpdateRequests || {};
+      if (!o.hasMore || !vs.length) break;
+      await dormir(900);
+    }
+    S.fin = true; await dormir(900);
+  }
+  window.PU.fase = 'listo';
+})();
+// Cuando window.PU.fase === 'listo' se manda a la pestaña de GitHub igual que los URs:
+//   const pk={t:Math.floor(Date.now()/1000),row:[...PU.row.v.values()].map(v=>({...v,purs:v.purs.map(p=>({t:p.t,f:p.f}))})),usa:[...PU.usa.v.values()].map(v=>({...v,purs:v.purs.map(p=>({t:p.t,f:p.f}))}))};
+//   (y de ahí postMessage en partes de 400,000 caracteres, como en el bloque 2)
+
+// ===== BLOQUE 5 (pestaña de GitHub): armar purs-datos.json de cada panel
+// venues = pk.row o pk.usa; panel = 'row' o 'na'; ahora = pk.t. No se publica quién mandó cada solicitud.
+window.BUILDPUR = (venues, panel, ahora) => {
+  const esNA = panel === 'na';
+  const ALIAS = { 'veracruz de ignacio de la llave': 'Veracruz', 'coahuila de zaragoza': 'Coahuila', 'michoacán de ocampo': 'Michoacán', 'michoacan de ocampo': 'Michoacán', 'querétaro de arteaga': 'Querétaro', 'queretaro de arteaga': 'Querétaro', 'estado de méxico': 'México', 'estado de mexico': 'México', 'distrito federal': 'Ciudad de México', 'mexico city': 'Ciudad de México' };
+  const MX = new Set(['Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas', 'Chihuahua', 'Ciudad de México', 'Coahuila', 'Colima', 'Durango', 'Guanajuato', 'Guerrero', 'Hidalgo', 'Jalisco', 'México', 'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca', 'Puebla', 'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa', 'Sonora', 'Tabasco', 'Tamaulipas', 'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas']);
+  const TIPOS = { VENUE: 'Lugar nuevo', UPDATE: 'Datos nuevos', IMAGE: 'Foto nueva', FLAG: 'Lugar reportado', DELETE: 'Piden borrarlo' };
+  const idx = arr => { const m = new Map(arr.map((s, i) => [s, i])); return s => { s = s || ''; if (!m.has(s)) { m.set(s, arr.length); arr.push(s); } return m.get(s); }; };
+  const estados = [''], ciudades = [''], categorias = [''];
+  const iS = idx(estados), iC = idx(ciudades), iK = idx(categorias);
+  const r6 = x => x == null ? null : Math.round(x * 1e6) / 1e6;
+  const purs = [];
+  for (const v of venues) {
+    if (v.lon == null || v.lat == null) continue;
+    const e0 = (v.edo || '').trim(); const e = ALIAS[e0.toLowerCase()] || e0; const edo = MX.has(e) ? e : '';
+    for (const q of v.purs) purs.push([v.id, r6(v.lon), r6(v.lat), q.t, q.f, iS(edo), iC(v.ciu), v.nom || '', iK(v.cat), v.res ? 1 : 0, v.lk || 0]);
+  }
+  purs.sort((a, b) => a[4] - b[4] || String(a[0]).localeCompare(String(b[0])));
+  // generado SIEMPRE en segundos; un renglón por solicitud (un place puede traer varias)
+  return { generado: ahora, fuente: 'WME ' + (esNA ? 'NA' : 'ROW') + ' · lista de PURs', n: purs.length, lugares: venues.length, tipos: TIPOS, estados, ciudades, categorias,
+    cols: ['id', 'lon', 'lat', 'tipo', 'fecha', 'estado', 'ciudad', 'nombre', 'categoria', 'casa', 'bloqueo'], purs };
+};
+// Se sube docs/purs-datos.json (con los tres de URs o en su propio commit) y lo mismo en docs/na.
