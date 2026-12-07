@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-07T14:11:38+00:00",
+ "actualizado": "2026-12-07T15:01:15+00:00",
  "env": "row",
- "total": 108455,
+ "total": 108456,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -84,7 +84,7 @@
   {
    "estado": "Jalisco",
    "slug": "jalisco",
-   "total": 10249,
+   "total": 10248,
    "ciudades": 446
   },
   {
@@ -132,7 +132,7 @@
   {
    "estado": "Querétaro",
    "slug": "queretaro",
-   "total": 2214,
+   "total": 2216,
    "ciudades": 148
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 33.3,
+  "porcentaje_vuelta": 33.6,
   "modo": "completo"
  },
  "aviso": "",
