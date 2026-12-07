@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PURs pendientes · velezss NA</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1d2639; --line:#2a3550;
+    --text:#e8ecf4; --muted:#93a0b8; --accent:#4da3ff; --accent2:#7fd18c; --warn:#ffb454; --rojo:#ff7b7b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.45}
+  header{padding:24px 20px 8px;max-width:1150px;margin:0 auto}
+  h1{margin:0 0 4px;font-size:1.3rem;font-weight:700}
+  .sub{color:var(--muted);font-size:.92rem;margin:0}
+  .sub a{color:var(--accent);text-decoration:none}
+  main{max-width:1150px;margin:0 auto;padding:14px 20px 60px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;align-items:center}
+  select{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+         border-radius:8px;padding:8px 10px;font-size:.92rem;min-width:150px;max-width:260px}
+  input[type=search]{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+         border-radius:8px;padding:8px 10px;font-size:.92rem;min-width:200px}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
+        border-radius:12px;overflow:hidden;font-size:.92rem}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:none}
+  a.wme{display:inline-block;background:var(--accent);color:#08131f;font-weight:600;
+        padding:5px 11px;border-radius:7px;text-decoration:none;font-size:.85rem;white-space:nowrap}
+  a.wme:hover{filter:brightness(1.1)}
+  tr.visitado td{opacity:.45}
+  a.wme.hecho{background:var(--accent2)}
+  .quitar{color:var(--muted);cursor:pointer;margin-left:7px;font-size:.85rem}
+  .quitar:hover{color:var(--text)}
+  .chip{display:inline-block;background:#243049;border-radius:6px;padding:2px 8px;font-size:.8rem;color:var(--muted)}
+  .chip.viejo{background:#3a1c1c;color:#ff9f9f}
+  .chip.nuevo{background:#1e3a24;color:#7fd18c}
+  .chip.solo{background:#3a2c14;color:#ffd9a0}
+  .quien{color:var(--accent2);cursor:pointer;text-decoration:underline dotted}
+  .ciudad{color:var(--muted);font-size:.85rem}
+  .desc{color:var(--muted);font-size:.85rem;margin-top:3px;font-style:italic}
+  .vistas{display:flex;gap:8px;margin:14px 0 2px}
+  .vistas button{background:var(--panel2);color:var(--muted);border:1px solid var(--line);
+        border-radius:8px;padding:8px 14px;cursor:pointer;font-size:.92rem}
+  .vistas button.on{background:var(--accent);color:#08131f;font-weight:600;border-color:var(--accent)}
+  .tarjetas{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 2px}
+  .tar{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
+  .tar b{display:block;font-size:1.25rem;line-height:1.2}
+  .tar span{color:var(--muted);font-size:.8rem}
+  .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:16px 0}
+  .pager button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+        border-radius:8px;padding:7px 14px;cursor:pointer;font-size:.9rem}
+  .pager button:disabled{opacity:.4;cursor:default}
+  .pager input{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;
+        padding:7px 6px;width:64px;font-size:.9rem;text-align:center}
+  .pager #pg-total{color:var(--muted);font-size:.9rem}
+  .cargando{color:var(--muted);padding:40px;text-align:center}
+  .nota{color:var(--muted);font-size:.85rem;margin-top:12px}
+</style>
+<link rel="stylesheet" href="../estilo.css">
+<script src="../barra.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>📌 PURs pendientes</h1>
+  <p class="sub">Cambios a places que mandaron los conductores y esperan revisión, en la franja del servidor NA ·
+    <a href="index.html">← Volver al panel</a> ·
+    <a href="urs.html">URs →</a></p>
+</header>
+<main>
+  <div class="tarjetas" id="tarjetas"></div>
+  <div class="controls">
+    <select id="sel-estado"><option value="">Todos los estados</option></select>
+    <select id="sel-tipo"><option value="">Todos los tipos</option></select>
+    <select id="sel-edad">
+      <option value="">Cualquier antigüedad</option>
+      <option value="0">Pedidos hoy</option>
+      <option value="7">De más de 7 días</option>
+      <option value="14">De más de 14 días</option>
+      <option value="30">De más de 30 días</option>
+      <option value="60">De más de 60 días</option>
+    </select>
+    <select id="sel-casa">
+      <option value="">Lugares y casas</option>
+      <option value="no">Sin casas</option>
+      <option value="si">Solo casas</option>
+    </select>
+    <select id="sel-orden">
+      <option value="">Orden: los más viejos primero</option>
+      <option value="nuevo">Orden: los más nuevos primero</option>
+    </select>
+    <input type="search" id="buscar" placeholder="Buscar lugar, ciudad…">
+  </div>
+  <div id="contenido"><div class="cargando">Cargando PURs…</div></div>
+  <div class="pager" id="pager" style="display:none">
+    <button id="pg-first" title="Primera página">«</button>
+    <button id="pg-prev">← Anterior</button>
+    <span id="pg-info"></span>
+    <input type="number" id="pg-num" min="1" value="1" title="Escribe la página y presiona Enter">
+    <span id="pg-total"></span>
+    <button id="pg-next">Siguiente →</button>
+    <button id="pg-last" title="Última página">»</button>
+  </div>
+</main>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const fmt=n=>n.toLocaleString('es-MX');
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const DIA=86400000;
+  // columnas: 0 id del place, 1 lon, 2 lat, 3 tipo, 4 pedido (segundos),
+  //           5 iEstado, 6 iCiudad, 7 nombre, 8 iCategoría, 9 casa (1/0), 10 bloqueo
+  let D=null, lista=[], pagina=0, porPagina=100;
+
+  let visitados=new Set();
+  try{visitados=new Set(JSON.parse(localStorage.getItem('svs_visitados_purs_na')||'[]'));}catch(e){}
+  function guardar(){try{localStorage.setItem('svs_visitados_purs_na',JSON.stringify([...visitados]));}catch(e){}}
+
+  const llave=u=>u[0]+'|'+u[3]+'|'+u[4];
+  const permalink=u=>`https://www.waze.com/es-419/editor?env=usa&lat=${u[2]}&lon=${u[1]}&zoomLevel=19&venues=${u[0]}`;
+  const dias=ts=>ts?Math.floor((Date.now()-ts*1000)/DIA):null;
+  const tipoTxt=t=>(D.tipos&&D.tipos[t])||t;
+  function hace(ts){
+    if(!ts)return '—';
+    const m=Math.floor((Date.now()-ts*1000)/60000);
+    if(m<60)return 'hace '+m+' min';
+    if(m<1440)return 'hace '+Math.floor(m/60)+' hr';
+    const d=Math.floor(m/1440);
+    return 'hace '+d+(d===1?' día':' días');
+  }
+  const fecha=ts=>ts?new Date(ts*1000).toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'—';
+
+  function tarjetas(){
+    const u=D.purs;
+    const act=D.generado?new Date(D.generado*1000).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
+    const tar=[['PURs pendientes',fmt(u.length)],
+               ['Lugares nuevos',fmt(u.filter(x=>x[3]==='VENUE').length)],
+               ['De más de 30 días',fmt(u.filter(x=>dias(x[4])>=30).length)],
+               ['Leído del editor',act]];
+    $('tarjetas').innerHTML=tar.map(t=>`<div class="tar"><b>${esc(t[1])}</b><span>${esc(t[0])}</span></div>`).join('');
+  }
+
+  function llenarSelects(){
+    const cE={}, cT={};
+    D.purs.forEach(u=>{cE[u[5]]=(cE[u[5]]||0)+1;cT[u[3]]=(cT[u[3]]||0)+1;});
+    const se=$('sel-estado');
+    Object.keys(cE).map(Number).sort((a,b)=>cE[b]-cE[a]).forEach(i=>{
+      const o=document.createElement('option');
+      o.value=i;o.textContent=`${D.estados[i]||'sin estado'} (${fmt(cE[i])})`;se.appendChild(o);});
+    const st=$('sel-tipo');
+    Object.keys(cT).sort((a,b)=>cT[b]-cT[a]).forEach(t=>{
+      const o=document.createElement('option');
+      o.value=t;o.textContent=`${tipoTxt(t)} (${fmt(cT[t])})`;st.appendChild(o);});
+  }
+
+  function filtrar(){
+    const fe=$('sel-estado').value, ft=$('sel-tipo').value, fd=$('sel-edad').value,
+          fc=$('sel-casa').value, q=$('buscar').value.trim().toLowerCase();
+    lista=D.purs.filter(u=>{
+      if(fe!==''&&String(u[5])!==fe)return false;
+      if(ft!==''&&u[3]!==ft)return false;
+      if(fd!==''){const d=dias(u[4]); if(fd==='0'?d!==0:d<Number(fd))return false;}
+      if(fc==='no'&&u[9])return false;
+      if(fc==='si'&&!u[9])return false;
+      if(q){
+        const txt=((u[7]||'')+' '+(D.estados[u[5]]||'')+' '+(D.ciudades[u[6]]||'')+' '+tipoTxt(u[3])+' '+u[0]).toLowerCase();
+        if(!txt.includes(q))return false;
+      }
+      return true;
+    });
+    if($('sel-orden').value==='nuevo')lista.sort((a,b)=>b[4]-a[4]);
+    else lista.sort((a,b)=>a[4]-b[4]);
+    pagina=0;
+    pintar();
+  }
+
+  function pintar(){
+    const total=lista.length;
+    const ini=pagina*porPagina, fin=Math.min(ini+porPagina,total);
+    let html='<table><thead><tr><th>Tipo</th><th>Lugar</th><th>Dónde</th><th>Pedido</th><th></th></tr></thead><tbody>';
+    if(!total)html+='<tr><td colspan="5" class="cargando">No hay PURs con esos filtros. 🎉</td></tr>';
+    lista.slice(ini,fin).forEach(u=>{
+      const k=llave(u), vis=visitados.has(k);
+      const d=dias(u[4]);
+      const ciu=D.ciudades[u[6]]||'';
+      html+=`<tr class="${vis?'visitado':''}">
+        <td><span class="chip${u[3]==='VENUE'?' nuevo':(u[3]==='FLAG'||u[3]==='DELETE'?' viejo':'')}">${esc(tipoTxt(u[3]))}</span></td>
+        <td>${u[7]?esc(u[7]):'<span class="chip">sin nombre</span>'}${u[9]?' <span class="chip solo">casa</span>':''}</td>
+        <td><span class="chip">${esc(D.estados[u[5]]||'sin estado')}</span>${ciu?'<div class="ciudad">'+esc(ciu)+'</div>':''}</td>
+        <td style="white-space:nowrap">${fecha(u[4])} <span class="chip${d>=30?' viejo':(d===0?' nuevo':'')}">${hace(u[4])}</span></td>
+        <td><a class="wme${vis?' hecho':''}" data-id="${esc(k)}" target="wme" href="${permalink(u)}">${vis?'✓ Abierto':'Abrir en WME'}</a>${vis?`<span class="quitar" data-quitar="${esc(k)}" title="Desmarcar">✕</span>`:''}</td></tr>`;
+    });
+    html+='</tbody></table>';
+    $('contenido').innerHTML=html;
+    const pgs=Math.max(1,Math.ceil(total/porPagina));
+    $('pager').style.display=total>porPagina?'flex':'none';
+    $('pg-info').textContent=`${fmt(ini+1)}–${fmt(fin)} de ${fmt(total)} · pág.`;
+    $('pg-num').value=pagina+1;
+    $('pg-num').max=pgs;
+    $('pg-total').textContent=`/ ${pgs}`;
+    $('pg-first').disabled=pagina===0;
+    $('pg-prev').disabled=pagina===0;
+    $('pg-next').disabled=pagina>=pgs-1;
+    $('pg-last').disabled=pagina>=pgs-1;
+  }
+
+  $('contenido').addEventListener('click',e=>{
+    const q=e.target.closest('.quitar');
+    if(q){visitados.delete(q.dataset.quitar);guardar();pintar();return;}
+    marcarVisto(e);
+  });
+  function marcarVisto(e){
+    const a=e.target.closest('a.wme');
+    if(a&&a.dataset.id){visitados.add(a.dataset.id);guardar();setTimeout(pintar,150);}
+  }
+  $('contenido').addEventListener('contextmenu',marcarVisto);
+  $('contenido').addEventListener('auxclick',marcarVisto);
+  $('pg-prev').addEventListener('click',()=>{pagina--;pintar();window.scrollTo(0,0);});
+  $('pg-next').addEventListener('click',()=>{pagina++;pintar();window.scrollTo(0,0);});
+  $('pg-first').addEventListener('click',()=>{pagina=0;pintar();window.scrollTo(0,0);});
+  $('pg-last').addEventListener('click',()=>{pagina=Math.max(0,Math.ceil(lista.length/porPagina)-1);pintar();window.scrollTo(0,0);});
+  function irAPagina(){
+    const pgs=Math.max(1,Math.ceil(lista.length/porPagina));
+    let v=parseInt($('pg-num').value,10);
+    if(isNaN(v))v=pagina+1;
+    pagina=Math.min(Math.max(v,1),pgs)-1;
+    pintar();window.scrollTo(0,0);
+  }
+  $('pg-num').addEventListener('change',irAPagina);
+  $('pg-num').addEventListener('keydown',e=>{if(e.key==='Enter')irAPagina();});
+  ['sel-estado','sel-tipo','sel-edad','sel-casa','sel-orden'].forEach(i=>$(i).addEventListener('change',filtrar));
+  $('buscar').addEventListener('input',()=>{clearTimeout(window._bt);window._bt=setTimeout(filtrar,250);});
+
+  fetch('purs-datos.json',{cache:'no-store'})
+    .then(r=>{if(!r.ok)throw 0;return r.json();})
+    .then(d=>{
+      D=d;
+      D.estados=D.estados||[''];
+      D.ciudades=D.ciudades||[''];
+      D.purs=D.purs||[];
+      tarjetas();llenarSelects();filtrar();
+    })
+    .catch(()=>{$('contenido').innerHTML='<div class="cargando">Todavía no hay datos de PURs. Se llenan cuando se lee el editor.</div>';});
+})();
+</script>
+</body>
+</html>
