@@ -3432,7 +3432,12 @@ def main():
             e = _recientes.get((clase, str(_id)))
             if e is None:
                 e = _recientes[(clase, str(_id))] = [
-                    clase, _id, r["lat"], r["lon"], ef, ed, est, "", "", r.get("rt"), []]
+                    clase, _id, r["lat"], r["lon"], ef, ed, est, "", "", r.get("rt"), [], ""]
+            # cuándo lo leyó el escáner (UTC): lo trae el registro o, si no, su celda
+            esc = r.get("rev") or r.get("r") or (
+                celdas_info.get(str(r.get("celda", r.get("c", ""))), {}) or {}).get("t", "")
+            if esc and esc > e[11]:
+                e[11] = esc
             if tema not in e[10]:
                 e[10].append(tema)
             if not e[7] and ciudad:
@@ -3490,7 +3495,7 @@ def main():
             "total": len(_lista_rec),
             "semana": sum(1 for e in _lista_rec if e[4] >= _sem_rec),
             "campos": ["k", "id", "lat", "lon", "ef", "ed", "estado", "ciudad", "nombre",
-                       "rt", "temas"],
+                       "rt", "temas", "esc"],
             "temas": TEMAS_RECIENTES,
             "tipos": {str(k): v for k, v in ROAD_TYPE_NAMES.items()},
             "lista": _pub_rec,
