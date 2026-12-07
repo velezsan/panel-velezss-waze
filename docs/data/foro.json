@@ -1,9 +1,9 @@
 {
- "actualizado": "2026-12-06T08:49:27+00:00",
+ "actualizado": "2026-12-07T06:52:20+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 83,
- "peticiones": 87,
+ "temas_revisados": 84,
+ "peticiones": 88,
  "errores": 0,
  "champs": {
   "arturoae": {
@@ -75,19 +75,19 @@
     "temas": 0,
     "respuestas": 1
    }
-  },
-  "arielorellana": {
+  }
+ },
+ "usuarios": {
+  "JosLpz": {
    "desbloqueos": {
-    "temas": 0,
-    "respuestas": 2
+    "temas": 2,
+    "respuestas": 0
    },
    "otras": {
     "temas": 0,
     "respuestas": 0
    }
-  }
- },
- "usuarios": {
+  },
   "world_flc51nw2": {
    "desbloqueos": {
     "temas": 1,
@@ -537,26 +537,6 @@
     "temas": 1,
     "respuestas": 1
    }
-  },
-  "usa_re2igohh": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "arielorellana": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 2
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
   }
  },
  "otros_frecuentes": {
@@ -571,9 +551,9 @@
   "world_9jx5hsnm": 4,
   "lilloscar": 3,
   "world_t766j8xl": 3,
+  "JosLpz": 2,
   "tataamiranda": 2,
   "Georsaneditorcdmx": 2,
-  "world_ey9tmsgb": 2,
-  "akron25": 2
+  "world_ey9tmsgb": 2
  }
 }
