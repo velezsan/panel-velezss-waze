@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-07T06:50:14+00:00",
+ "actualizado": "2026-12-07T07:41:53+00:00",
  "env": "row",
- "total": 108450,
+ "total": 108454,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -102,7 +102,7 @@
   {
    "estado": "México",
    "slug": "mexico",
-   "total": 9546,
+   "total": 9550,
    "ciudades": 389
   },
   {
