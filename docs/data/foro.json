@@ -1,11 +1,21 @@
 {
- "actualizado": "2026-12-07T06:52:20+00:00",
+ "actualizado": "2026-12-08T04:57:56+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
  "temas_revisados": 84,
  "peticiones": 88,
  "errores": 0,
  "champs": {
+  "camachista": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 29
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 4
+   }
+  },
   "arturoae": {
    "desbloqueos": {
     "temas": 0,
@@ -24,16 +34,6 @@
    "otras": {
     "temas": 0,
     "respuestas": 0
-   }
-  },
-  "camachista": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 28
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 4
    }
   },
   "gwm_": {
@@ -78,6 +78,26 @@
   }
  },
  "usuarios": {
+  "jcog69": {
+   "desbloqueos": {
+    "temas": 2,
+    "respuestas": 3
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "camachista": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 29
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 4
+   }
+  },
   "JosLpz": {
    "desbloqueos": {
     "temas": 2,
@@ -158,30 +178,10 @@
     "respuestas": 0
    }
   },
-  "camachista": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 28
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 4
-   }
-  },
   "world_prl3akr9": {
    "desbloqueos": {
     "temas": 1,
     "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "jcog69": {
-   "desbloqueos": {
-    "temas": 2,
-    "respuestas": 2
    },
    "otras": {
     "temas": 0,
@@ -543,8 +543,8 @@
   "xl45": 47,
   "world_yeh8sazm": 6,
   "DINSA_CENTRO": 6,
+  "jcog69": 5,
   "world_flc51nw2": 4,
-  "jcog69": 4,
   "JorgeLAB": 4,
   "world_r6y4yry5": 4,
   "LuisCav29": 4,
