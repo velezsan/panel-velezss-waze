@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-08T07:11:03+00:00",
+ "actualizado": "2026-12-08T07:52:06+00:00",
  "env": "row",
- "total": 108460,
+ "total": 108463,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -144,7 +144,7 @@
   {
    "estado": "San Luis Potosí",
    "slug": "san-luis-potosi",
-   "total": 3431,
+   "total": 3434,
    "ciudades": 280
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 43.8,
+  "porcentaje_vuelta": 44.4,
   "modo": "completo"
  },
  "aviso": "",
