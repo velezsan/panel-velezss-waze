@@ -778,9 +778,18 @@ ALLOWED = {
 DEBEN_SER_AREA = {"GAS_STATION", "PARKING_LOT", "AIRPORT"}
 
 
-def es_punto_que_debe_ser_area(cats, area):
+# Las terminales de un aeropuerto sí van como punto: el área es el aeropuerto
+# entero. Santiago lo pidió el 9-dic-2026 al ver "AICM Terminal 1" en la lista.
+_RE_TERMINAL = re.compile(r"\bterminal(es)?\b", re.IGNORECASE)
+
+
+def es_punto_que_debe_ser_area(cats, area, nombre=""):
     """¿Es de las categorías que piden área y está puesto como punto?"""
-    return bool(cats) and not area and any(c in DEBEN_SER_AREA for c in cats)
+    if not cats or area:
+        return False
+    terminal = bool(_RE_TERMINAL.search(nombre or ""))
+    return any(c in DEBEN_SER_AREA and not (c == "AIRPORT" and terminal)
+               for c in cats)
 
 
 # Categorías donde una calle no aplica: son accidentes geográficos y obras, no

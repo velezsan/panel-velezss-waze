@@ -2212,7 +2212,7 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
                     if calle_cercana_tiene_nombre(_ref_pl[0], _ref_pl[1], _tramos_pl) is False:
                         sin_dir = 0
             es_area_pl = (ven.get("geometry") or {}).get("type") != "Point"
-            punto_pl = 1 if es_punto_que_debe_ser_area(cats_pl, es_area_pl) else 0
+            punto_pl = 1 if es_punto_que_debe_ser_area(cats_pl, es_area_pl, nom_pl) else 0
             sug_pl = fix_grammar(nom_pl) if necesita_correccion(nom_pl) else ""
             if sug_pl == nom_pl:
                 sug_pl = ""
@@ -3358,7 +3358,7 @@ def main():
                 exenta_pl = any(c in SIN_CALLE_EXENTAS for c in (r.get("cat") or []))
                 sin_dir_pl = 1 if (r.get("sd") and not exenta_pl) else 0
                 punto_pub = 1 if es_punto_que_debe_ser_area(r.get("cat") or [],
-                                                            r.get("area")) else 0
+                                                            r.get("area"), nom_pl) else 0
                 if not sin_dir_pl and not sug_pl and not punto_pub:
                     continue  # ya no tiene nada que revisar
                 est_pl = (normalizar_estado(r.get("edo", ""), estados_mx)
