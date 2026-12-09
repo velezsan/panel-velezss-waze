@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-09T10:22:52+00:00",
+ "actualizado": "2026-12-09T11:16:51+00:00",
  "env": "row",
- "total": 108386,
+ "total": 108373,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -114,7 +114,7 @@
   {
    "estado": "Nuevo León",
    "slug": "nuevo-leon",
-   "total": 5175,
+   "total": 5162,
    "ciudades": 181
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 62.4,
+  "porcentaje_vuelta": 62.7,
   "modo": "completo"
  },
  "aviso": "",
