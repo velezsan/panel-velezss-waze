@@ -173,7 +173,9 @@
   // categoría y la geometría, no con la marca del escáner, para que la lista
   // salga bien aunque los datos vengan de una corrida anterior a esta regla.
   const AREA_CATS=new Set(['GAS_STATION','PARKING_LOT','AIRPORT']);
-  const esPunto=p=>!p.area&&(p.cat||[]).some(c=>AREA_CATS.has(c));
+  // las terminales de un aeropuerto sí van como punto: el área es el aeropuerto entero
+  const esTerminal=p=>/\bterminal(es)?\b/i.test(p.nom||'');
+  const esPunto=p=>!p.area&&(p.cat||[]).some(c=>AREA_CATS.has(c)&&!(c==='AIRPORT'&&esTerminal(p)));
   // solo los de esta regla: los que deberían ser área y están como punto
   const sinCalle=()=>Object.values((datos&&datos.places)||{}).filter(esPunto);
 
