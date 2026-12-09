@@ -786,10 +786,12 @@ def es_punto_que_debe_ser_area(cats, area):
 # Categorías donde una calle no aplica: son accidentes geográficos y obras, no
 # domicilios. No entran en la regla de "sin dirección" (sí en la ortografía).
 # Santiago pidió sacarlas al ver la primera lista: salían ríos y lagunas.
+# Los parques (PARK) también quedaron fuera, a petición suya el 9-dic-2026.
 SIN_CALLE_EXENTAS = {
     "RIVER_STREAM", "SEA_LAKE_POOL", "CANAL", "DAM", "ISLAND", "FOREST_GROVE",
     "SWAMP_MARSH", "HILL_MOUNTAIN", "BEACH", "TUNNEL", "BRIDGE",
     "JUNCTION_INTERCHANGE", "RAILROAD_CROSSING", "SCENIC_LOOKOUT_VIEWPOINT",
+    "PARK",
 }
 
 LOWERS = {"a", "de", "del", "y", "o", "en", "con", "por", "para", "al", "un", "una", "e", "u",
