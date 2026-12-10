@@ -1,9 +1,9 @@
 {
- "actualizado": "2026-12-10T01:14:28+00:00",
+ "actualizado": "2026-12-10T23:35:42+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 85,
- "peticiones": 89,
+ "temas_revisados": 84,
+ "peticiones": 88,
  "errores": 0,
  "champs": {
   "camachista": {
@@ -13,7 +13,7 @@
    },
    "otras": {
     "temas": 0,
-    "respuestas": 4
+    "respuestas": 3
    }
   },
   "arturoae": {
@@ -105,7 +105,7 @@
    },
    "otras": {
     "temas": 0,
-    "respuestas": 4
+    "respuestas": 3
    }
   },
   "JosLpz": {
@@ -535,16 +535,6 @@
    },
    "otras": {
     "temas": 1,
-    "respuestas": 1
-   }
-  },
-  "world_79yp1s4i": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
     "respuestas": 1
    }
   }
