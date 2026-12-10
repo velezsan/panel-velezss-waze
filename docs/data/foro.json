@@ -1,9 +1,9 @@
 {
- "actualizado": "2026-12-09T03:00:35+00:00",
+ "actualizado": "2026-12-10T01:14:28+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 84,
- "peticiones": 88,
+ "temas_revisados": 85,
+ "peticiones": 89,
  "errores": 0,
  "champs": {
   "camachista": {
@@ -53,7 +53,7 @@
    },
    "otras": {
     "temas": 0,
-    "respuestas": 2
+    "respuestas": 1
    }
   },
   "davidabarca": {
@@ -78,6 +78,16 @@
   }
  },
  "usuarios": {
+  "world_8et9xpqb": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
   "jcog69": {
    "desbloqueos": {
     "temas": 2,
@@ -305,7 +315,7 @@
    },
    "otras": {
     "temas": 0,
-    "respuestas": 2
+    "respuestas": 1
    }
   },
   "world_ftrex3sr": {
@@ -534,7 +544,7 @@
     "respuestas": 0
    },
    "otras": {
-    "temas": 1,
+    "temas": 0,
     "respuestas": 1
    }
   }
@@ -551,9 +561,9 @@
   "world_9jx5hsnm": 4,
   "lilloscar": 3,
   "world_t766j8xl": 3,
+  "world_8et9xpqb": 2,
   "JosLpz": 2,
   "tataamiranda": 2,
-  "Georsaneditorcdmx": 2,
-  "world_ey9tmsgb": 2
+  "Georsaneditorcdmx": 2
  }
 }
