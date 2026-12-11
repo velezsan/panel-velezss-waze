@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-11T14:21:43+00:00",
+ "actualizado": "2026-12-11T15:12:11+00:00",
  "env": "row",
- "total": 108390,
+ "total": 108396,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -72,8 +72,8 @@
   {
    "estado": "Guerrero",
    "slug": "guerrero",
-   "total": 3359,
-   "ciudades": 139
+   "total": 3365,
+   "ciudades": 140
   },
   {
    "estado": "Hidalgo",
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 14.3,
+  "porcentaje_vuelta": 14.7,
   "modo": "completo"
  },
  "aviso": "",
