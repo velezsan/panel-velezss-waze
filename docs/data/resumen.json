@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-11T12:53:15+00:00",
+ "actualizado": "2026-12-11T13:33:56+00:00",
  "env": "row",
- "total": 108384,
+ "total": 108390,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -30,7 +30,7 @@
   {
    "estado": "Chiapas",
    "slug": "chiapas",
-   "total": 1756,
+   "total": 1759,
    "ciudades": 179
   },
   {
@@ -72,7 +72,7 @@
   {
    "estado": "Guerrero",
    "slug": "guerrero",
-   "total": 3356,
+   "total": 3359,
    "ciudades": 139
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 13.4,
+  "porcentaje_vuelta": 14.0,
   "modo": "completo"
  },
  "aviso": "",
