@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-11T03:16:57+00:00",
+ "actualizado": "2026-12-11T04:12:04+00:00",
  "env": "row",
- "total": 108373,
+ "total": 108380,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -30,8 +30,8 @@
   {
    "estado": "Chiapas",
    "slug": "chiapas",
-   "total": 1744,
-   "ciudades": 178
+   "total": 1752,
+   "ciudades": 179
   },
   {
    "estado": "Chihuahua",
@@ -48,8 +48,8 @@
   {
    "estado": "Coahuila",
    "slug": "coahuila",
-   "total": 3411,
-   "ciudades": 110
+   "total": 3409,
+   "ciudades": 109
   },
   {
    "estado": "Colima",
@@ -114,8 +114,8 @@
   {
    "estado": "Nuevo León",
    "slug": "nuevo-leon",
-   "total": 5162,
-   "ciudades": 181
+   "total": 5161,
+   "ciudades": 180
   },
   {
    "estado": "Oaxaca",
@@ -162,13 +162,13 @@
   {
    "estado": "Tabasco",
    "slug": "tabasco",
-   "total": 1370,
-   "ciudades": 51
+   "total": 1373,
+   "ciudades": 52
   },
   {
    "estado": "Tamaulipas",
    "slug": "tamaulipas",
-   "total": 1214,
+   "total": 1213,
    "ciudades": 98
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 2.9,
+  "porcentaje_vuelta": 5.8,
   "modo": "completo"
  },
  "aviso": "",
