@@ -1,21 +1,11 @@
 {
- "actualizado": "2026-12-11T21:42:43+00:00",
+ "actualizado": "2026-12-12T19:46:55+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 85,
- "peticiones": 89,
+ "temas_revisados": 86,
+ "peticiones": 90,
  "errores": 0,
  "champs": {
-  "arturoae": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 4
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 1
-   }
-  },
   "camachista": {
    "desbloqueos": {
     "temas": 0,
@@ -24,6 +14,16 @@
    "otras": {
     "temas": 0,
     "respuestas": 3
+   }
+  },
+  "arturoae": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 4
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
    }
   },
   "eumirgarciac2": {
@@ -78,6 +78,26 @@
   }
  },
  "usuarios": {
+  "jcog69": {
+   "desbloqueos": {
+    "temas": 3,
+    "respuestas": 4
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "camachista": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 29
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 3
+   }
+  },
   "JosLpz": {
    "desbloqueos": {
     "temas": 3,
@@ -106,26 +126,6 @@
    "otras": {
     "temas": 0,
     "respuestas": 0
-   }
-  },
-  "jcog69": {
-   "desbloqueos": {
-    "temas": 2,
-    "respuestas": 3
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "camachista": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 29
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 3
    }
   },
   "world_flc51nw2": {
@@ -518,16 +518,6 @@
     "respuestas": 0
    }
   },
-  "world_gcr4fuhs": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 1
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
   "CasaTinta": {
    "desbloqueos": {
     "temas": 0,
@@ -541,9 +531,9 @@
  },
  "otros_frecuentes": {
   "xl45": 47,
+  "jcog69": 7,
   "world_yeh8sazm": 6,
   "DINSA_CENTRO": 6,
-  "jcog69": 5,
   "world_flc51nw2": 4,
   "JorgeLAB": 4,
   "world_r6y4yry5": 4,
