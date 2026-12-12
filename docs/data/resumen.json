@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-12T01:15:48+00:00",
+ "actualizado": "2026-12-12T01:22:23+00:00",
  "env": "row",
- "total": 108405,
+ "total": 108403,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -162,8 +162,8 @@
   {
    "estado": "Tabasco",
    "slug": "tabasco",
-   "total": 1375,
-   "ciudades": 52
+   "total": 1373,
+   "ciudades": 51
   },
   {
    "estado": "Tamaulipas",
