@@ -1,15 +1,15 @@
 {
- "actualizado": "2026-12-12T19:46:55+00:00",
+ "actualizado": "2026-12-13T17:46:57+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 86,
- "peticiones": 90,
+ "temas_revisados": 88,
+ "peticiones": 92,
  "errores": 0,
  "champs": {
   "camachista": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 29
+    "respuestas": 31
    },
    "otras": {
     "temas": 0,
@@ -78,6 +78,26 @@
   }
  },
  "usuarios": {
+  "world_t98skjel": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "TheSammirs": {
+   "desbloqueos": {
+    "temas": 2,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
   "jcog69": {
    "desbloqueos": {
     "temas": 3,
@@ -91,7 +111,7 @@
   "camachista": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 29
+    "respuestas": 31
    },
    "otras": {
     "temas": 0,
@@ -139,16 +159,6 @@
    }
   },
   "world_54amegop": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "TheSammirs": {
    "desbloqueos": {
     "temas": 1,
     "respuestas": 0
@@ -398,16 +408,6 @@
     "respuestas": 0
    }
   },
-  "DINSA_CENTRO": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 1,
-    "respuestas": 5
-   }
-  },
   "DavidAbarca": {
    "desbloqueos": {
     "temas": 0,
@@ -416,6 +416,16 @@
    "otras": {
     "temas": 0,
     "respuestas": 2
+   }
+  },
+  "DINSA_CENTRO": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 5
    }
   },
   "akron25": {
@@ -533,7 +543,7 @@
   "xl45": 47,
   "jcog69": 7,
   "world_yeh8sazm": 6,
-  "DINSA_CENTRO": 6,
+  "DINSA_CENTRO": 5,
   "world_flc51nw2": 4,
   "JorgeLAB": 4,
   "world_r6y4yry5": 4,
@@ -542,8 +552,8 @@
   "JosLpz": 3,
   "lilloscar": 3,
   "world_t766j8xl": 3,
+  "TheSammirs": 2,
   "world_8et9xpqb": 2,
-  "tataamiranda": 2,
-  "Georsaneditorcdmx": 2
+  "tataamiranda": 2
  }
 }
