@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-14T01:57:49+00:00",
+ "actualizado": "2026-12-14T02:38:55+00:00",
  "env": "row",
- "total": 108415,
+ "total": 108427,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -192,8 +192,8 @@
   {
    "estado": "Zacatecas",
    "slug": "zacatecas",
-   "total": 2940,
-   "ciudades": 266
+   "total": 2952,
+   "ciudades": 267
   }
  ],
  "progreso": {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 43.4,
+  "porcentaje_vuelta": 44.1,
   "modo": "completo"
  },
  "aviso": "",
