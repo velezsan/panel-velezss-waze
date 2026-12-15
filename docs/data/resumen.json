@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-15T21:37:32+00:00",
+ "actualizado": "2026-12-15T22:18:27+00:00",
  "env": "row",
  "total": 108882,
  "estados": [
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 68.9,
+  "porcentaje_vuelta": 69.3,
   "modo": "completo"
  },
  "aviso": "",
