@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-15T03:00:12+00:00",
+ "actualizado": "2026-12-15T03:52:49+00:00",
  "env": "row",
- "total": 108433,
+ "total": 108613,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -114,7 +114,7 @@
   {
    "estado": "Nuevo León",
    "slug": "nuevo-leon",
-   "total": 5165,
+   "total": 5166,
    "ciudades": 180
   },
   {
@@ -168,8 +168,8 @@
   {
    "estado": "Tamaulipas",
    "slug": "tamaulipas",
-   "total": 1214,
-   "ciudades": 98
+   "total": 1393,
+   "ciudades": 100
   },
   {
    "estado": "Tlaxcala",
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 61.8,
+  "porcentaje_vuelta": 62.1,
   "modo": "completo"
  },
  "aviso": "",
