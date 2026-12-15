@@ -1,15 +1,25 @@
 {
- "actualizado": "2026-12-14T15:56:24+00:00",
+ "actualizado": "2026-12-15T16:27:25+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 87,
- "peticiones": 91,
+ "temas_revisados": 86,
+ "peticiones": 90,
  "errores": 0,
  "champs": {
+  "eumirgarciac2": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 21
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
   "camachista": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 31
+    "respuestas": 30
    },
    "otras": {
     "temas": 0,
@@ -24,16 +34,6 @@
    "otras": {
     "temas": 0,
     "respuestas": 1
-   }
-  },
-  "eumirgarciac2": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 20
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
    }
   },
   "gwm_": {
@@ -78,9 +78,9 @@
   }
  },
  "usuarios": {
-  "world_t98skjel": {
+  "TheSammirs": {
    "desbloqueos": {
-    "temas": 1,
+    "temas": 2,
     "respuestas": 0
    },
    "otras": {
@@ -88,9 +88,19 @@
     "respuestas": 0
    }
   },
-  "TheSammirs": {
+  "EumirGarciaC2": {
    "desbloqueos": {
-    "temas": 2,
+    "temas": 0,
+    "respuestas": 21
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "world_t98skjel": {
+   "desbloqueos": {
+    "temas": 1,
     "respuestas": 0
    },
    "otras": {
@@ -111,7 +121,7 @@
   "camachista": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 31
+    "respuestas": 30
    },
    "otras": {
     "temas": 0,
@@ -162,16 +172,6 @@
    "desbloqueos": {
     "temas": 1,
     "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "EumirGarciaC2": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 20
    },
    "otras": {
     "temas": 0,
