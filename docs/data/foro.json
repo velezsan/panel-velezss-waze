@@ -1,15 +1,15 @@
 {
- "actualizado": "2026-12-15T16:27:25+00:00",
+ "actualizado": "2026-12-16T14:36:25+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 86,
- "peticiones": 90,
+ "temas_revisados": 87,
+ "peticiones": 91,
  "errores": 0,
  "champs": {
   "eumirgarciac2": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 21
+    "respuestas": 22
    },
    "otras": {
     "temas": 0,
@@ -78,9 +78,9 @@
   }
  },
  "usuarios": {
-  "TheSammirs": {
+  "JosLpz": {
    "desbloqueos": {
-    "temas": 2,
+    "temas": 3,
     "respuestas": 0
    },
    "otras": {
@@ -91,7 +91,27 @@
   "EumirGarciaC2": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 21
+    "respuestas": 22
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "world_toosut6p": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 0
+   }
+  },
+  "TheSammirs": {
+   "desbloqueos": {
+    "temas": 2,
+    "respuestas": 1
    },
    "otras": {
     "temas": 0,
@@ -122,16 +142,6 @@
    "desbloqueos": {
     "temas": 0,
     "respuestas": 30
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "JosLpz": {
-   "desbloqueos": {
-    "temas": 3,
-    "respuestas": 0
    },
    "otras": {
     "temas": 0,
@@ -540,9 +550,9 @@
   "LuisCav29": 4,
   "world_9jx5hsnm": 4,
   "JosLpz": 3,
+  "TheSammirs": 3,
   "lilloscar": 3,
   "world_t766j8xl": 3,
-  "TheSammirs": 2,
   "world_8et9xpqb": 2,
   "tataamiranda": 2
  }
