@@ -1,19 +1,19 @@
 {
  "ok": true,
- "fecha": "2026-12-17T05:58:48.586511+00:00",
+ "fecha": "2026-12-17T09:01:16.037779+00:00",
  "modo": "completo",
- "celdas": 1576,
- "peticiones": 1576,
- "segmentos_vistos": 88415,
- "sin_nombre_en_corrida": 9,
+ "celdas": 1274,
+ "peticiones": 1274,
+ "segmentos_vistos": 505943,
+ "sin_nombre_en_corrida": 109,
  "total_acumulado": 97,
- "peticiones_inegi": 5,
+ "peticiones_inegi": 6,
  "errores_inegi": 0,
- "inegi_de_memoria": 5732,
+ "inegi_de_memoria": 44639,
  "inegi_sembrados": 0,
  "inegi_memoria_total": 38214,
  "inegi_en_paralelo": 1,
  "inegi_tandas_paralelas": 0,
  "inegi_paralelo_apagado": "",
- "minutos": 210.1
+ "minutos": 169.9
 }
