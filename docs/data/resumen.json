@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-18T18:25:51+00:00",
+ "actualizado": "2026-12-18T19:18:13+00:00",
  "env": "row",
- "total": 108909,
+ "total": 108911,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -102,7 +102,7 @@
   {
    "estado": "México",
    "slug": "mexico",
-   "total": 9563,
+   "total": 9565,
    "ciudades": 391
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 27.4,
+  "porcentaje_vuelta": 28.1,
   "modo": "completo"
  },
  "aviso": "",
