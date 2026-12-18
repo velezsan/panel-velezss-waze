@@ -1,11 +1,21 @@
 {
- "actualizado": "2026-12-17T12:43:36+00:00",
+ "actualizado": "2026-12-18T11:03:51+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 88,
- "peticiones": 92,
+ "temas_revisados": 94,
+ "peticiones": 99,
  "errores": 0,
  "champs": {
+  "gwm_": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 51
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 2
+   }
+  },
   "eumirgarciac2": {
    "desbloqueos": {
     "temas": 0,
@@ -36,20 +46,20 @@
     "respuestas": 1
    }
   },
-  "gwm_": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 39
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 2
-   }
-  },
   "maalrivba": {
    "desbloqueos": {
     "temas": 0,
     "respuestas": 4
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
+  "hector_hf": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 1
    },
    "otras": {
     "temas": 0,
@@ -63,21 +73,61 @@
    },
    "otras": {
     "temas": 0,
-    "respuestas": 2
-   }
-  },
-  "hector_hf": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 1
-   },
-   "otras": {
-    "temas": 0,
     "respuestas": 1
    }
   }
  },
  "usuarios": {
+  "world_54amegop": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "GWM": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 51
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 2
+   }
+  },
+  "JosLpz": {
+   "desbloqueos": {
+    "temas": 3,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "TheSammirs": {
+   "desbloqueos": {
+    "temas": 8,
+    "respuestas": 2
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "world_t98skjel": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
   "arecruz": {
    "desbloqueos": {
     "temas": 1,
@@ -88,10 +138,10 @@
     "respuestas": 0
    }
   },
-  "JosLpz": {
+  "world_8et9xpqb": {
    "desbloqueos": {
-    "temas": 3,
-    "respuestas": 0
+    "temas": 1,
+    "respuestas": 2
    },
    "otras": {
     "temas": 0,
@@ -115,26 +165,6 @@
    },
    "otras": {
     "temas": 1,
-    "respuestas": 0
-   }
-  },
-  "TheSammirs": {
-   "desbloqueos": {
-    "temas": 2,
-    "respuestas": 1
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "world_t98skjel": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
     "respuestas": 0
    }
   },
@@ -168,30 +198,10 @@
     "respuestas": 1
    }
   },
-  "world_8et9xpqb": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 1
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
   "world_flc51nw2": {
    "desbloqueos": {
     "temas": 1,
     "respuestas": 3
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "world_54amegop": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 0
    },
    "otras": {
     "temas": 0,
@@ -256,16 +266,6 @@
    "otras": {
     "temas": 0,
     "respuestas": 0
-   }
-  },
-  "GWM": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 39
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 2
    }
   },
   "xl45": {
@@ -428,16 +428,6 @@
     "respuestas": 0
    }
   },
-  "DavidAbarca": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 2
-   }
-  },
   "DINSA_CENTRO": {
    "desbloqueos": {
     "temas": 0,
@@ -508,6 +498,16 @@
     "respuestas": 0
    }
   },
+  "DavidAbarca": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
   "world_210kdrsh": {
    "desbloqueos": {
     "temas": 0,
@@ -551,6 +551,7 @@
  },
  "otros_frecuentes": {
   "xl45": 47,
+  "TheSammirs": 10,
   "jcog69": 7,
   "world_yeh8sazm": 6,
   "DINSA_CENTRO": 5,
@@ -560,10 +561,9 @@
   "LuisCav29": 4,
   "world_9jx5hsnm": 4,
   "JosLpz": 3,
-  "TheSammirs": 3,
+  "world_8et9xpqb": 3,
   "lilloscar": 3,
   "world_t766j8xl": 3,
-  "arecruz": 2,
-  "world_8et9xpqb": 2
+  "arecruz": 2
  }
 }
