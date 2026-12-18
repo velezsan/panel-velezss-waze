@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-18T12:35:48+00:00",
+ "actualizado": "2026-12-18T13:16:39+00:00",
  "env": "row",
- "total": 108898,
+ "total": 108896,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -138,8 +138,8 @@
   {
    "estado": "Quintana Roo",
    "slug": "quintana-roo",
-   "total": 2013,
-   "ciudades": 43
+   "total": 2011,
+   "ciudades": 42
   },
   {
    "estado": "San Luis Potosí",
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 22.5,
+  "porcentaje_vuelta": 23.1,
   "modo": "completo"
  },
  "aviso": "",
