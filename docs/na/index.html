@@ -118,6 +118,11 @@
         <div class="d">Lugares nuevos, fotos y cambios a places que mandaron los conductores y esperan revisión.</div>
         <div class="dato"><span class="num" id="pur-total">—</span><span class="n" id="n-purs"></span></div>
       </a>
+      <a class="seccion" href="mps.html">
+        <div class="cab"><div class="ico" aria-hidden="true">⚠️</div><div class="t">MPs abiertos</div></div>
+        <div class="d">Problemas que Waze detecta solo: segmentos sin giros de entrada o de salida, torcidos, flotantes o sin dirección.</div>
+        <div class="dato"><span class="num" id="mp-total">—</span><span class="n" id="n-mps"></span></div>
+      </a>
       <a class="seccion" href="comentarios.html">
         <div class="cab"><div class="ico" aria-hidden="true">💬</div><div class="t">Comentarios de mapa</div></div>
         <div class="d">Notas del mapa con asunto, descripción, bloqueo, creador y último editor.</div>
@@ -174,6 +179,10 @@
     var v=(d.purs||[]).filter(function(u){return (Date.now()/1000-u[4])/86400>=30;}).length;
     pon('pur-total',fmt((d.purs||[]).length));pon('n-purs','pendientes · '+fmt(v)+' de más de 30 días');
   }).catch(function(){pon('pur-total','—');pon('n-purs','sin datos todavía');});
+  json('mps-datos.json').then(function(d){
+    var g=(d.mps||[]).filter(function(u){return u[3]==='20'||u[3]==='5';}).length;
+    pon('mp-total',fmt((d.mps||[]).length));pon('n-mps','abiertos · '+fmt(g)+' sin giros');
+  }).catch(function(){pon('mp-total','—');pon('n-mps','sin datos todavía');});
   json(D+'recientes.json').then(function(d){pon('rc-total',fmt(d.semana));pon('n-recientes','editados en 7 días');})
     .catch(function(){pon('rc-total','—');pon('n-recientes','sin datos todavía');});
   lista('sinvel/index.json','sv-total','n-sinvel','segmentos');
