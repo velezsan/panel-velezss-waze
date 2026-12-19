@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-19T18:07:38+00:00",
+ "actualizado": "2026-12-19T18:48:37+00:00",
  "env": "row",
- "total": 108939,
+ "total": 108952,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -60,7 +60,7 @@
   {
    "estado": "Durango",
    "slug": "durango",
-   "total": 1400,
+   "total": 1413,
    "ciudades": 87
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 51.3,
+  "porcentaje_vuelta": 52.2,
   "modo": "completo"
  },
  "aviso": "",
