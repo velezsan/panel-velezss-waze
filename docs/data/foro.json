@@ -1,19 +1,39 @@
 {
- "actualizado": "2026-12-18T11:03:51+00:00",
+ "actualizado": "2026-12-19T09:11:28+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
  "temas_revisados": 94,
  "peticiones": 99,
  "errores": 0,
  "champs": {
-  "gwm_": {
+  "arturoae": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 51
+    "respuestas": 5
    },
    "otras": {
     "temas": 0,
-    "respuestas": 2
+    "respuestas": 1
+   }
+  },
+  "drysoft": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
+  "gwm_": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 47
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
    }
   },
   "eumirgarciac2": {
@@ -34,16 +54,6 @@
    "otras": {
     "temas": 0,
     "respuestas": 0
-   }
-  },
-  "arturoae": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 4
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 1
    }
   },
   "maalrivba": {
@@ -78,7 +88,47 @@
   }
  },
  "usuarios": {
-  "world_54amegop": {
+  "world_flc51nw2": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 3
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "arturoae": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 5
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
+  "gouproducciones": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 0
+   }
+  },
+  "drysoft": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
+  "world_f5v8r16u": {
    "desbloqueos": {
     "temas": 1,
     "respuestas": 0
@@ -91,11 +141,21 @@
   "GWM": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 51
+    "respuestas": 47
    },
    "otras": {
     "temas": 0,
-    "respuestas": 2
+    "respuestas": 1
+   }
+  },
+  "world_54amegop": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
    }
   },
   "JosLpz": {
@@ -182,26 +242,6 @@
    "desbloqueos": {
     "temas": 0,
     "respuestas": 30
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "arturoae": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 4
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 1
-   }
-  },
-  "world_flc51nw2": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 3
    },
    "otras": {
     "temas": 0,
@@ -480,11 +520,11 @@
   },
   "world_9jx5hsnm": {
    "desbloqueos": {
-    "temas": 1,
+    "temas": 0,
     "respuestas": 1
    },
    "otras": {
-    "temas": 1,
+    "temas": 0,
     "respuestas": 1
    }
   },
@@ -537,16 +577,6 @@
     "temas": 1,
     "respuestas": 0
    }
-  },
-  "world_xvxh45ps": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
   }
  },
  "otros_frecuentes": {
@@ -559,11 +589,11 @@
   "JorgeLAB": 4,
   "world_r6y4yry5": 4,
   "LuisCav29": 4,
-  "world_9jx5hsnm": 4,
   "JosLpz": 3,
   "world_8et9xpqb": 3,
   "lilloscar": 3,
   "world_t766j8xl": 3,
-  "arecruz": 2
+  "arecruz": 2,
+  "tataamiranda": 2
  }
 }
