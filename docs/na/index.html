@@ -63,6 +63,11 @@
         <div class="d">Segmentos que alguien dibujó y nadie confirmó: sin calle ni ciudad.</div>
         <div class="dato"><span class="num" id="r-total">—</span><span class="n" id="n-rojos"></span></div>
       </a>
+      <a class="seccion" href="desconectados.html">
+        <div class="cab"><div class="ico" aria-hidden="true">🧩</div><div class="t">Segmentos desconectados</div></div>
+        <div class="d">Vías por las que se maneja y que no tocan a ningún otro segmento.</div>
+        <div class="dato"><span class="num" id="dc-total">—</span><span class="n" id="n-desc"></span></div>
+      </a>
       <a class="seccion" href="sin-velocidad.html">
         <div class="cab"><div class="ico" aria-hidden="true">🚫</div><div class="t">Sin límite de velocidad</div></div>
         <div class="d">Segmentos de cualquier tipo de vía sin límite de velocidad en algún sentido.</div>
@@ -175,6 +180,13 @@
   lista('velocidades/index.json','v-total','n-velocidades','segmentos');
   lista('ancho/index.json','a-total','n-ancho','segmentos');
   lista('rojos/index.json','r-total','n-rojos','segmentos');
+  // los desconectados los busca un escáner aparte, en su propio repositorio
+  json('https://raw.githubusercontent.com/velezsan/escaner-desconectados-waze/main/datos/desconectados.json').then(function(d){
+    var env=/data-na/.test(D)?'usa':'row';
+    var n=(d.lista||[]).filter(function(u){return u[1]===env;}).length;
+    var p=d.celdas_total?Math.min(100,Math.floor(100*(d.celdas_hechas||0)/d.celdas_total)):0;
+    pon('dc-total',fmt(n));pon('n-desc','segmentos · vuelta '+(d.vuelta||1)+' al '+p+'%');
+  }).catch(function(){pon('dc-total','—');pon('n-desc','sin datos todavía');});
   json('purs-datos.json').then(function(d){
     var v=(d.purs||[]).filter(function(u){return (Date.now()/1000-u[4])/86400>=30;}).length;
     pon('pur-total',fmt((d.purs||[]).length));pon('n-purs','pendientes · '+fmt(v)+' de más de 30 días');
