@@ -298,32 +298,38 @@ window.BUILDPUR = (venues, panel, ahora) => {
 };
 // Se sube docs/purs-datos.json (con los tres de URs o en su propio commit) y lo mismo en docs/na.
 
-// ===== BLOQUE 6 (pestaña del WME): leer los MPs (Map Problems)
+// ===== BLOQUE 6 (pestaña del WME): leer los MPs (Map Problems), abiertos y cerrados
 // Los MPs sí están en gRPC, en searchMapProblems, junto a los URs. La petición es
-// {1:{1:{1:bbox, 5:145, 6:"", 7:""}, 2:{2:1}}, 2:límite, 5:orden} y NO depende del filtro
-// guardado (TodoMX y TodoMX (Con Cerrados) mandan lo mismo). La respuesta trae en el
-// campo 3.1 el total de la celda, así que se sabe si vino completa; si no, se parte en cuatro.
-// De cada registro: 1.1 id, 2 tipo, 3.2 punto (lon, lat), 4 severidad (1 baja, 3 alta),
-// 5.1 detectado (segundos), 10.1 segmento, 15.6.2 estado, 15.7.2 ciudad. Cuando un editor
-// ya lo marcó vienen además 6.1 (cuándo), 7 (1 resuelto) y 8.2 (quién), y la severidad sube a 3.
+// {1:{1:{1:bbox, 5:145, 6:"", 7:""}, 2:{2:E}}, 2:límite, 5:orden} y NO depende del filtro
+// guardado. E dice cuáles: 1 los abiertos, 2 los cerrados (sin ese campo vienen todos).
+// La respuesta trae en el campo 3.1 el total de la celda, así que se sabe si vino completa;
+// si no, se parte en cuatro (solo pasa con los cerrados, en cuatro celdas).
+// De cada registro: 1.1 id, 2 tipo, 3.2 punto (lon, lat), 5.1 detectado (segundos), 10.1 segmento,
+// 15.6.2 estado, 15.7.2 ciudad, y el campo 4, que es en qué va:
+//   1 abierto · 3 abierto pero un editor ya lo marcó · 2 y 4 cerrado.
+// Cuando un editor lo marcó o lo cerró vienen 6.1 (cuándo), 7 (1 resuelto, 2 no identificado)
+// y 8.2 (quién). Los que se cierran solos traen al usuario «map_problems» (con 7 = 3) o a nadie.
+// De los cerrados Waze guarda todo el histórico, no una ventana: hay cierres de 2019.
 // Los tipos van en el orden de la lista vieja de i18n: 1 torcido, 2 flotante, 5 sin giros de
-// salida, 15 falta dirección, 16 glorieta irregular, 20 sin giros de entrada.
-// Probado el 19-dic-2026: ROW 160 peticiones y 2,837 MPs en 2 min; NA 160 peticiones y 27.
+// salida, 14 peaje, 15 falta dirección, 16 glorieta irregular, 20 sin giros de entrada.
+// Probado el 19-dic-2026: abiertos, ROW 160 peticiones y 2,837 MPs, NA 160 y 27; cerrados,
+// ROW 176 peticiones y 2,566 MPs (698 cerrados por editores), NA 160 y 47. Unos 2.5 min cada barrido.
 // SOLO LEE: nunca se abre un MP ni se le da clic a un renglón de la lista. Usa window.PB (bloque 2).
 window.NORM = u => { if (u.length && u[0] !== 0 && u[0] !== 0x80) { const parts = PB.str(u).replace(/\s+/g, '').match(/[A-Za-z0-9+\/]+={0,2}/g) || []; const bufs = parts.map(p => PB.b64d(p)); const tot = bufs.reduce((a, b) => a + b.length, 0); const o = new Uint8Array(tot); let k = 0; for (const b of bufs) { o.set(b, k); k += b.length; } return o; } return u; };
 {
   const pt = (lon, lat) => PB.enc([[101, 0, BigInt(Math.round(lon * 1e6))], [102, 0, BigInt(Math.round(lat * 1e6))]]);
   const vacio = new Uint8Array(0);
   window.MPQ = {
-    body(bb, lim) {
+    // cuales: 1 abiertos, 2 cerrados
+    body(bb, cuales, lim) {
       const bbox = PB.enc([[1, 2, pt(bb[0], bb[1])], [2, 2, pt(bb[2], bb[3])]]);
       const i1 = PB.enc([[1, 2, bbox], [5, 0, 145n], [6, 2, vacio], [7, 2, vacio]]);
-      const m = PB.enc([[1, 2, PB.enc([[1, 2, i1], [2, 2, PB.enc([[2, 0, 1n]])]])], [2, 0, BigInt(lim || 240)], [5, 2, Uint8Array.from([2])]]);
+      const m = PB.enc([[1, 2, PB.enc([[1, 2, i1], [2, 2, PB.enc([[2, 0, BigInt(cuales)]])]])], [2, 0, BigInt(lim || 500)], [5, 2, Uint8Array.from([2])]]);
       return PB.b64e(PB.frame(m));
     },
-    async pedir(env, bb, lim) {
+    async pedir(env, bb, cuales, lim) {
       const url = (env === 'usa' ? '/Descartes' : '/row-Descartes') + '/grpc/com.waze.mapeditor.web.api.MapEditorWebServer/searchMapProblems';
-      const r = await fetch(url, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/grpc-web-text', 'x-grpc-web': '1', 'x-user-agent': 'grpc-web-javascript/0.1' }, body: this.body(bb, lim) });
+      const r = await fetch(url, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/grpc-web-text', 'x-grpc-web': '1', 'x-user-agent': 'grpc-web-javascript/0.1' }, body: this.body(bb, cuales, lim) });
       if (!r.ok) throw new Error('http ' + r.status);
       const u = NORM(new Uint8Array(await r.arrayBuffer()));
       const recs = []; let total = null;
@@ -337,22 +343,26 @@ window.NORM = u => { if (u.length && u[0] !== 0 && u[0] !== 0x80) { const parts 
       if (p) { const pl = PB.dec(p); const a = PB.get(pl, 1), b = PB.get(pl, 2); if (a && a.length === 8) lon = PB.dbl(a); if (b && b.length === 8) lat = PB.dbl(b); }
       const s = u => (u && typeof u !== 'bigint') ? PB.str(u) : ''; const num = x => x === undefined ? 0 : Number(x);
       const loc = g(15);
-      // res: -1 si nadie lo ha marcado · us/ru: quién lo marcó y cuándo
-      return { id: num(sub(g(1), 1)), t: num(g(2)), lon, lat, sev: num(g(4)), c: num(sub(g(5), 1)), ru: num(sub(g(6), 1)), res: g(7) === undefined ? -1 : num(g(7)), us: s(sub(g(8), 2)), seg: num(sub(g(10), 1)), edo: s(sub(sub(loc, 6), 2)), ciu: s(sub(sub(loc, 7), 2)) };
+      // st: en qué va (campo 4) · res: -1 si nadie lo ha marcado · us/ru: quién lo marcó o lo cerró y cuándo
+      return { id: num(sub(g(1), 1)), t: num(g(2)), lon, lat, st: num(g(4)), c: num(sub(g(5), 1)), ru: num(sub(g(6), 1)), res: g(7) === undefined ? -1 : num(g(7)), us: s(sub(g(8), 2)), seg: num(sub(g(10), 1)), edo: s(sub(sub(loc, 6), 2)), ciu: s(sub(sub(loc, 7), 2)) };
     }
   };
 }
-window.M = { row: { m: new Map(), req: 0, err: [], fin: false, topes: 0, part: 0 }, usa: { m: new Map(), req: 0, err: [], fin: false, topes: 0, part: 0 }, t0: Date.now(), fase: 'row' };
+{
+  const nuevo = () => ({ m: new Map(), req: 0, err: [], fin: false, topes: 0, part: 0 });
+  // ab = abiertos, ce = cerrados; cada uno con su servidor
+  window.M = { ab: { row: nuevo(), usa: nuevo() }, ce: { row: nuevo(), usa: nuevo() }, t0: Date.now(), fase: 'ab row' };
+}
 (async () => {  // una petición a la vez; el avance se consulta en window.M (fase 'listo' al terminar)
   const dormir = ms => new Promise(r => setTimeout(r, ms));
-  for (const env of ['row', 'usa']) {
-    const S = window.M[env]; window.M.fase = env; const cola = [];
+  for (const [grupo, cuales] of [['ab', 1], ['ce', 2]]) for (const env of ['row', 'usa']) {
+    const S = window.M[grupo][env]; window.M.fase = grupo + ' ' + env; const cola = [];
     for (let lon = -118; lon < -86; lon += 2) for (let lat = 14; lat < 33; lat += 2) cola.push([[lon, lat, lon + 2, Math.min(lat + 2, 33)], 0]);
     while (cola.length) {
-      if (S.req > 900) { S.err.push('tope de peticiones'); break; }
+      if (S.req > 1500) { S.err.push('tope de peticiones'); break; }
       const [bb, prof] = cola.shift(); let r = null;
       for (let intento = 0; intento < 3 && !r; intento++) {
-        try { r = await MPQ.pedir(env, bb, 500); } catch (e) {
+        try { r = await MPQ.pedir(env, bb, cuales, 500); } catch (e) {
           if (/http 429/.test(String(e))) { window.M.fase = 'alto429'; return; }   // Waze pide parar: se para
           await dormir(2500 * (intento + 1)); if (intento === 2) S.err.push(bb.join(',') + ' ' + String(e).slice(0, 40)); }
       }
@@ -374,30 +384,50 @@ window.M = { row: { m: new Map(), req: 0, err: [], fin: false, topes: 0, part: 0
   window.M.fase = 'listo'; window.M.t1 = Date.now();
 })();
 // Cuando window.M.fase === 'listo' se manda a la pestaña de GitHub igual que lo demás:
-//   const pk={t:Math.floor(Date.now()/1000),mrow:[...M.row.m.values()],musa:[...M.usa.m.values()]};
+//   const v=S=>[...S.m.values()];
+//   const pk={t:Math.floor(Date.now()/1000),mrow:v(M.ab.row),musa:v(M.ab.usa),crow:v(M.ce.row),cusa:v(M.ce.usa)};
 
 // ===== BLOQUE 7 (pestaña de GitHub): armar mps-datos.json de cada panel
-// recs = pk.mrow o pk.musa; panel = 'row' o 'na'; ahora = pk.t
-window.BUILDMP = (recs, panel, ahora) => {
-  const esNA = panel === 'na';
+// abiertos = pk.mrow o pk.musa; cerrados = pk.crow o pk.cusa; panel = 'row' o 'na'; ahora = pk.t
+window.BUILDMP = (abiertos, cerrados, panel, ahora) => {
+  const esNA = panel === 'na'; const VENTANA = 365;   // días de cierres que cuenta la página de Editores
   const ALIAS = { 'veracruz de ignacio de la llave': 'Veracruz', 'coahuila de zaragoza': 'Coahuila', 'michoacán de ocampo': 'Michoacán', 'michoacan de ocampo': 'Michoacán', 'querétaro de arteaga': 'Querétaro', 'queretaro de arteaga': 'Querétaro', 'estado de méxico': 'México', 'estado de mexico': 'México', 'distrito federal': 'Ciudad de México', 'mexico city': 'Ciudad de México' };
   const MX = new Set(['Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas', 'Chihuahua', 'Ciudad de México', 'Coahuila', 'Colima', 'Durango', 'Guanajuato', 'Guerrero', 'Hidalgo', 'Jalisco', 'México', 'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca', 'Puebla', 'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa', 'Sonora', 'Tabasco', 'Tamaulipas', 'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas']);
   // el tipo va como texto con el número de Waze; la página pinta en gris el que no esté aquí
-  const TIPOS = { '20': 'Sin giros de entrada', '5': 'Sin giros de salida', '15': 'Falta dirección', '1': 'Segmento torcido', '2': 'Segmento flotante', '16': 'Glorieta irregular' };
+  const TIPOS = { '20': 'Sin giros de entrada', '5': 'Sin giros de salida', '15': 'Falta dirección', '1': 'Segmento torcido', '2': 'Segmento flotante', '16': 'Glorieta irregular', '14': 'Peaje irregular' };
   const idx = arr => { const m = new Map(arr.map((s, i) => [s, i])); return s => { s = s || ''; if (!m.has(s)) { m.set(s, arr.length); arr.push(s); } return m.get(s); }; };
   const estados = [''], ciudades = [''], usuarios = [''];
   const iS = idx(estados), iC = idx(ciudades), iU = idx(usuarios);
   const r6 = x => Math.round(x * 1e6) / 1e6;
-  const mps = [];
-  for (const x of recs) {
-    if (x.lon == null || x.lat == null) continue;
-    const e0 = (x.edo || '').trim(); const e = ALIAS[e0.toLowerCase()] || e0; const edo = MX.has(e) ? e : '';
-    const marca = x.res > 0 ? x.res : 0;
-    mps.push([x.id, r6(x.lon), r6(x.lat), String(x.t), x.c, iS(edo), iC(x.ciu), x.seg, marca, marca ? iU(x.us) : 0, marca ? x.ru : 0]);
-  }
+  const mps = [], vistos = new Set();
+  const mete = (lista, cerrado) => {
+    for (const x of lista) {
+      if (x.lon == null || x.lat == null || vistos.has(x.id)) continue;
+      vistos.add(x.id);
+      const e0 = (x.edo || '').trim(); const e = ALIAS[e0.toLowerCase()] || e0; const edo = MX.has(e) ? e : '';
+      // «map_problems» es la cuenta con la que Waze los cierra solo: no es un editor
+      const humano = !!x.us && x.us.toLowerCase() !== 'map_problems';
+      const hay = humano && (cerrado || x.res > 0);
+      // marca: 1 resuelto, 2 no identificado, 3 cerrado sin decir cómo
+      const marca = hay ? (x.res === 1 || x.res === 2 ? x.res : 3) : 0;
+      mps.push([x.id, r6(x.lon), r6(x.lat), String(x.t), x.c, iS(edo), iC(x.ciu), x.seg, marca, hay ? iU(x.us) : 0, hay ? x.ru : 0, cerrado ? (humano ? 1 : 2) : 0]);
+    }
+  };
+  mete(abiertos, false); mete(cerrados, true);
   mps.sort((a, b) => a[4] - b[4] || a[0] - b[0]);
-  // generado SIEMPRE en segundos
-  return { generado: ahora, fuente: 'WME ' + (esNA ? 'NA' : 'ROW') + ' · lista de MPs', n: mps.length, tipos: TIPOS, estados, ciudades, usuarios,
-    cols: ['id', 'lon', 'lat', 'tipo', 'detectado', 'estado', 'ciudad', 'segmento', 'marca', 'quien', 'cuando'], mps };
+  // quién cerró cuántos: en el último año (lo que pinta Editores), por estado, y en todo el histórico
+  const desde = ahora - VENTANA * 86400; const porEditor = {}, porEditorEdo = {}, historico = {};
+  for (const m of mps) {
+    if (m[11] !== 1) continue; const u = usuarios[m[9]];
+    historico[u] = (historico[u] || 0) + 1;
+    if (m[10] < desde) continue;
+    porEditor[u] = (porEditor[u] || 0) + 1;
+    const e = estados[m[5]]; if (e) { const d = porEditorEdo[e] = porEditorEdo[e] || {}; d[u] = (d[u] || 0) + 1; }
+  }
+  // generado SIEMPRE en segundos; n = solo los abiertos
+  return { generado: ahora, fuente: 'WME ' + (esNA ? 'NA' : 'ROW') + ' · lista de MPs', n: mps.filter(m => !m[11]).length, cerrados: mps.filter(m => m[11]).length,
+    tipos: TIPOS, estados, ciudades, usuarios,
+    cols: ['id', 'lon', 'lat', 'tipo', 'detectado', 'estado', 'ciudad', 'segmento', 'marca', 'quien', 'cuando', 'cierre'],
+    cerradosVentanaDias: VENTANA, cerradosPorEditor: porEditor, cerradosPorEditorEstado: porEditorEdo, cerradosHistorico: historico, mps };
 };
 // Se sube docs/mps-datos.json (con los de URs y PURs o en su propio commit) y lo mismo en docs/na.

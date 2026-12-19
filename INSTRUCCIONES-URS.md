@@ -191,3 +191,12 @@ Lo que cambió el 19 de diciembre de 2026:
 - Unos cuantos traen la marca de un editor (campo 7 = 1, «resuelto», con quién y cuándo) y aun así siguen abiertos; la página los deja en la lista con esa nota.
 - El enlace de cada MP abre el **segmento** afectado, no el MP, para no marcarlo como leído.
 - El código está en los bloques 6 y 7 de `urs-cosecha.js`.
+
+Ese mismo día se agregaron los MPs cerrados:
+
+- El campo `2:{2:E}` de la petición dice cuáles: **1 los abiertos, 2 los cerrados**. Se hacen dos barridos por servidor.
+- El campo 4 del registro es en qué va el MP: 1 abierto, 3 abierto pero ya marcado por un editor, 2 y 4 cerrado. Con el cierre vienen quién (8.2), cuándo (6.1) y cómo (7: 1 resuelto, 2 no identificado).
+- Los que se cierran solos traen a la cuenta `map_problems` o a nadie; esos no se le cuentan a ningún editor.
+- **Waze guarda todos los cerrados, no una ventana**: en México hay unos 2,600, con cierres desde 2019, y solo unos 700 los cerró un editor. Por eso aquí no hace falta acumular corrida tras corrida como con los URs.
+- `mps-datos.json` trae abiertos y cerrados juntos (la columna 11 dice cuál) y la cuenta de cierres por editor del último año (`cerradosPorEditor`, `cerradosPorEditorEstado`) y de todo el histórico (`cerradosHistorico`).
+- La página de Editores lee ese archivo para su columna «MPs cerrados» (1 año). No entra en el total, porque el total es de 60 y 40 días.
