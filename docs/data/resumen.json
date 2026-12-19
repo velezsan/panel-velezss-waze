@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-19T11:22:38+00:00",
+ "actualizado": "2026-12-19T12:03:27+00:00",
  "env": "row",
- "total": 108933,
+ "total": 108935,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -144,7 +144,7 @@
   {
    "estado": "San Luis Potosí",
    "slug": "san-luis-potosi",
-   "total": 3428,
+   "total": 3429,
    "ciudades": 280
   },
   {
@@ -192,7 +192,7 @@
   {
    "estado": "Zacatecas",
    "slug": "zacatecas",
-   "total": 2951,
+   "total": 2952,
    "ciudades": 266
   }
  ],
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 42.8,
+  "porcentaje_vuelta": 43.8,
   "modo": "completo"
  },
  "aviso": "",
