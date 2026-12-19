@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-19T13:43:36+00:00",
+ "actualizado": "2026-12-19T14:24:40+00:00",
  "env": "row",
- "total": 108937,
+ "total": 108939,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -18,7 +18,7 @@
   {
    "estado": "Baja California Sur",
    "slug": "baja-california-sur",
-   "total": 769,
+   "total": 770,
    "ciudades": 39
   },
   {
@@ -192,8 +192,8 @@
   {
    "estado": "Zacatecas",
    "slug": "zacatecas",
-   "total": 2952,
-   "ciudades": 266
+   "total": 2953,
+   "ciudades": 267
   }
  ],
  "progreso": {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 45.8,
+  "porcentaje_vuelta": 46.7,
   "modo": "completo"
  },
  "aviso": "",
