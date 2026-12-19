@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-19T05:29:22+00:00",
+ "actualizado": "2026-12-19T06:19:34+00:00",
  "env": "row",
- "total": 108926,
+ "total": 108934,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -138,7 +138,7 @@
   {
    "estado": "Quintana Roo",
    "slug": "quintana-roo",
-   "total": 2011,
+   "total": 2018,
    "ciudades": 42
   },
   {
@@ -186,8 +186,8 @@
   {
    "estado": "Yucatán",
    "slug": "yucatan",
-   "total": 2464,
-   "ciudades": 154
+   "total": 2465,
+   "ciudades": 155
   },
   {
    "estado": "Zacatecas",
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 36.2,
+  "porcentaje_vuelta": 36.7,
   "modo": "completo"
  },
  "aviso": "",
