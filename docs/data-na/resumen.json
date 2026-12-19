@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-19T04:34:10+00:00",
+ "actualizado": "2026-12-19T05:27:34+00:00",
  "env": "usa",
  "total": 97,
  "estados": [
@@ -35,11 +35,11 @@
   }
  ],
  "progreso": {
-  "ciclo": 400,
+  "ciclo": 401,
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 93.5,
+  "porcentaje_vuelta": 59.9,
   "modo": "completo"
  },
  "aviso": "",
