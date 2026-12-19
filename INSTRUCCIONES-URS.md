@@ -181,3 +181,13 @@ Lo que cambió el 7 de diciembre de 2026:
 - Los tipos vienen como `VENUE` (lugar nuevo), `IMAGE` (foto nueva) y `REQUEST` con `subType` `UPDATE`, `DELETE` o `FLAG`.
 - **No se abre ningún PUR** ni se le da clic a un renglón de la lista: igual que con los URs, eso lo marca como leído. Tampoco se publica quién mandó cada solicitud.
 - El código está en los bloques 4 y 5 de `urs-cosecha.js`.
+
+Lo que cambió el 19 de diciembre de 2026:
+
+- **También se leen los MPs** (problemas del mapa que Waze detecta solo). Viven en `docs/mps.html` (y `docs/na/mps.html`) y sus datos en `mps-datos.json`, junto a los de URs y PURs y también fuera de `docs/data/`. Cuando Santiago pida «actualiza los URs» se leen las tres cosas: URs, PURs y MPs.
+- Los MPs están en gRPC, en `searchMapProblems`, con el mismo transporte que los URs. La petición no depende del filtro guardado: lleva el país (145), el bbox y `2:{2:1}`. La respuesta dice en el campo 3.1 cuántos hay en la celda, así que se sabe si vino completa.
+- Con celdas de 2° y límite de 500 ninguna celda se llenó: son 160 peticiones por servidor, una a la vez, unos dos minutos cada uno.
+- Casi todos son de dos tipos: **sin giros de entrada** (20) y **sin giros de salida** (5), que es lo que se había pensado detectar con un segundo escáner. Los demás: falta dirección (15), segmento torcido (1), flotante (2) y glorieta irregular (16). El título de cada tipo se comprobó contra la lista del editor, menos el 16, que salió de la numeración.
+- Unos cuantos traen la marca de un editor (campo 7 = 1, «resuelto», con quién y cuándo) y aun así siguen abiertos; la página los deja en la lista con esa nota.
+- El enlace de cada MP abre el **segmento** afectado, no el MP, para no marcarlo como leído.
+- El código está en los bloques 6 y 7 de `urs-cosecha.js`.

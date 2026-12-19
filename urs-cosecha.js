@@ -297,3 +297,107 @@ window.BUILDPUR = (venues, panel, ahora) => {
     cols: ['id', 'lon', 'lat', 'tipo', 'fecha', 'estado', 'ciudad', 'nombre', 'categoria', 'casa', 'bloqueo'], purs };
 };
 // Se sube docs/purs-datos.json (con los tres de URs o en su propio commit) y lo mismo en docs/na.
+
+// ===== BLOQUE 6 (pestaña del WME): leer los MPs (Map Problems)
+// Los MPs sí están en gRPC, en searchMapProblems, junto a los URs. La petición es
+// {1:{1:{1:bbox, 5:145, 6:"", 7:""}, 2:{2:1}}, 2:límite, 5:orden} y NO depende del filtro
+// guardado (TodoMX y TodoMX (Con Cerrados) mandan lo mismo). La respuesta trae en el
+// campo 3.1 el total de la celda, así que se sabe si vino completa; si no, se parte en cuatro.
+// De cada registro: 1.1 id, 2 tipo, 3.2 punto (lon, lat), 4 severidad (1 baja, 3 alta),
+// 5.1 detectado (segundos), 10.1 segmento, 15.6.2 estado, 15.7.2 ciudad. Cuando un editor
+// ya lo marcó vienen además 6.1 (cuándo), 7 (1 resuelto) y 8.2 (quién), y la severidad sube a 3.
+// Los tipos van en el orden de la lista vieja de i18n: 1 torcido, 2 flotante, 5 sin giros de
+// salida, 15 falta dirección, 16 glorieta irregular, 20 sin giros de entrada.
+// Probado el 19-dic-2026: ROW 160 peticiones y 2,837 MPs en 2 min; NA 160 peticiones y 27.
+// SOLO LEE: nunca se abre un MP ni se le da clic a un renglón de la lista. Usa window.PB (bloque 2).
+window.NORM = u => { if (u.length && u[0] !== 0 && u[0] !== 0x80) { const parts = PB.str(u).replace(/\s+/g, '').match(/[A-Za-z0-9+\/]+={0,2}/g) || []; const bufs = parts.map(p => PB.b64d(p)); const tot = bufs.reduce((a, b) => a + b.length, 0); const o = new Uint8Array(tot); let k = 0; for (const b of bufs) { o.set(b, k); k += b.length; } return o; } return u; };
+{
+  const pt = (lon, lat) => PB.enc([[101, 0, BigInt(Math.round(lon * 1e6))], [102, 0, BigInt(Math.round(lat * 1e6))]]);
+  const vacio = new Uint8Array(0);
+  window.MPQ = {
+    body(bb, lim) {
+      const bbox = PB.enc([[1, 2, pt(bb[0], bb[1])], [2, 2, pt(bb[2], bb[3])]]);
+      const i1 = PB.enc([[1, 2, bbox], [5, 0, 145n], [6, 2, vacio], [7, 2, vacio]]);
+      const m = PB.enc([[1, 2, PB.enc([[1, 2, i1], [2, 2, PB.enc([[2, 0, 1n]])]])], [2, 0, BigInt(lim || 240)], [5, 2, Uint8Array.from([2])]]);
+      return PB.b64e(PB.frame(m));
+    },
+    async pedir(env, bb, lim) {
+      const url = (env === 'usa' ? '/Descartes' : '/row-Descartes') + '/grpc/com.waze.mapeditor.web.api.MapEditorWebServer/searchMapProblems';
+      const r = await fetch(url, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/grpc-web-text', 'x-grpc-web': '1', 'x-user-agent': 'grpc-web-javascript/0.1' }, body: this.body(bb, lim) });
+      if (!r.ok) throw new Error('http ' + r.status);
+      const u = NORM(new Uint8Array(await r.arrayBuffer()));
+      const recs = []; let total = null;
+      for (const [fl, p] of PB.unframe(u)) { if (fl & 0x80) continue; for (const [f, w, v] of PB.dec(p)) { if (f === 1 && w === 2) recs.push(v); else if (f === 3 && w === 2) { const t = PB.get(PB.dec(v), 1); total = t === undefined ? 0 : Number(t); } } }
+      return { recs, total };
+    },
+    rec(v) {
+      const l = PB.dec(v); const g = f => PB.get(l, f);
+      const sub = (u, f) => { if (!u || typeof u === 'bigint') return undefined; try { return PB.get(PB.dec(u), f); } catch (e) { return undefined; } };
+      const p = sub(g(3), 2); let lon = null, lat = null;
+      if (p) { const pl = PB.dec(p); const a = PB.get(pl, 1), b = PB.get(pl, 2); if (a && a.length === 8) lon = PB.dbl(a); if (b && b.length === 8) lat = PB.dbl(b); }
+      const s = u => (u && typeof u !== 'bigint') ? PB.str(u) : ''; const num = x => x === undefined ? 0 : Number(x);
+      const loc = g(15);
+      // res: -1 si nadie lo ha marcado · us/ru: quién lo marcó y cuándo
+      return { id: num(sub(g(1), 1)), t: num(g(2)), lon, lat, sev: num(g(4)), c: num(sub(g(5), 1)), ru: num(sub(g(6), 1)), res: g(7) === undefined ? -1 : num(g(7)), us: s(sub(g(8), 2)), seg: num(sub(g(10), 1)), edo: s(sub(sub(loc, 6), 2)), ciu: s(sub(sub(loc, 7), 2)) };
+    }
+  };
+}
+window.M = { row: { m: new Map(), req: 0, err: [], fin: false, topes: 0, part: 0 }, usa: { m: new Map(), req: 0, err: [], fin: false, topes: 0, part: 0 }, t0: Date.now(), fase: 'row' };
+(async () => {  // una petición a la vez; el avance se consulta en window.M (fase 'listo' al terminar)
+  const dormir = ms => new Promise(r => setTimeout(r, ms));
+  for (const env of ['row', 'usa']) {
+    const S = window.M[env]; window.M.fase = env; const cola = [];
+    for (let lon = -118; lon < -86; lon += 2) for (let lat = 14; lat < 33; lat += 2) cola.push([[lon, lat, lon + 2, Math.min(lat + 2, 33)], 0]);
+    while (cola.length) {
+      if (S.req > 900) { S.err.push('tope de peticiones'); break; }
+      const [bb, prof] = cola.shift(); let r = null;
+      for (let intento = 0; intento < 3 && !r; intento++) {
+        try { r = await MPQ.pedir(env, bb, 500); } catch (e) {
+          if (/http 429/.test(String(e))) { window.M.fase = 'alto429'; return; }   // Waze pide parar: se para
+          await dormir(2500 * (intento + 1)); if (intento === 2) S.err.push(bb.join(',') + ' ' + String(e).slice(0, 40)); }
+      }
+      S.req++;
+      if (r) {
+        const corto = r.recs.length >= 500 || (r.total !== null && r.recs.length < r.total);
+        if (corto && prof < 9) {
+          S.part++; const [a, b, c, d] = bb; const mx = (a + c) / 2, my = (b + d) / 2;
+          cola.unshift([[a, b, mx, my], prof + 1], [[mx, b, c, my], prof + 1], [[a, my, mx, d], prof + 1], [[mx, my, c, d], prof + 1]);
+        } else {
+          if (corto) S.topes++;
+          for (const v of r.recs) { try { const x = MPQ.rec(v); S.m.set(x.id, x); } catch (e) { S.err.push('rec ' + String(e).slice(0, 30)); } }
+        }
+      }
+      S.cola = cola.length; await dormir(350);
+    }
+    S.fin = true;
+  }
+  window.M.fase = 'listo'; window.M.t1 = Date.now();
+})();
+// Cuando window.M.fase === 'listo' se manda a la pestaña de GitHub igual que lo demás:
+//   const pk={t:Math.floor(Date.now()/1000),mrow:[...M.row.m.values()],musa:[...M.usa.m.values()]};
+
+// ===== BLOQUE 7 (pestaña de GitHub): armar mps-datos.json de cada panel
+// recs = pk.mrow o pk.musa; panel = 'row' o 'na'; ahora = pk.t
+window.BUILDMP = (recs, panel, ahora) => {
+  const esNA = panel === 'na';
+  const ALIAS = { 'veracruz de ignacio de la llave': 'Veracruz', 'coahuila de zaragoza': 'Coahuila', 'michoacán de ocampo': 'Michoacán', 'michoacan de ocampo': 'Michoacán', 'querétaro de arteaga': 'Querétaro', 'queretaro de arteaga': 'Querétaro', 'estado de méxico': 'México', 'estado de mexico': 'México', 'distrito federal': 'Ciudad de México', 'mexico city': 'Ciudad de México' };
+  const MX = new Set(['Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas', 'Chihuahua', 'Ciudad de México', 'Coahuila', 'Colima', 'Durango', 'Guanajuato', 'Guerrero', 'Hidalgo', 'Jalisco', 'México', 'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca', 'Puebla', 'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa', 'Sonora', 'Tabasco', 'Tamaulipas', 'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas']);
+  // el tipo va como texto con el número de Waze; la página pinta en gris el que no esté aquí
+  const TIPOS = { '20': 'Sin giros de entrada', '5': 'Sin giros de salida', '15': 'Falta dirección', '1': 'Segmento torcido', '2': 'Segmento flotante', '16': 'Glorieta irregular' };
+  const idx = arr => { const m = new Map(arr.map((s, i) => [s, i])); return s => { s = s || ''; if (!m.has(s)) { m.set(s, arr.length); arr.push(s); } return m.get(s); }; };
+  const estados = [''], ciudades = [''], usuarios = [''];
+  const iS = idx(estados), iC = idx(ciudades), iU = idx(usuarios);
+  const r6 = x => Math.round(x * 1e6) / 1e6;
+  const mps = [];
+  for (const x of recs) {
+    if (x.lon == null || x.lat == null) continue;
+    const e0 = (x.edo || '').trim(); const e = ALIAS[e0.toLowerCase()] || e0; const edo = MX.has(e) ? e : '';
+    const marca = x.res > 0 ? x.res : 0;
+    mps.push([x.id, r6(x.lon), r6(x.lat), String(x.t), x.c, iS(edo), iC(x.ciu), x.seg, marca, marca ? iU(x.us) : 0, marca ? x.ru : 0]);
+  }
+  mps.sort((a, b) => a[4] - b[4] || a[0] - b[0]);
+  // generado SIEMPRE en segundos
+  return { generado: ahora, fuente: 'WME ' + (esNA ? 'NA' : 'ROW') + ' · lista de MPs', n: mps.length, tipos: TIPOS, estados, ciudades, usuarios,
+    cols: ['id', 'lon', 'lat', 'tipo', 'detectado', 'estado', 'ciudad', 'segmento', 'marca', 'quien', 'cuando'], mps };
+};
+// Se sube docs/mps-datos.json (con los de URs y PURs o en su propio commit) y lo mismo en docs/na.
