@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
-<title>MPs abiertos · velezss ROW</title>
+<title>MPs · velezss ROW</title>
 <style>
   :root{
     --bg:#0f1420; --panel:#171e2e; --panel2:#1d2639; --line:#2a3550;
@@ -204,8 +204,8 @@
 <header class="hero">
   <div>
     <div class="eyebrow">Servidor ROW · México</div>
-    <h1>MPs abiertos</h1>
-    <p class="sub">Problemas del mapa que Waze detecta solo y siguen abiertos, en todo México.
+    <h1>MPs del mapa</h1>
+    <p class="sub">Problemas del mapa que Waze detecta solo: los abiertos y los que ya se cerraron, en todo México.
       <a href="index.html">← Volver al panel</a></p>
   </div>
   <div class="cobertura">
@@ -213,7 +213,7 @@
       <svg class="anillo" viewBox="0 0 120 120" role="img" aria-label="Reparto por tipo de problema">
         <circle class="fondo" cx="60" cy="60" r="50"/><g id="anillo-arcos"></g>
       </svg>
-      <div class="centro"><b id="cob-total">—</b><span>MPs abiertos</span></div>
+      <div class="centro"><b id="cob-total">—</b><span id="cob-que">MPs abiertos</span></div>
     </div>
     <div class="cob-datos">
       <div class="l" id="cob-titulo">Todo México</div>
@@ -243,10 +243,11 @@
         <option value="90">De más de 90 días</option>
         <option value="180">De más de 180 días</option>
       </select>
-      <select id="sel-casa" aria-label="Marcados por un editor">
-        <option value="">Marcados y sin marcar</option>
-        <option value="no">Sin marcar</option>
-        <option value="si">Ya marcados por un editor</option>
+      <select id="sel-casa" aria-label="Abiertos o cerrados">
+        <option value="">Abiertos</option>
+        <option value="marca">Abiertos ya marcados por un editor</option>
+        <option value="editor">Cerrados por un editor</option>
+        <option value="waze">Cerrados solos por Waze</option>
       </select>
       <select id="sel-orden" aria-label="Orden">
         <option value="">Orden: los más viejos primero</option>
@@ -276,11 +277,11 @@
   const DIA=86400000, POR=100;
   // columnas: 0 id del MP, 1 lon, 2 lat, 3 tipo (el número de Waze, como texto), 4 detectado (segundos),
   //           5 iEstado, 6 iCiudad, 7 segmento, 8 marca de un editor (0 ninguna, 1 resuelto, 2 no identificado), 9 iUsuario que lo marcó,
-  //           10 cuándo lo marcó (segundos)
+  //           10 cuándo lo marcó o lo cerró (segundos), 11 cierre (0 abierto, 1 lo cerró un editor, 2 se cerró solo)
   let D=null, tipoSel='', edoSel='__todos', verEstados=false, lista=[], pagina=0;
   // tipos de problema, con su ícono y su color (el mismo en toda la página); si Waze manda uno
   // que no está aquí, se agrega solo al cargar los datos y sale en gris
-  const TIPOS=[['20','📥','c-roj','#ff8a8a'],['5','📤','c-nar','#ffb454'],['15','🏷️','c-azu','#4da3ff'],['1','〰️','c-mor','#b693ff'],['2','🏝️','c-ver','#7fd18c'],['16','🔄','c-ama','#f0d264']];
+  const TIPOS=[['20','📥','c-roj','#ff8a8a'],['5','📤','c-nar','#ffb454'],['15','🏷️','c-azu','#4da3ff'],['1','〰️','c-mor','#b693ff'],['2','🏝️','c-ver','#7fd18c'],['16','🔄','c-ama','#f0d264'],['14','🛣️','','#93a0b8']];
   const clase=t=>{const x=TIPOS.find(y=>y[0]===t);return x?x[2]:'';};
 
   let visitados=new Set();
@@ -302,13 +303,22 @@
   }
   const fecha=ts=>ts?new Date(ts*1000).toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'—';
 
+  const fechaA=ts=>ts?new Date(ts*1000).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):'—';
+  // lo que le pasó al MP: quién lo marcó (si sigue abierto) o quién lo cerró, y cuándo
+  function nota(u){
+    if(!u[9])return '';
+    const como=u[8]===2?' como no identificado':(u[8]===1?' como resuelto':'');
+    return `<div class="ciudad">${u[11]?'cerrado':'marcado'}${como} por ${esc(D.usuarios[u[9]]||'alguien')} · ${fechaA(u[10])}</div>`;
+  }
+  // qué se está viendo: los abiertos (lo normal), los abiertos ya marcados, los que cerró un editor o los que se cerraron solos
+  const VISTAS={'':['MPs abiertos',u=>!u[11]],marca:['abiertos ya marcados',u=>!u[11]&&u[8]],editor:['cerrados por un editor',u=>u[11]===1],waze:['cerrados solos por Waze',u=>u[11]===2]};
+  function vista(){const v=VISTAS[$('sel-casa').value]||VISTAS[''];D.mps=D.todos.filter(v[1]);$('cob-que').textContent=v[0];}
+
   function pasa(u,sin){
     if(sin!=='edo'&&edoSel!=='__todos'&&String(u[5])!==edoSel)return false;
     if(sin!=='tipo'&&tipoSel&&u[3]!==tipoSel)return false;
-    const fd=$('sel-edad').value, fc=$('sel-casa').value, q=$('buscar').value.trim().toLowerCase();
+    const fd=$('sel-edad').value, q=$('buscar').value.trim().toLowerCase();
     if(fd!==''){const d=dias(u[4]); if(fd==='-7'?d>=7:d<Number(fd))return false;}
-    if(fc==='no'&&u[8])return false;
-    if(fc==='si'&&!u[8])return false;
     if(q){
       const txt=(u[7]+' '+edoNombre(u[5])+' '+(D.ciudades[u[6]]||'')+' '+tipoTxt(u[3])+' '+u[0]+' '+(u[8]?(D.usuarios[u[9]]||''):'')).toLowerCase();
       if(!txt.includes(q))return false;
@@ -340,6 +350,7 @@
     D.mps.forEach(u=>{if(pasa(u,'tipo')){cuenta[u[3]]=(cuenta[u[3]]||0)+1;total++;}});
     let html=`<button class="tile${tipoSel===''?' on':''}" data-t=""><span class="ico e" aria-hidden="true">⚠️</span><span class="tx"><b>${fmt(total)}</b><span>Todos los problemas</span></span></button>`;
     TIPOS.forEach(t=>{
+      if(!cuenta[t[0]]&&tipoSel!==t[0])return;   // los tipos que no hay en esta vista no estorban
       html+=`<button class="tile ${t[2]}${tipoSel===t[0]?' on':''}" data-t="${t[0]}"><span class="ico e" aria-hidden="true">${t[1]}</span>`+
         `<span class="tx"><b>${fmt(cuenta[t[0]]||0)}</b><span>${esc(tipoTxt(t[0]))}</span></span></button>`;
     });
@@ -370,8 +381,10 @@
 
   function filtrar(){
     lista=D.mps.filter(u=>pasa(u));
-    if($('sel-orden').value==='nuevo')lista.sort((a,b)=>b[4]-a[4]);
-    else lista.sort((a,b)=>a[4]-b[4]);
+    // los que cerró un editor se ordenan por cuándo los cerró; lo demás, por cuándo se detectó
+    const col=$('sel-casa').value==='editor'?10:4;
+    if($('sel-orden').value==='nuevo')lista.sort((a,b)=>b[col]-a[col]);
+    else lista.sort((a,b)=>a[col]-b[col]);
     pagina=0;
     pintarTarjetas();pintarEstados();pintar();
   }
@@ -379,7 +392,7 @@
   function pintar(){
     const total=lista.length;
     const ini=pagina*POR, fin=Math.min(ini+POR,total);
-    $('resumen-chip').innerHTML=`<b>${fmt(total)}</b> ${total===1?'problema':'problemas'}${tipoSel?' · '+esc(tipoTxt(tipoSel).toLowerCase()):''} · ${esc(edoSel==='__todos'?TODO:edoNombre(edoSel))}`;
+    $('resumen-chip').innerHTML=`<b>${fmt(total)}</b> ${total===1?'problema':'problemas'}${$('sel-casa').value?' · '+esc(VISTAS[$('sel-casa').value][0]):''}${tipoSel?' · '+esc(tipoTxt(tipoSel).toLowerCase()):''} · ${esc(edoSel==='__todos'?TODO:edoNombre(edoSel))}`;
     let html='<div class="t-scroll"><table><thead><tr><th>Tipo</th><th>Dónde</th><th>Detectado</th><th></th></tr></thead><tbody>';
     if(!total)html+='<tr><td colspan="4" class="cargando">No hay MPs con esos filtros. 🎉</td></tr>';
     lista.slice(ini,fin).forEach(u=>{
@@ -387,7 +400,7 @@
       const d=dias(u[4]);
       const ciu=D.ciudades[u[6]]||'';
       html+=`<tr class="${vis?'visitado':''}">
-        <td><span class="et ${clase(u[3])}">${esc(tipoTxt(u[3]))}</span>${u[8]?`<div class="ciudad">marcado como ${u[8]===2?'no identificado':'resuelto'} por ${esc(D.usuarios[u[9]]||'alguien')} · ${fecha(u[10])}</div>`:''}</td>
+        <td><span class="et ${clase(u[3])}">${esc(tipoTxt(u[3]))}</span>${nota(u)}</td>
         <td><span class="chip">${esc(edoNombre(u[5]))}</span>${ciu?'<div class="ciudad">'+esc(ciu)+'</div>':''}</td>
         <td class="nw">${fecha(u[4])} <span class="chip${d>=90?' viejo':(d<7?' nuevo':'')}">${hace(u[4])}</span></td>
         <td class="acc"><a class="wme${vis?' hecho':''}" data-id="${esc(k)}" target="wme" href="${permalink(u)}">${vis?'✓ Abierto':'Abrir en WME'}</a>${vis?`<span class="quitar" data-quitar="${esc(k)}" title="Desmarcar">✕</span>`:''}</td></tr>`;
@@ -442,7 +455,8 @@
   }
   $('pg-num').addEventListener('change',irAPagina);
   $('pg-num').addEventListener('keydown',e=>{if(e.key==='Enter')irAPagina();});
-  ['sel-edad','sel-casa','sel-orden'].forEach(i=>$(i).addEventListener('change',filtrar));
+  ['sel-edad','sel-orden'].forEach(i=>$(i).addEventListener('change',filtrar));
+  $('sel-casa').addEventListener('change',()=>{$('sel-orden').value=$('sel-casa').value==='editor'?'nuevo':'';vista();pintarResumen();filtrar();});
   $('buscar').addEventListener('input',()=>{clearTimeout(window._bt);window._bt=setTimeout(filtrar,250);});
 
   fetch('mps-datos.json',{cache:'no-store'})
@@ -452,9 +466,10 @@
       D.estados=D.estados||[''];
       D.ciudades=D.ciudades||[''];
       D.tipos=D.tipos||{};
-      D.mps=D.mps||[];
+      D.todos=D.mps||[];
       D.usuarios=D.usuarios||[''];
-      [...new Set(D.mps.map(u=>u[3]))].forEach(t=>{if(!TIPOS.some(y=>y[0]===t))TIPOS.push([t,'❔','','#93a0b8']);});
+      [...new Set(D.todos.map(u=>u[3]))].forEach(t=>{if(!TIPOS.some(y=>y[0]===t))TIPOS.push([t,'❔','','#93a0b8']);});
+      vista();
       pintarResumen();filtrar();
     })
     .catch(()=>{$('estados').innerHTML='';$('contenido').innerHTML='<div class="vacio">Todavía no hay datos de MPs. Se llenan cuando se lee el editor.</div>';});

@@ -90,7 +90,7 @@
   <div>
     <div class="eyebrow">Servidor ROW · México</div>
     <h1>Editores de México</h1>
-    <p class="sub">Segmentos y places editados en 60 días y URs cerrados en 40, sumados por editor.
+    <p class="sub">Segmentos y places editados en 60 días, URs cerrados en 40 y MPs cerrados en un año, por editor.
       <span class="ligas"><a href="index.html">← Volver al panel</a></span></p>
   </div>
   <div class="cobertura">
@@ -117,6 +117,7 @@
         <option value="seg">Orden: segmentos</option>
         <option value="places">Orden: places</option>
         <option value="urs">Orden: URs cerrados</option>
+        <option value="mps">Orden: MPs cerrados</option>
         <option value="foro">Orden: posts en el foro</option>
       </select>
       <input type="search" id="buscar" placeholder="Buscar editor…">
@@ -139,33 +140,39 @@
   var json=function(u){return fetch(u,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});};
   var suma=function(o){var t=0;Object.keys(o||{}).forEach(function(k){t+=o[k]||0;});return t;};
   var claveForo=function(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'');};
-  var C=null, CE=null, FORO={}, FORO_U={}, URS={}, URS_EDO={}, hayUrs=false, ursDeTodos=false, champs={}, estados=[];
+  var C=null, CE=null, FORO={}, FORO_U={}, URS={}, URS_EDO={}, hayUrs=false, ursDeTodos=false, champs={}, estados=[], MPS={}, MPS_EDO={}, hayMps=false, MPD=null;
   var actual='', vista='todos', abierto=false, TOPE=50;
   try{var v0=localStorage.getItem(LLAVE);if(v0==='champs'||v0==='todos')vista=v0;}catch(e){}
 
   // lo que se sabe de un estado, o del país entero si no hay estado elegido
   function datosDe(e){
-    if(!e)return {seg:C.totales||{},places:C.places||{},editores:C.editores,total_seg:C.total_seg,total_places:C.total_places,urs:URS};
+    if(!e)return {seg:C.totales||{},places:C.places||{},editores:C.editores,total_seg:C.total_seg,total_places:C.total_places,urs:URS,mps:MPS};
     var d=(CE&&CE.estados&&CE.estados[e])||{};
-    return {seg:d.seg||{},places:d.places||{},editores:d.editores,total_seg:d.total_seg,total_places:d.total_places,urs:URS_EDO[e]||{}};
+    return {seg:d.seg||{},places:d.places||{},editores:d.editores,total_seg:d.total_seg,total_places:d.total_places,urs:URS_EDO[e]||{},mps:MPS_EDO[e]||{}};
   }
   function filasDe(d){
     var f={};
     var meter=function(o,campo){Object.keys(o||{}).forEach(function(k){
       var id=k.toLowerCase();
-      f[id]=f[id]||{nombre:k,seg:0,places:0,urs:0,champ:!!champs[id]};
+      f[id]=f[id]||{nombre:k,seg:0,places:0,urs:0,mps:0,champ:!!champs[id]};
       f[id][campo]+=o[k]||0;});};
     meter(d.seg,'seg');meter(d.places,'places');
     // en la vista del país los Local Champs salen siempre, aunque no hayan editado
-    if(!actual)Object.keys(champs).forEach(function(id){if(!f[id])f[id]={nombre:champs[id],seg:0,places:0,urs:0,champ:true};});
+    if(!actual)Object.keys(champs).forEach(function(id){if(!f[id])f[id]={nombre:champs[id],seg:0,places:0,urs:0,mps:0,champ:true};});
     // URs cerrados: se le anotan a quien ya está en la lista (y a los Local Champs, que salen siempre)
     Object.keys(d.urs||{}).forEach(function(k){
       var id=k.toLowerCase();
       if(!f[id]){
         if(!ursDeTodos&&champs[id]===undefined)return;
-        f[id]={nombre:k,seg:0,places:0,urs:0,champ:champs[id]!==undefined};
+        f[id]={nombre:k,seg:0,places:0,urs:0,mps:0,champ:champs[id]!==undefined};
       }
       f[id].urs+=d.urs[k]||0;
+    });
+    // MPs cerrados: se le anotan a quien los cerró, aunque no haya editado otra cosa
+    Object.keys(d.mps||{}).forEach(function(k){
+      var id=k.toLowerCase();
+      if(!f[id])f[id]={nombre:k,seg:0,places:0,urs:0,mps:0,champ:champs[id]!==undefined};
+      f[id].mps+=d.mps[k]||0;
     });
     // el total de cada quien: segmentos + places + URs cerrados
     return Object.keys(f).map(function(k){
@@ -231,6 +238,12 @@
         lista=(URC.u[id]||[]).filter(function(r){return !actual||eu[r[3]]===actual;});
         pinta=function(r){return tarjetaDet(WME+'&lat='+r[2]+'&lon='+r[1]+'&zoomLevel=17&mapUpdateRequest='+r[0],'UR '+r[0],eu[r[3]]||'',diaCorto(new Date(r[4]*86400000+43200000)));};
       }
+    }else if(k==='mps'){
+      titulo='MPs cerrados de ';uno='MP';varios='MPs';
+      var em=MPD.estados||[], desde=MPD.generado-(MPD.cerradosVentanaDias||365)*86400;
+      lista=(MPD.mps||[]).filter(function(r){return r[11]===1&&r[10]>=desde&&String(MPD.usuarios[r[9]]||'').toLowerCase()===id&&(!actual||em[r[5]]===actual);})
+        .sort(function(a,b){return b[10]-a[10];});
+      pinta=function(r){return tarjetaDet(WME+'&lat='+r[2]+'&lon='+r[1]+'&zoomLevel=19'+(r[7]?'&segments='+r[7]:''),(MPD.tipos||{})[r[3]]||('Tipo '+r[3]),em[r[5]]||'',diaCorto(new Date(r[10]*1000)));};
     }else{
       if(!DET)pideDet();
       else{
@@ -300,9 +313,10 @@
       var on=k&&det&&det.k===k&&det.u===f.nombre.toLowerCase();
       return '<td class="num'+(cls?' '+cls:'')+(n?'':' cero')+'">'+(n?(k?'<button class="abre'+(on?' on':'')+'" data-k="'+k+'" data-u="'+esc(f.nombre.toLowerCase())+'">'+fmt(n)+'</button>':fmt(n)):'—')+'</td>';
     };
-    var columnas=6+(hayUrs?1:0)+(conForo?2:0);
+    var columnas=6+(hayUrs?1:0)+(hayMps?1:0)+(conForo?2:0);
     var html='<table><thead><tr><th></th><th>Editor</th><th class="num">Total</th><th class="num">Segmentos</th><th class="num">Places</th>'+
       (hayUrs?'<th class="num o-m">URs cerrados<span class="aclara">40 días</span></th>':'')+
+      (hayMps?'<th class="num o-m">MPs cerrados<span class="aclara">1 año</span></th>':'')+
       (conForo?'<th class="num o-m">Desbloqueos<span class="aclara">temas · respuestas</span></th><th class="num o-m">Otras secciones<span class="aclara">temas · respuestas</span></th>':'')+
       '<th></th></tr></thead><tbody>';
     lista.forEach(function(f,i){
@@ -312,6 +326,7 @@
         (f.champ&&vista==='todos'?'<span class="chip champ">Local Champ</span>':'')+'</td>'+
         '<td class="num" style="font-weight:700">'+fmt(f.total)+'</td>'+celda(f.seg,'','seg',f)+celda(f.places,'','places',f)+
         (hayUrs?(f.champ||ursDeTodos?celda(f.urs,'o-m','urs',f):'<td class="num cero o-m">—</td>'):'')+
+        (hayMps?celda(f.mps,'o-m','mps',f):'')+
         (conForo?celdaForo(fo&&fo.desbloqueos)+celdaForo(fo&&fo.otras):'')+
         '<td><div class="barra"><i style="width:'+(f[orden]?Math.max(3,Math.round(100*f[orden]/max)):0)+'%"></i></div></td></tr>';
       if(det&&det.u===f.nombre.toLowerCase())html+='<tr class="det"><td colspan="'+columnas+'"><div class="det-caja">'+detalle(f)+'</div></td></tr>';
@@ -347,8 +362,8 @@
   var espera=null;
   $('buscar').addEventListener('input',function(){clearTimeout(espera);espera=setTimeout(pintar,150);});
 
-  Promise.all([json(DATOS+'champs.json'),json(DATOS+'champs-estados.json'),json(FORO_URL),json('urs-datos.json')]).then(function(r){
-    C=r[0];CE=r[1];var f=r[2],u=r[3];
+  Promise.all([json(DATOS+'champs.json'),json(DATOS+'champs-estados.json'),json(FORO_URL),json('urs-datos.json'),json('mps-datos.json')]).then(function(r){
+    C=r[0];CE=r[1];var f=r[2],u=r[3],mp=r[4];
     if(!C){
       $('estados').innerHTML='';
       $('contenido').innerHTML='<div class="vacio">Los datos se generan con las corridas del escáner. Estarán disponibles después de la próxima corrida.</div>';return;
@@ -361,6 +376,8 @@
     // la cosecha de URs cuenta los cerrados de cada editor; las de antes solo traían a los champs
     if(u&&(u.cerradosPorEditor||u.cerradosPorChamp)){URS=u.cerradosPorEditor||u.cerradosPorChamp;hayUrs=true;ursDeTodos=!!u.cerradosPorEditor;bautizar(URS);}
     if(u)URS_EDO=u.cerradosPorEditorEstado||u.cerradosPorChampEstado||{};
+    // los MPs cerrados de cada editor en el último año salen de la misma lectura del editor
+    if(mp&&mp.cerradosPorEditor){MPD=mp;MPS=mp.cerradosPorEditor;MPS_EDO=mp.cerradosPorEditorEstado||{};hayMps=true;}
     bautizar(C.totales);bautizar(C.places);
     estados=Object.keys((CE&&CE.estados)||{}).sort(function(a,b){return a.localeCompare(b,'es');});
     if(C.actualizado)$('ed-fecha').textContent=new Date(C.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
