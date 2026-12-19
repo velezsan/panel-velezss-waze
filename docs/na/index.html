@@ -180,8 +180,9 @@
     pon('pur-total',fmt((d.purs||[]).length));pon('n-purs','pendientes · '+fmt(v)+' de más de 30 días');
   }).catch(function(){pon('pur-total','—');pon('n-purs','sin datos todavía');});
   json('mps-datos.json').then(function(d){
-    var g=(d.mps||[]).filter(function(u){return u[3]==='20'||u[3]==='5';}).length;
-    pon('mp-total',fmt((d.mps||[]).length));pon('n-mps','abiertos · '+fmt(g)+' sin giros');
+    var ab=(d.mps||[]).filter(function(u){return !u[11];});
+    var g=ab.filter(function(u){return u[3]==='20'||u[3]==='5';}).length;
+    pon('mp-total',fmt(ab.length));pon('n-mps','abiertos · '+fmt(g)+' sin giros');
   }).catch(function(){pon('mp-total','—');pon('n-mps','sin datos todavía');});
   json(D+'recientes.json').then(function(d){pon('rc-total',fmt(d.semana));pon('n-recientes','editados en 7 días');})
     .catch(function(){pon('rc-total','—');pon('n-recientes','sin datos todavía');});
