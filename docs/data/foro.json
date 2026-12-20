@@ -1,25 +1,25 @@
 {
- "actualizado": "2026-12-19T09:11:28+00:00",
+ "actualizado": "2026-12-20T07:16:37+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 94,
- "peticiones": 99,
+ "temas_revisados": 93,
+ "peticiones": 98,
  "errores": 0,
  "champs": {
-  "arturoae": {
+  "drysoft": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 5
+    "respuestas": 0
    },
    "otras": {
     "temas": 0,
     "respuestas": 1
    }
   },
-  "drysoft": {
+  "arturoae": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 0
+    "respuestas": 5
    },
    "otras": {
     "temas": 0,
@@ -88,6 +88,26 @@
   }
  },
  "usuarios": {
+  "gouproducciones": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 1,
+    "respuestas": 2
+   }
+  },
+  "drysoft": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
   "world_flc51nw2": {
    "desbloqueos": {
     "temas": 1,
@@ -102,26 +122,6 @@
    "desbloqueos": {
     "temas": 0,
     "respuestas": 5
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 1
-   }
-  },
-  "gouproducciones": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 1,
-    "respuestas": 0
-   }
-  },
-  "drysoft": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 0
    },
    "otras": {
     "temas": 0,
@@ -521,7 +521,7 @@
   "world_9jx5hsnm": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 1
+    "respuestas": 0
    },
    "otras": {
     "temas": 0,
@@ -567,16 +567,6 @@
     "temas": 1,
     "respuestas": 0
    }
-  },
-  "frecklesGuevaraYepez": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 1,
-    "respuestas": 0
-   }
   }
  },
  "otros_frecuentes": {
@@ -589,11 +579,11 @@
   "JorgeLAB": 4,
   "world_r6y4yry5": 4,
   "LuisCav29": 4,
+  "gouproducciones": 3,
   "JosLpz": 3,
   "world_8et9xpqb": 3,
   "lilloscar": 3,
   "world_t766j8xl": 3,
-  "arecruz": 2,
-  "tataamiranda": 2
+  "arecruz": 2
  }
 }
