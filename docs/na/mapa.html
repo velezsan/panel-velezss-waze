@@ -17,7 +17,7 @@
   .sub{color:var(--muted);font-size:.92rem;margin:0}
   .sub a{color:var(--accent);text-decoration:none}
   main{max-width:1160px;margin:0 auto;padding:10px 20px 50px}
-  #marco{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .marco{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
   canvas{width:100%;height:auto;display:block;border-radius:8px;cursor:crosshair}
   #tip{position:fixed;display:none;background:var(--panel2);border:1px solid var(--accent);color:var(--text);
        padding:8px 12px;border-radius:8px;font-size:.85rem;pointer-events:none;z-index:9;max-width:260px}
@@ -29,7 +29,9 @@
   .controles button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;
        padding:6px 13px;cursor:pointer;font-size:1rem;line-height:1}
   .controles button:hover{border-color:var(--accent)}
-  #nivel{min-width:44px;text-align:center;color:var(--text)}
+  .nivel{min-width:44px;text-align:center;color:var(--text)}
+  .mapa+.mapa{margin-top:34px}
+  .mapa h2{margin:0 0 10px;font-size:1.05rem;font-weight:700}
 </style>
 <link rel="stylesheet" href="../estilo.css">
 <script src="../barra.js" defer></script>
@@ -50,24 +52,40 @@
     <span><i style="background:#3a4a6b"></i> escaneada (sin hora registrada)</span>
     <span><i style="background:#141a29;border:1px solid var(--line)"></i> pendiente</span>
   </div>
-  <div class="controles" id="controles" style="display:none">
-    <button id="btn-menos" title="Alejar">−</button>
-    <span id="nivel">×1</span>
-    <button id="btn-mas" title="Acercar">+</button>
-    <button id="btn-reset" title="Ver todo México">⟲ Todo</button>
-    <span>· rueda del mouse = zoom · arrastra para moverte · doble clic = acercar</span>
-  </div>
-  <div id="marco"><div class="cargando" id="msg">Cargando mapa…</div><canvas id="cv" style="display:none"></canvas></div>
-  <p class="sub" id="pie" style="margin-top:10px"></p>
+  <section class="mapa" id="m-principal">
+    <h2>Escáner principal</h2>
+    <div class="controles" style="display:none">
+      <button class="b-menos" title="Alejar">−</button>
+      <span class="nivel">×1</span>
+      <button class="b-mas" title="Acercar">+</button>
+      <button class="b-reset" title="Ver todo México">⟲ Todo</button>
+      <span>· rueda del mouse = zoom · arrastra para moverte · doble clic = acercar</span>
+    </div>
+    <div class="marco"><div class="cargando">Cargando mapa…</div><canvas style="display:none"></canvas></div>
+    <p class="sub pie" style="margin-top:10px"></p>
+  </section>
+  <section class="mapa" id="m-desc">
+    <h2>Escáner de segmentos desconectados</h2>
+    <div class="controles" style="display:none">
+      <button class="b-menos" title="Alejar">−</button>
+      <span class="nivel">×1</span>
+      <button class="b-mas" title="Acercar">+</button>
+      <button class="b-reset" title="Ver todo México">⟲ Todo</button>
+      <span>· rueda del mouse = zoom · arrastra para moverte · doble clic = acercar</span>
+    </div>
+    <div class="marco"><div class="cargando">Cargando mapa…</div><canvas style="display:none"></canvas></div>
+    <p class="sub pie" style="margin-top:10px"></p>
+  </section>
 </main>
 <div id="tip"></div>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
   const GEO='https://raw.githubusercontent.com/velezsan/panel-velezss-waze/main/scanner/mx_estados.geojson';
-  let meta=null, celdas=null, geo=null;
-  let W=0, H=0, escala=2, base=null, cv=null, ctx=null;
-  let zoom=1, panX=0, panY=0;
+  const DESC='https://raw.githubusercontent.com/velezsan/escaner-desconectados-waze/main/';
+  const tip=$('tip');
+  const fecha=t=>new Date(t).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  const num=n=>n.toLocaleString('es-MX');
 
   function colorEdad(t){
     if(!t) return '#3a4a6b';
@@ -79,78 +97,84 @@
     return '#1e3f66';
   }
 
-  function prepararBase(){
-    const cols=meta.cols, filas=meta.filas;
-    escala=Math.min(3, Math.max(2, Math.floor(1500/cols)));
-    W=cols*escala; H=filas*escala;
-    base=document.createElement('canvas'); base.width=W; base.height=H;
-    const b=base.getContext('2d');
-    b.fillStyle='#141a29'; b.fillRect(0,0,W,H);
-    for(const [id,val] of Object.entries(celdas)){
-      const idx=+id, f=Math.floor(idx/cols), c=idx%cols;
-      b.fillStyle=colorEdad(val[1]);
-      b.fillRect(c*escala, H-(f+1)*escala, escala, escala);
-    }
-  }
+  // Un mapa por cada escáner: mismo dibujo, distintos datos.
+  function crearMapa(sec, meta, celdas, geo){
+    const q=s=>sec.querySelector(s);
+    let W=0, H=0, escala=2, base=null, cv=null, ctx=null;
+    let zoom=1, panX=0, panY=0;
 
-  function draw(){
-    ctx.setTransform(1,0,0,1,0,0);
-    ctx.fillStyle='#141a29'; ctx.fillRect(0,0,W,H);
-    ctx.setTransform(zoom,0,0,zoom,panX,panY);
-    ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(base,0,0);
-    const [lon1,lat1,lon2,lat2]=meta.bbox;
-    const px=lon=>((lon-lon1)/(lon2-lon1))*W;
-    const py=lat=>H-((lat-lat1)/(lat2-lat1))*H;
-    // oscurecer todo lo que queda fuera de México (mar y otros países):
-    // esas celdas se descartan sin escanearse y no deben verse como "escaneadas"
-    ctx.beginPath();
-    ctx.rect(0,0,W,H);
-    for(const ft of geo.features){
-      const gg=ft.geometry;
-      const polys=gg.type==='Polygon'?[gg.coordinates]:gg.coordinates;
-      for(const poly of polys){
-        for(const anillo of poly){
-          anillo.forEach((p,i)=>{ i?ctx.lineTo(px(p[0]),py(p[1])):ctx.moveTo(px(p[0]),py(p[1])); });
-          ctx.closePath();
+    function prepararBase(){
+      const cols=meta.cols, filas=meta.filas;
+      escala=Math.min(3, Math.max(2, Math.floor(1500/cols)));
+      W=cols*escala; H=filas*escala;
+      base=document.createElement('canvas'); base.width=W; base.height=H;
+      const b=base.getContext('2d');
+      b.fillStyle='#141a29'; b.fillRect(0,0,W,H);
+      for(const [id,val] of Object.entries(celdas)){
+        const idx=+id, f=Math.floor(idx/cols), c=idx%cols;
+        b.fillStyle=colorEdad(val[1]);
+        b.fillRect(c*escala, H-(f+1)*escala, escala, escala);
+      }
+    }
+
+    function draw(){
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.fillStyle='#141a29'; ctx.fillRect(0,0,W,H);
+      ctx.setTransform(zoom,0,0,zoom,panX,panY);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(base,0,0);
+      const [lon1,lat1,lon2,lat2]=meta.bbox;
+      const px=lon=>((lon-lon1)/(lon2-lon1))*W;
+      const py=lat=>H-((lat-lat1)/(lat2-lat1))*H;
+      // oscurecer todo lo que queda fuera de México (mar y otros países):
+      // esas celdas se descartan sin escanearse y no deben verse como "escaneadas"
+      ctx.beginPath();
+      ctx.rect(0,0,W,H);
+      for(const ft of geo.features){
+        const gg=ft.geometry;
+        const polys=gg.type==='Polygon'?[gg.coordinates]:gg.coordinates;
+        for(const poly of polys){
+          for(const anillo of poly){
+            anillo.forEach((p,i)=>{ i?ctx.lineTo(px(p[0]),py(p[1])):ctx.moveTo(px(p[0]),py(p[1])); });
+            ctx.closePath();
+          }
+        }
+      }
+      ctx.fillStyle='rgba(15,20,32,0.85)';
+      ctx.fill('evenodd');
+      // contornos de estados
+      ctx.strokeStyle='rgba(147,160,184,0.55)'; ctx.lineWidth=1/zoom;
+      for(const ft of geo.features){
+        const gg=ft.geometry;
+        const polys=gg.type==='Polygon'?[gg.coordinates]:gg.coordinates;
+        for(const poly of polys){
+          for(const anillo of poly){
+            ctx.beginPath();
+            anillo.forEach((p,i)=>{ i?ctx.lineTo(px(p[0]),py(p[1])):ctx.moveTo(px(p[0]),py(p[1])); });
+            ctx.closePath(); ctx.stroke();
+          }
         }
       }
     }
-    ctx.fillStyle='rgba(15,20,32,0.85)';
-    ctx.fill('evenodd');
-    // contornos de estados
-    ctx.strokeStyle='rgba(147,160,184,0.55)'; ctx.lineWidth=1/zoom;
-    for(const ft of geo.features){
-      const gg=ft.geometry;
-      const polys=gg.type==='Polygon'?[gg.coordinates]:gg.coordinates;
-      for(const poly of polys){
-        for(const anillo of poly){
-          ctx.beginPath();
-          anillo.forEach((p,i)=>{ i?ctx.lineTo(px(p[0]),py(p[1])):ctx.moveTo(px(p[0]),py(p[1])); });
-          ctx.closePath(); ctx.stroke();
-        }
-      }
+
+    function clampPan(){
+      panX=Math.min(0, Math.max(W-W*zoom, panX));
+      panY=Math.min(0, Math.max(H-H*zoom, panY));
     }
-  }
 
-  function clampPan(){
-    panX=Math.min(0, Math.max(W-W*zoom, panX));
-    panY=Math.min(0, Math.max(H-H*zoom, panY));
-  }
+    function setZoom(nz, cx, cy){
+      nz=Math.min(40, Math.max(1, nz));
+      panX=cx-(nz/zoom)*(cx-panX);
+      panY=cy-(nz/zoom)*(cy-panY);
+      zoom=nz; clampPan(); draw();
+      q('.nivel').textContent='×'+(zoom<10?Math.round(zoom*10)/10:Math.round(zoom));
+    }
 
-  function setZoom(nz, cx, cy){
-    nz=Math.min(40, Math.max(1, nz));
-    panX=cx-(nz/zoom)*(cx-panX);
-    panY=cy-(nz/zoom)*(cy-panY);
-    zoom=nz; clampPan(); draw();
-    $('nivel').textContent='×'+(zoom<10?Math.round(zoom*10)/10:Math.round(zoom));
-  }
-
-  function iniciar(){
-    cv=$('cv'); cv.width=W; cv.height=H; ctx=cv.getContext('2d');
+    prepararBase();
+    cv=q('canvas'); cv.width=W; cv.height=H; ctx=cv.getContext('2d');
     draw();
-    $('msg').style.display='none'; cv.style.display='block';
-    $('leyenda').style.display='flex'; $('controles').style.display='flex';
+    q('.cargando').style.display='none'; cv.style.display='block';
+    $('leyenda').style.display='flex'; q('.controles').style.display='flex';
 
     const pos=ev=>{
       const r=cv.getBoundingClientRect();
@@ -163,10 +187,10 @@
     },{passive:false});
     cv.addEventListener('dblclick',ev=>{ const [x,y]=pos(ev); setZoom(zoom*2, x, y); });
 
-    let drag=null, movio=false;
+    let drag=null;
     cv.addEventListener('mousedown',ev=>{
       ev.preventDefault();
-      drag=[ev.clientX, ev.clientY, panX, panY]; movio=false;
+      drag=[ev.clientX, ev.clientY, panX, panY];
       cv.style.cursor='grabbing';
     });
     window.addEventListener('mouseup',()=>{ drag=null; cv.style.cursor='crosshair'; });
@@ -175,10 +199,9 @@
       const r=cv.getBoundingClientRect();
       panX=drag[2]+(ev.clientX-drag[0])*(W/r.width);
       panY=drag[3]+(ev.clientY-drag[1])*(H/r.height);
-      movio=true; clampPan(); draw();
+      clampPan(); draw();
     });
 
-    const tip=$('tip');
     cv.addEventListener('mousemove',ev=>{
       if(drag){ tip.style.display='none'; return; }
       const [x,y]=pos(ev);
@@ -193,8 +216,8 @@
       let txt;
       if(!v){ txt='Pendiente de escanear'; }
       else{
-        const cuando=v[1]?new Date(v[1]+':00Z').toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'sin hora registrada';
-        txt='Escaneada: '+cuando+(v[0]?' · con segmentos':' · vacía');
+        const cuando=v[1]?fecha(v[1]+':00Z'):'sin hora registrada';
+        txt='Escaneada: '+cuando+(v[0]==null?'':(v[0]?' · con segmentos':' · vacía'));
       }
       tip.textContent=txt+' · ('+lat+', '+lon+')';
       tip.style.display='block';
@@ -203,24 +226,75 @@
     });
     cv.addEventListener('mouseleave',()=>{tip.style.display='none';});
 
-    $('btn-mas').addEventListener('click',()=>setZoom(zoom*1.5, W/2, H/2));
-    $('btn-menos').addEventListener('click',()=>setZoom(zoom/1.5, W/2, H/2));
-    $('btn-reset').addEventListener('click',()=>{ zoom=1; panX=0; panY=0; draw(); $('nivel').textContent='×1'; });
+    q('.b-mas').addEventListener('click',()=>setZoom(zoom*1.5, W/2, H/2));
+    q('.b-menos').addEventListener('click',()=>setZoom(zoom/1.5, W/2, H/2));
+    q('.b-reset').addEventListener('click',()=>{ zoom=1; panX=0; panY=0; draw(); q('.nivel').textContent='×1'; });
   }
 
-  Promise.all([
-    fetch('../data-na/celdas.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();}),
-    fetch(GEO).then(r=>r.json())
-  ]).then(([d,g])=>{
-    meta=d; celdas=d.celdas; geo=g;
-    prepararBase();
-    iniciar();
-    const tot=Object.keys(celdas).length;
-    const act=d.actualizado?new Date(d.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
-    $('pie').textContent=`${tot.toLocaleString('es-MX')} celdas revisadas de ${(meta.cols*meta.filas).toLocaleString('es-MX')} · actualizado ${act} (tu hora) · pasa el cursor sobre el mapa para ver el detalle de cada celda`;
-  }).catch(()=>{
-    $('msg').textContent='El mapa se llena con datos de las corridas del escáner. Si acabas de agregar esta función, estará disponible después de la próxima corrida.';
-  });
+  const geoP=fetch(GEO).then(r=>r.json());
+
+  // ---- 1) el escáner principal del panel
+  (function(){
+    const sec=$('m-principal');
+    Promise.all([
+      fetch('../data-na/celdas.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();}),
+      geoP
+    ]).then(([d,g])=>{
+      crearMapa(sec, d, d.celdas, g);
+      const tot=Object.keys(d.celdas).length;
+      const act=d.actualizado?fecha(d.actualizado):'—';
+      sec.querySelector('.pie').textContent=`${num(tot)} celdas revisadas de ${num(d.cols*d.filas)} · actualizado ${act} (tu hora) · pasa el cursor sobre el mapa para ver el detalle de cada celda`;
+    }).catch(()=>{
+      sec.querySelector('.cargando').textContent='El mapa se llena con datos de las corridas del escáner. Si acabas de agregar esta función, estará disponible después de la próxima corrida.';
+    });
+  })();
+
+  // ---- 2) el escáner de segmentos desconectados (corre aparte, en su propio repositorio)
+  // Ese escáner recorre las celdas siempre en el mismo orden y va apuntando "a tal hora iba
+  // en tal celda"; con el orden y esas marcas se saca cuándo pasó por cada celda.
+  const minuto=iso=>Math.floor(new Date(iso+':00Z').getTime()/60000);
+  function celdasDeMarcas(orden, vuelta, marcas){
+    const out={}, porV={};
+    for(const [v,c,t] of marcas) (porV[v]=porV[v]||[]).push([c,t]);
+    const pinta=pts=>{
+      for(let i=0;i+1<pts.length;i++){
+        const [c1,t1]=pts[i], [c2,t2]=pts[i+1];
+        for(let p=c1;p<c2&&p<orden.length;p++){
+          const t=t1+(t2-t1)*(p+1-c1)/(c2-c1);
+          out[orden[p]]=[null,new Date(Math.round(t)*60000).toISOString().slice(0,16)];
+        }
+      }
+    };
+    pinta(porV[vuelta-1]||[]);   // la vuelta anterior…
+    pinta(porV[vuelta]||[]);     // …y encima lo que ya lleva la actual
+    return out;
+  }
+  async function leerGz(url){
+    const r=await fetch(url); if(!r.ok) throw 0;
+    const buf=new Uint8Array(await r.arrayBuffer());
+    if(buf[0]===0x1f&&buf[1]===0x8b)
+      return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+    return JSON.parse(new TextDecoder().decode(buf));
+  }
+  (function(){
+    const sec=$('m-desc');
+    const opc=u=>fetch(DESC+u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+    Promise.all([leerGz(DESC+'estado/orden.json.gz'), opc('datos/mapa.json'), opc('datos/desconectados.json'), geoP])
+    .then(([o,m,d,g])=>{
+      if(!m&&!d) throw 0;
+      let vuelta, marcas, hechas, act;
+      if(m){ vuelta=m.vuelta; marcas=m.marcas||[]; hechas=m.cursor; act=m.actualizado; }
+      else{  // todavía sin marcas: se reparte parejo entre el arranque de la vuelta y el último aviso
+        vuelta=d.vuelta||1; hechas=d.celdas_hechas||0; act=d.actualizado;
+        marcas=[[vuelta,0,minuto(d.vuelta_empezo||d.actualizado)],[vuelta,hechas,minuto(d.actualizado)]];
+      }
+      const meta={bbox:(m&&m.bbox)||[-118.45,14.5,-86.65,32.75], cols:o.malla[0], filas:o.malla[1], celda:o.malla[2]};
+      crearMapa(sec, meta, celdasDeMarcas(o.orden, vuelta, marcas), g);
+      sec.querySelector('.pie').textContent=`Vuelta ${vuelta}: ${num(hechas)} de ${num(o.orden.length)} celdas de México · actualizado ${fecha(act+':00Z')} (tu hora)`;
+    }).catch(()=>{
+      sec.querySelector('.cargando').textContent='Este escáner todavía no publica su avance.';
+    });
+  })();
 })();
 </script>
 </body>
