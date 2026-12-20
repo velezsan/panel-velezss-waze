@@ -83,6 +83,22 @@
   const $=id=>document.getElementById(id);
   const GEO='https://raw.githubusercontent.com/velezsan/panel-velezss-waze/main/scanner/mx_estados.geojson';
   const DESC='https://raw.githubusercontent.com/velezsan/escaner-desconectados-waze/main/';
+  // El escáner de desconectados es uno solo para todo México: cerca de la frontera norte le
+  // pregunta a los dos servidores y en el resto solo a ROW. En la página de NA se pinta
+  // nada más esa franja, que es lo único que revisa en el servidor NA.
+  const SOLO_FRANJA=true;
+  const FRONTERA=[[-117.13,32.54],[-114.72,32.72],[-111.07,31.33],[-108.21,31.33],[-108.21,31.78],[-106.53,31.79],[-104.92,30.61],[-104.40,29.57],
+    [-103.11,29.03],[-102.40,29.85],[-101.40,29.77],[-100.96,29.35],[-99.51,27.60],[-99.11,26.42],[-98.20,26.06],[-97.14,25.87]];
+  const FRANJA_GRADOS=0.6;
+  function aFrontera(lon,lat){
+    let mejor=1e9;
+    for(let i=0;i+1<FRONTERA.length;i++){
+      const [x1,y1]=FRONTERA[i],[x2,y2]=FRONTERA[i+1], dx=x2-x1, dy=y2-y1, den=dx*dx+dy*dy;
+      const t=den?Math.max(0,Math.min(1,((lon-x1)*dx+(lat-y1)*dy)/den)):0;
+      mejor=Math.min(mejor,Math.hypot(lon-(x1+t*dx),lat-(y1+t*dy)));
+    }
+    return mejor;
+  }
   const tip=$('tip');
   const fecha=t=>new Date(t).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
   const num=n=>n.toLocaleString('es-MX');
@@ -98,7 +114,7 @@
   }
 
   // Un mapa por cada escáner: mismo dibujo, distintos datos.
-  function crearMapa(sec, meta, celdas, geo){
+  function crearMapa(sec, meta, celdas, geo, sinDato){
     const q=s=>sec.querySelector(s);
     let W=0, H=0, escala=2, base=null, cv=null, ctx=null;
     let zoom=1, panX=0, panY=0;
@@ -112,7 +128,7 @@
       b.fillStyle='#141a29'; b.fillRect(0,0,W,H);
       for(const [id,val] of Object.entries(celdas)){
         const idx=+id, f=Math.floor(idx/cols), c=idx%cols;
-        b.fillStyle=colorEdad(val[1]);
+        b.fillStyle=val[2]||colorEdad(val[1]);
         b.fillRect(c*escala, H-(f+1)*escala, escala, escala);
       }
     }
@@ -214,7 +230,8 @@
       const lon=(lon1+(c+0.5)*meta.celda).toFixed(3), lat=(lat1+(f+0.5)*meta.celda).toFixed(3);
       const v=celdas[id];
       let txt;
-      if(!v){ txt='Pendiente de escanear'; }
+      if(!v){ txt=sinDato||'Pendiente de escanear'; }
+      else if(v[2]){ txt='Pendiente de escanear'; }
       else{
         const cuando=v[1]?fecha(v[1]+':00Z'):'sin hora registrada';
         txt='Escaneada: '+cuando+(v[0]==null?'':(v[0]?' · con segmentos':' · vacía'));
@@ -289,8 +306,19 @@
         marcas=[[vuelta,0,minuto(d.vuelta_empezo||d.actualizado)],[vuelta,hechas,minuto(d.actualizado)]];
       }
       const meta={bbox:(m&&m.bbox)||[-118.45,14.5,-86.65,32.75], cols:o.malla[0], filas:o.malla[1], celda:o.malla[2]};
-      crearMapa(sec, meta, celdasDeMarcas(o.orden, vuelta, marcas), g);
-      sec.querySelector('.pie').textContent=`Vuelta ${vuelta}: ${num(hechas)} de ${num(o.orden.length)} celdas de México · actualizado ${fecha(act+':00Z')} (tu hora)`;
+      let celdas=celdasDeMarcas(o.orden, vuelta, marcas), total=o.orden.length, donde='de México', sinDato='';
+      if(SOLO_FRANJA){
+        const franja={}; total=0; let van=0;
+        o.orden.forEach((idx,p)=>{
+          const f=Math.floor(idx/meta.cols), c=idx%meta.cols;
+          if(aFrontera(meta.bbox[0]+(c+.5)*meta.celda, meta.bbox[1]+(f+.5)*meta.celda)>=FRANJA_GRADOS) return;
+          total++; if(p<hechas) van++;
+          franja[idx]=celdas[idx]||[null,null,'#243150'];   // de la franja y todavía sin revisar
+        });
+        celdas=franja; hechas=van; donde='de la franja de la frontera'; sinDato='Fuera de la franja que se revisa en el servidor NA';
+      }
+      crearMapa(sec, meta, celdas, g, sinDato);
+      sec.querySelector('.pie').textContent=`Vuelta ${vuelta}: ${num(hechas)} de ${num(total)} celdas ${donde} · actualizado ${fecha(act+':00Z')} (tu hora)`;
     }).catch(()=>{
       sec.querySelector('.cargando').textContent='Este escáner todavía no publica su avance.';
     });
