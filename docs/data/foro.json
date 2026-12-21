@@ -1,11 +1,21 @@
 {
- "actualizado": "2026-12-20T07:16:37+00:00",
+ "actualizado": "2026-12-21T05:23:18+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 93,
- "peticiones": 98,
+ "temas_revisados": 92,
+ "peticiones": 97,
  "errores": 0,
  "champs": {
+  "gwm_": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 49
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
   "drysoft": {
    "desbloqueos": {
     "temas": 0,
@@ -20,16 +30,6 @@
    "desbloqueos": {
     "temas": 0,
     "respuestas": 5
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 1
-   }
-  },
-  "gwm_": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 47
    },
    "otras": {
     "temas": 0,
@@ -73,7 +73,7 @@
    },
    "otras": {
     "temas": 0,
-    "respuestas": 1
+    "respuestas": 0
    }
   },
   "davidabarca": {
@@ -88,6 +88,26 @@
   }
  },
  "usuarios": {
+  "world_8et9xpqb": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 3
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "GWM": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 49
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
   "gouproducciones": {
    "desbloqueos": {
     "temas": 0,
@@ -138,16 +158,6 @@
     "respuestas": 0
    }
   },
-  "GWM": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 47
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 1
-   }
-  },
   "world_54amegop": {
    "desbloqueos": {
     "temas": 1,
@@ -192,16 +202,6 @@
    "desbloqueos": {
     "temas": 1,
     "respuestas": 1
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "world_8et9xpqb": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 2
    },
    "otras": {
     "temas": 0,
@@ -515,7 +515,7 @@
    },
    "otras": {
     "temas": 0,
-    "respuestas": 1
+    "respuestas": 0
    }
   },
   "world_9jx5hsnm": {
@@ -575,13 +575,13 @@
   "jcog69": 7,
   "world_yeh8sazm": 6,
   "DINSA_CENTRO": 5,
+  "world_8et9xpqb": 4,
   "world_flc51nw2": 4,
   "JorgeLAB": 4,
   "world_r6y4yry5": 4,
   "LuisCav29": 4,
   "gouproducciones": 3,
   "JosLpz": 3,
-  "world_8et9xpqb": 3,
   "lilloscar": 3,
   "world_t766j8xl": 3,
   "arecruz": 2
