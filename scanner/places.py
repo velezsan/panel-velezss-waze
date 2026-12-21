@@ -93,6 +93,8 @@ ALLOWED = {
     "CEIAC", "AZTK", "CIDAT", "CLCE", "LORSA", "CIBAR", "ZOKKO", "PISAF", "SSEM", "GABEN",
     "DECUM", "TAPTA", "UINET", "TROX", "AEVUM", "KVP", "KSB", "IACSA", "CLM", "RCS", "EMG",
     "VLM", "GTX", "TTR", "THN", "MIKOH", "BREC", "IVORA",
+    # diciembre de 2026: Santiago confirma que UNESCO es sigla y va en mayúsculas
+    "UNESCO",
     "IMSS", "UMF", "HGZ", "HGR", "UMAE", "ISSSTE", "INSABI", "SS", "COFEPRIS", "DIF", "NSS",
     "CURP", "CRIT", "INAPAM", "CONADIC", "SAT", "SHCP", "RFC", "ISR", "IVA", "IEPS", "ISAN",
     "UMA", "SMV", "CLABE", "CNBV", "CONDUSEF", "CONSAR", "AFORE", "SIEFORE", "BMV", "BIVA",

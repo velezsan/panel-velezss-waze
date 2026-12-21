@@ -109,6 +109,10 @@ PARES = [
 # pidió arreglar lo que se pudiera. La columna del medio es lo que daba su
 # script; la de la derecha es lo que damos ahora.
 MEJORAS = [
+    # UNESCO es sigla
+    ("Glorieta UNESCO", "Glorieta Unesco", "Glorieta UNESCO"),
+    ("Primaria Unesco", "Primaria Unesco", "Primaria UNESCO"),
+    ("ESCUELA PRIMARIA UNESCO", "Escuela Primaria Unesco", "Escuela Primaria UNESCO"),
     # 20-dic-2026: dos iniciales unidas por "&" y "Ab." = Abarrotes
     ("A & E", "A & e", "A & E"),
     ("C & A", "C & a", "C & A"),
@@ -235,6 +239,7 @@ MEJORAS = [
 
 # Lo ya bien escrito no debe cambiar al volver a pasarlo (idempotencia).
 IDEMPOTENTES = [
+    "Glorieta UNESCO", "Kínder UNESCO",
     "A & E", "C & A", "Tiendas A & B", "Transportadora A&M", "Abarrotes Irma",
     "Abarrotes La Familiar", "H&M - Andares", "B&B Italia", "Carpintería R & H",
     "El Palacio de Hierro", "Sam's Club", "Bodega Aurrerá", "Tiendas Extra",
