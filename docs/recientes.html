@@ -85,6 +85,7 @@
   // los segmentos desconectados los busca un escáner aparte, en su propio repositorio
   const DESC='https://raw.githubusercontent.com/velezsan/escaner-desconectados-waze/main/datos/desconectados.json';
   const ENV='row';
+  const GIROS='https://raw.githubusercontent.com/velezsan/escaner-desconectados-waze/main/datos/giros.json';
   let info=null, todos=[], filas=[], visibles=PASO;
   // orden de la tabla: por fecha de edición (ef) o por hora de escaneo (esc); -1 = lo más nuevo arriba
   let ordCol='ef', ordDir=-1;
@@ -166,24 +167,25 @@
 
   fetch('data/recientes.json',{cache:'no-store'})
     .then(r=>{if(!r.ok)throw 0;return r.json();})
-    .then(d=>fetch(DESC,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(dc=>[d,dc]))
-    .then(([d,dc])=>{
+    .then(d=>Promise.all([DESC,GIROS].map(u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null))).then(x=>[d,x[0],x[1]]))
+    .then(([d,dc,dg])=>{
       info=d;
-      if(dc)info.temas=Object.assign({},d.temas,{desc:'Desconectado'});
+      if(dc||dg)info.temas=Object.assign({},d.temas,dc?{desc:'Desconectado'}:{},dg?{giro:'Sin salida o entrada'}:{});
       const orden=Object.keys(info.temas||{});
       todos=(d.lista||[]).map(f=>({k:f[0],id:f[1],lat:f[2],lon:f[3],ef:f[4],ed:f[5],estado:f[6],ciudad:f[7],nombre:f[8],rt:f[9],esc:f[11]||'',
         temas:(f[10]||[]).filter(t=>t!=='ancho').sort((a,b)=>orden.indexOf(a)-orden.indexOf(b))})).filter(r=>r.temas.length);
       // se suman los desconectados editados en el mismo plazo; si el segmento ya estaba, solo se le agrega el pendiente
-      if(dc){
-        const corte=new Date(new Date(d.actualizado||Date.now()).getTime()-(d.dias||60)*864e5).toISOString().slice(0,10);
-        const porId=new Map(todos.filter(r=>r.k==='s').map(r=>[String(r.id),r]));
-        (dc.lista||[]).forEach(u=>{
+      const corte=new Date(new Date(d.actualizado||Date.now()).getTime()-(d.dias||60)*864e5).toISOString().slice(0,10);
+      const porId=new Map(todos.filter(r=>r.k==='s').map(r=>[String(r.id),r]));
+      [[dc,'desc'],[dg,'giro']].forEach(([x,tema])=>{
+        ((x&&x.lista)||[]).forEach(u=>{
           if(u[1]!==ENV||!u[10]||u[10]<corte)return;
           const ya=porId.get(String(u[0]));
-          if(ya){ya.temas.push('desc');return;}
-          todos.push({k:'s',id:u[0],lat:u[3],lon:u[2],ef:u[10],ed:u[9]||'—',estado:u[6],ciudad:u[7],nombre:u[8],rt:u[4],esc:u[12]||'',temas:['desc']});
+          if(ya){if(!ya.temas.includes(tema))ya.temas.push(tema);return;}
+          const r={k:'s',id:u[0],lat:u[3],lon:u[2],ef:u[10],ed:u[9]||'—',estado:u[6],ciudad:u[7],nombre:u[8],rt:u[4],esc:u[12]||'',temas:[tema]};
+          todos.push(r);porId.set(String(u[0]),r);
         });
-      }
+      });
       if(!todos.length){$('contenido').innerHTML='<div class="cargando">Aún no hay datos. Se llena con cada corrida del escáner.</div>';return;}
       const chip=$('resumen-chip');
       chip.style.display='inline-block';
