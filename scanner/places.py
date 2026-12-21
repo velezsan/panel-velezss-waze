@@ -2057,11 +2057,47 @@ def es_excepcion_de_acento(palabra_plana, antes, despues):
 cargar_acentos_calles()
 
 
+# ---------------------------------------------------------------------------
+# Dos reglas pedidas por Santiago el 20-dic-2026
+# ---------------------------------------------------------------------------
+# 1) Dos iniciales unidas por "&" van las dos en mayúscula: "A & E", "C & A",
+#    "Transportadora A&M". Antes la "a", la "e", la "y" o la "o" se tomaban por
+#    la preposición o la conjunción y salían propuestas como "A & e" o "a&M".
+_RE_LETRA_O_NUM = re.compile("[" + LETRA + r"\d]")
+_RE_INICIAL_ANTES_DE_Y = re.compile("(?:^|[^" + LETRA + r"\d])[" + LETRA + r"]\s*&\s*$")
+_RE_INICIAL_DESPUES_DE_Y = re.compile(r"^\s*&\s*[" + LETRA + "](?![" + LETRA + r"\d])")
+
+
+def inicial_con_y_comercial(texto, inicio, fin):
+    """¿La letra suelta texto[inicio:fin] es una de dos iniciales unidas por "&"?"""
+    if inicio > 0 and _RE_LETRA_O_NUM.match(texto[inicio - 1]):
+        return False
+    if fin < len(texto) and _RE_LETRA_O_NUM.match(texto[fin]):
+        return False
+    return bool(_RE_INICIAL_ANTES_DE_Y.search(texto[:inicio])
+                or _RE_INICIAL_DESPUES_DE_Y.match(texto[fin:]))
+
+
+# 2) "Ab." (con punto) es Abarrotes: "Ab. Irma" -> "Abarrotes Irma" y
+#    "Ab.la familiar" -> "Abarrotes La Familiar". Sin punto no se toca, porque
+#    "AB" también es el nombre de varias empresas ("AB Estructuras", "Librería AB").
+_RE_AB_PUNTO = re.compile("(^|[^" + LETRA + r"\d.])ab\.(?![" + LETRA + r"\d]\.)[ \t]*", re.I)
+NO_SON_SIGLAS.add("AB.")
+
+
+def _abarrotes(m, texto):
+    if texto[:m.start() + len(m.group(1))].rstrip().lower().endswith("abarrotes"):
+        return m.group(1)      # "Abarrotes Ab. Lupita": ya lo dice, no se repite
+    sigue = texto[m.end():m.end() + 1]
+    return m.group(1) + "Abarrotes" + (" " if sigue.strip() else "")
+
+
 def fix_grammar(texto):
     """Misma salida que fixGrammar() del userscript."""
     guardadas = []
     src = str(texto)
     a_gritos = escrito_a_gritos(src)
+    src = _RE_AB_PUNTO.sub(lambda m: _abarrotes(m, src), src)
 
     def _guardar(m):
         marcador = MARCA_INI + str(len(guardadas)) + MARCA_FIN
@@ -2114,6 +2150,8 @@ def fix_grammar(texto):
         cl = _RE_PUNTOS.sub("", w)
         l = cl.lower()
         u = cl.upper()
+        if len(w) == 1 and inicial_con_y_comercial(original, offset, offset + 1):
+            return w.upper()   # "A & E": dos iniciales, no la preposición "a"
         if w.upper() in ALLOWED:
             return w.upper()
         if l in ACCENT_FIXES:

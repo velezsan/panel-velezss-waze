@@ -109,6 +109,26 @@ PARES = [
 # pidió arreglar lo que se pudiera. La columna del medio es lo que daba su
 # script; la de la derecha es lo que damos ahora.
 MEJORAS = [
+    # 20-dic-2026: dos iniciales unidas por "&" y "Ab." = Abarrotes
+    ("A & E", "A & e", "A & E"),
+    ("C & A", "C & a", "C & A"),
+    ("tiendas A & B", "Tiendas a & B", "Tiendas A & B"),
+    ("Transportadora A&M", "Transportadora a&M", "Transportadora A&M"),
+    ("Salon spa a&g", "Salón Spa a&G", "Salón Spa A&G"),
+    ("Abarrotes Ab. Lupita", "Abarrotes AB Lupita", "Abarrotes Lupita"),
+    ("Power A&G", "Power a&G", "Power A&G"),
+    ("Y&l", "Y&L", "Y&L"),
+    ("Tacos & a la Carta", "Tacos & a la Carta", "Tacos & a la Carta"),
+    ("Ab. Irma", "AB Irma", "Abarrotes Irma"),
+    ("ab. chuy", "AB Chuy", "Abarrotes Chuy"),
+    ("Ab. La TRINIDAD", "AB La Trinidad", "Abarrotes La Trinidad"),
+    ("AB. LA GUADALUPANA", "AB La Guadalupana", "Abarrotes La Guadalupana"),
+    ("Ab.la familiar", "Ab.la Familiar", "Abarrotes La Familiar"),
+    ("Ab.don migue", "Ab.don Migue", "Abarrotes Don Migue"),
+    ("Ab. Eben-ezer", "AB Eben-Ezer", "Abarrotes Eben-Ezer"),
+    ("Tienda de Ab.", "Tienda de AB", "Tienda de Abarrotes"),
+    ("AB Estructuras Metalicas", "AB Estructuras Metalicas", "AB Estructuras Metalicas"),
+    ("Librería AB", "Librería AB", "Librería AB"),
     # siglas aprobadas con el país ya escaneado: el script las aplastaba
     ("D.H.L", "DHL", "D.H.L"),
     ("I.N.A.H. Centro regional de Jalisco", "INAH Centro Regional de Jalisco",
@@ -215,6 +235,8 @@ MEJORAS = [
 
 # Lo ya bien escrito no debe cambiar al volver a pasarlo (idempotencia).
 IDEMPOTENTES = [
+    "A & E", "C & A", "Tiendas A & B", "Transportadora A&M", "Abarrotes Irma",
+    "Abarrotes La Familiar", "H&M - Andares", "B&B Italia", "Carpintería R & H",
     "El Palacio de Hierro", "Sam's Club", "Bodega Aurrerá", "Tiendas Extra",
     "The Home Depot", "Círculo K", "Nuevo León", "Farmacia Guadalajara",
     "Jorge A. Treviño", "S.A. de C.V.", "IMSS UMF 33", "OXXO", "AT&T",
