@@ -68,6 +68,11 @@
         <div class="d">Vías por las que se maneja y que no tocan a ningún otro segmento.</div>
         <div class="dato"><span class="num" id="dc-total">—</span><span class="n" id="n-desc"></span></div>
       </a>
+      <a class="seccion" href="giros.html">
+        <div class="cab"><div class="ico" aria-hidden="true">⛔</div><div class="t">Sin salida o sin entrada</div></div>
+        <div class="d">Segmentos conectados pero con todos los giros en rojo en algún extremo.</div>
+        <div class="dato"><span class="num" id="gi-total">—</span><span class="n" id="n-giros"></span></div>
+      </a>
       <a class="seccion" href="sin-velocidad.html">
         <div class="cab"><div class="ico" aria-hidden="true">🚫</div><div class="t">Sin límite de velocidad</div></div>
         <div class="d">Segmentos de cualquier tipo de vía sin límite de velocidad en algún sentido.</div>
@@ -187,6 +192,12 @@
     var p=d.celdas_total?Math.min(100,Math.floor(100*(d.celdas_hechas||0)/d.celdas_total)):0;
     pon('dc-total',fmt(n));pon('n-desc','segmentos · vuelta '+(d.vuelta||1)+' al '+p+'%');
   }).catch(function(){pon('dc-total','—');pon('n-desc','sin datos todavía');});
+  json('https://raw.githubusercontent.com/velezsan/escaner-desconectados-waze/main/datos/giros.json').then(function(d){
+    var env=/data-na/.test(D)?'usa':'row', ids={};
+    (d.lista||[]).forEach(function(u){if(u[1]===env)ids[u[0]]=1;});
+    var p=d.celdas_total?Math.min(100,Math.floor(100*(d.celdas_revisadas||0)/d.celdas_total)):0;
+    pon('gi-total',fmt(Object.keys(ids).length));pon('n-giros','segmentos · revisado el '+p+'% del país');
+  }).catch(function(){pon('gi-total','—');pon('n-giros','sin datos todavía');});
   json('purs-datos.json').then(function(d){
     var v=(d.purs||[]).filter(function(u){return (Date.now()/1000-u[4])/86400>=30;}).length;
     pon('pur-total',fmt((d.purs||[]).length));pon('n-purs','pendientes · '+fmt(v)+' de más de 30 días');
