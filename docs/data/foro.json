@@ -1,11 +1,21 @@
 {
- "actualizado": "2026-12-21T05:23:18+00:00",
+ "actualizado": "2026-12-22T23:34:29+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 92,
- "peticiones": 97,
+ "temas_revisados": 94,
+ "peticiones": 99,
  "errores": 0,
  "champs": {
+  "hector_hf": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
   "gwm_": {
    "desbloqueos": {
     "temas": 0,
@@ -66,16 +76,6 @@
     "respuestas": 1
    }
   },
-  "hector_hf": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 1
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
   "davidabarca": {
    "desbloqueos": {
     "temas": 0,
@@ -88,6 +88,36 @@
   }
  },
  "usuarios": {
+  "world_t2kl04so": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "Hector_HF": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "JorgeLAB": {
+   "desbloqueos": {
+    "temas": 5,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
   "world_8et9xpqb": {
    "desbloqueos": {
     "temas": 1,
@@ -398,16 +428,6 @@
     "respuestas": 0
    }
   },
-  "JorgeLAB": {
-   "desbloqueos": {
-    "temas": 4,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
   "LariiPortuguezDino": {
    "desbloqueos": {
     "temas": 0,
@@ -508,16 +528,6 @@
     "respuestas": 0
    }
   },
-  "Hector_HF": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 1
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
   "world_9jx5hsnm": {
    "desbloqueos": {
     "temas": 0,
@@ -557,16 +567,6 @@
     "temas": 1,
     "respuestas": 0
    }
-  },
-  "world_fk8k9c4g": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 1,
-    "respuestas": 0
-   }
   }
  },
  "otros_frecuentes": {
@@ -574,10 +574,10 @@
   "TheSammirs": 10,
   "jcog69": 7,
   "world_yeh8sazm": 6,
+  "JorgeLAB": 5,
   "DINSA_CENTRO": 5,
   "world_8et9xpqb": 4,
   "world_flc51nw2": 4,
-  "JorgeLAB": 4,
   "world_r6y4yry5": 4,
   "LuisCav29": 4,
   "gouproducciones": 3,
