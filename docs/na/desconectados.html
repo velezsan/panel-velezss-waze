@@ -194,7 +194,7 @@
   .et{display:inline-block;font-size:.8rem;font-weight:700;color:var(--tono);background:var(--suave);border-radius:7px;padding:3px 9px;white-space:nowrap}
   .quien{color:var(--accent2);cursor:pointer;text-decoration:underline dotted}
   .desc{color:var(--muted);font-size:.85rem;margin-top:3px;font-style:italic;max-width:46ch}
-  .t-scroll table{min-width:640px}
+  .t-scroll table{min-width:720px}
   td.nw{white-space:nowrap}
 </style>
 <link rel="stylesheet" href="../estilo.css">
@@ -372,8 +372,8 @@
     const total=lista.length;
     const ini=pagina*POR, fin=Math.min(ini+POR,total);
     $('resumen-chip').innerHTML=`<b>${fmt(total)}</b> ${total===1?'segmento':'segmentos'}${tipoSel!==''?' · '+esc(tipoTxt(Number(tipoSel)).toLowerCase()):''} · ${esc(edoSel==='__todos'?TODO:edoSel)}`;
-    let html='<div class="t-scroll"><table><thead><tr><th>Tipo</th><th>Calle</th><th>Dónde</th><th>Largo</th><th>Última edición</th><th></th></tr></thead><tbody>';
-    if(!total)html+=`<tr><td colspan="6" class="cargando">${L.length?'No hay segmentos con esos filtros. 🎉':'Todavía no aparece ninguno. El escáner va en '+esc($('cob-avance').textContent)+' de su vuelta.'}</td></tr>`;
+    let html='<div class="t-scroll"><table><thead><tr><th>Tipo</th><th>Calle</th><th>Dónde</th><th>Largo</th><th>Última edición</th><th>Escaneado</th><th></th></tr></thead><tbody>';
+    if(!total)html+=`<tr><td colspan="7" class="cargando">${L.length?'No hay segmentos con esos filtros. 🎉':'Todavía no aparece ninguno. El escáner va en '+esc($('cob-avance').textContent)+' de su vuelta.'}</td></tr>`;
     lista.slice(ini,fin).forEach(u=>{
       const k=String(u[0]), vis=visitados.has(k);
       html+=`<tr class="${vis?'visitado':''}">
@@ -382,6 +382,7 @@
         <td><span class="chip">${esc(u[6])}</span>${u[7]?'<div class="ciudad">'+esc(u[7])+'</div>':''}</td>
         <td class="nw">${largo(u[5])}</td>
         <td>${window.ultEd?ultEd({ed:u[9],ef:u[10]}):esc(u[9]||'—')}</td>
+        <td class="nw">${fechaHora(u[12])}</td>
         <td class="acc"><a class="wme${vis?' hecho':''}" data-id="${esc(k)}" target="wme" href="${permalink(u)}">${vis?'✓ Abierto':'Abrir en WME'}</a>${vis?`<span class="quitar" data-quitar="${esc(k)}" title="Desmarcar">✕</span>`:''}</td></tr>`;
     });
     html+='</tbody></table></div>';
