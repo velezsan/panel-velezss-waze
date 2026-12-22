@@ -246,6 +246,7 @@
         <option value="">Orden: editados hace poco primero</option>
         <option value="viejo">Orden: los más viejos primero</option>
         <option value="largo">Orden: los más largos primero</option>
+        <option value="escaneo">Orden: escaneados hace poco primero</option>
       </select>
       <input type="search" id="buscar" placeholder="Buscar calle, ciudad o editor…">
     </div>
@@ -362,6 +363,7 @@
     lista=L.filter(u=>pasa(u));
     const o=$('sel-orden').value, f=u=>u[10]||'';
     if(o==='largo')lista.sort((a,b)=>b[5]-a[5]);
+    else if(o==='escaneo')lista.sort((a,b)=>(b[12]||'').localeCompare(a[12]||''));
     else if(o==='viejo')lista.sort((a,b)=>f(a).localeCompare(f(b)));
     else lista.sort((a,b)=>f(b).localeCompare(f(a)));
     pagina=0;
