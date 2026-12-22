@@ -24,8 +24,42 @@ concurrency:
   group: escaneo-na
   cancel-in-progress: false
 
+env:
+  # PAUSA: hasta esta fecha y hora (UTC) no se le pide nada a Waze. Pasada la fecha el
+  # escaneo vuelve solo, sin tocar nada. Para quitar la pausa antes, poner una fecha pasada.
+  # 21-dic-2026: Waze empezó a contestar 429 en el servidor ROW; se le dan 24 h de silencio.
+  PAUSA_HASTA: '2026-12-23T03:30:00Z'
+
 jobs:
+  pausa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    outputs:
+      en_pausa: ${{ steps.ver.outputs.en_pausa }}
+    steps:
+      - name: "Revisar si sigue la pausa"
+        id: ver
+        run: |
+          HASTA=$(date -u -d "$PAUSA_HASTA" +%s 2>/dev/null || echo 0)
+          FALTA=$(( HASTA - $(date -u +%s) ))
+          if [ "$FALTA" -le 0 ]; then
+            echo "Sin pausa: se escanea normal."
+            echo "en_pausa=0" >> "$GITHUB_OUTPUT"
+          elif [ "$FALTA" -le 18000 ]; then
+            # Faltan menos de 5 horas: esta corrida espera aquí, sin pedirle nada a
+            # Waze, y arranca en cuanto termine la pausa. Así el regreso no depende
+            # de que GitHub lance a tiempo el siguiente disparo programado.
+            echo "Faltan ${FALTA}s de pausa: se espera y luego se escanea."
+            sleep "$FALTA"
+            echo "en_pausa=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "En pausa hasta $PAUSA_HASTA: esta corrida no hace nada."
+            echo "en_pausa=1" >> "$GITHUB_OUTPUT"
+          fi
+
   escanear:
+    needs: pausa
+    if: needs.pausa.outputs.en_pausa != '1'
     runs-on: ubuntu-24.04  # fijo en 24.04: con ubuntu-latest (Ubuntu 26.04, OpenSSL 3.5) Waze responde 403 desde el 17-nov-2026
     timeout-minutes: 350
     steps:
