@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-23T10:28:40+00:00",
+ "actualizado": "2026-12-23T10:34:52+00:00",
  "env": "row",
- "total": 108543,
+ "total": 108532,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -174,7 +174,7 @@
   {
    "estado": "Tlaxcala",
    "slug": "tlaxcala",
-   "total": 2003,
+   "total": 1992,
    "ciudades": 129
   },
   {
