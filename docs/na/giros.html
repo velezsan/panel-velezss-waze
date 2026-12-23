@@ -138,6 +138,9 @@
         border-radius:12px;overflow:hidden;font-size:.92rem}
   th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
   th{background:var(--panel2);color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+  th.orden{cursor:pointer;user-select:none;white-space:nowrap}
+  th.orden:hover{color:var(--accent)}
+  th.orden .flecha{color:var(--accent);font-size:.8rem}
   tr:last-child td{border-bottom:none}
   a.wme{display:inline-block;background:var(--accent);color:#08131f;font-weight:600;
         padding:5px 11px;border-radius:7px;text-decoration:none;font-size:.85rem;white-space:nowrap}
@@ -194,7 +197,7 @@
   .et{display:inline-block;font-size:.8rem;font-weight:700;color:var(--tono);background:var(--suave);border-radius:7px;padding:3px 9px;white-space:nowrap}
   .quien{color:var(--accent2);cursor:pointer;text-decoration:underline dotted}
   .desc{color:var(--muted);font-size:.85rem;margin-top:3px;font-style:italic;max-width:46ch}
-  .t-scroll table{min-width:640px}
+  .t-scroll table{min-width:800px}
   td.nw{white-space:nowrap}
 </style>
 <link rel="stylesheet" href="../estilo.css">
@@ -253,6 +256,8 @@
         <option value="">Orden: editados hace poco primero</option>
         <option value="viejo">Orden: los más viejos primero</option>
         <option value="largo">Orden: los más largos primero</option>
+        <option value="escaneo">Orden: escaneados hace poco primero</option>
+        <option value="escaneo-ant">Orden: escaneados hace más tiempo primero</option>
       </select>
       <input type="search" id="buscar" placeholder="Buscar calle, ciudad o editor…">
     </div>
@@ -372,6 +377,8 @@
     lista=L.filter(u=>pasa(u));
     const o=$('sel-orden').value, f=u=>u[10]||'';
     if(o==='largo')lista.sort((a,b)=>b[5]-a[5]);
+    else if(o==='escaneo')lista.sort((a,b)=>(b[12]||'').localeCompare(a[12]||''));
+    else if(o==='escaneo-ant')lista.sort((a,b)=>(a[12]||'').localeCompare(b[12]||''));
     else if(o==='viejo')lista.sort((a,b)=>f(a).localeCompare(f(b)));
     else lista.sort((a,b)=>f(b).localeCompare(f(a)));
     pagina=0;
@@ -382,8 +389,10 @@
     const total=lista.length;
     const ini=pagina*POR, fin=Math.min(ini+POR,total);
     $('resumen-chip').innerHTML=`<b>${fmt(total)}</b> ${total===1?'segmento':'segmentos'}${tipoSel!==''?' · '+esc(tipoTxt(Number(tipoSel)).toLowerCase()):''} · ${esc(edoSel==='__todos'?TODO:edoSel)}`;
-    let html='<div class="t-scroll"><table><thead><tr><th>Tipo</th><th>Problema</th><th>Calle</th><th>Dónde</th><th>Largo</th><th>Última edición</th><th></th></tr></thead><tbody>';
-    if(!total)html+=`<tr><td colspan="7" class="cargando">${L.length?'No hay segmentos con esos filtros. 🎉':'Todavía no aparece ninguno. El escáner lleva revisado el '+esc($('cob-avance').textContent)+' del país.'}</td></tr>`;
+    const ordAct=$('sel-orden').value;
+    const flecha=ordAct==='escaneo'?' <span class="flecha">▼</span>':(ordAct==='escaneo-ant'?' <span class="flecha">▲</span>':'');
+    let html='<div class="t-scroll"><table><thead><tr><th>Tipo</th><th>Problema</th><th>Calle</th><th>Dónde</th><th>Largo</th><th>Última edición</th><th class="orden" title="Clic para ordenar por fecha de escaneo">Escaneado'+flecha+'</th><th></th></tr></thead><tbody>';
+    if(!total)html+=`<tr><td colspan="8" class="cargando">${L.length?'No hay segmentos con esos filtros. 🎉':'Todavía no aparece ninguno. El escáner lleva revisado el '+esc($('cob-avance').textContent)+' del país.'}</td></tr>`;
     lista.slice(ini,fin).forEach(u=>{
       const k=String(u[0]), vis=visitados.has(k);
       html+=`<tr class="${vis?'visitado':''}">
@@ -393,6 +402,7 @@
         <td><span class="chip">${esc(u[6])}</span>${u[7]?'<div class="ciudad">'+esc(u[7])+'</div>':''}</td>
         <td class="nw">${largo(u[5])}</td>
         <td>${window.ultEd?ultEd({ed:u[9],ef:u[10]}):esc(u[9]||'—')}</td>
+        <td class="nw">${fechaHora(u[12])}</td>
         <td class="acc"><a class="wme${vis?' hecho':''}" data-id="${esc(k)}" target="wme" href="${permalink(u)}">${vis?'✓ Abierto':'Abrir en WME'}</a>${vis?`<span class="quitar" data-quitar="${esc(k)}" title="Desmarcar">✕</span>`:''}</td></tr>`;
     });
     html+='</tbody></table></div>';
@@ -421,6 +431,12 @@
     pintarResumen();filtrar();
   });
   $('contenido').addEventListener('click',e=>{
+    const th=e.target.closest('th.orden');
+    if(th){  // reciente -> antiguo -> el orden normal
+      const s=$('sel-orden');
+      s.value = s.value==='escaneo' ? 'escaneo-ant' : (s.value==='escaneo-ant' ? '' : 'escaneo');
+      filtrar(); return;
+    }
     const q=e.target.closest('.quitar');
     if(q){visitados.delete(q.dataset.quitar);guardar();pintar();return;}
     marcarVisto(e);
