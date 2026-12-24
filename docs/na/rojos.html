@@ -25,6 +25,10 @@
   th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
   th{background:var(--panel2);color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
   tr:last-child td{border-bottom:none}
+  th.orden{cursor:pointer;user-select:none;white-space:nowrap}
+  th.orden:hover{color:var(--accent)}
+  th.orden .flecha{color:var(--accent);font-size:.8rem}
+  td.nw{white-space:nowrap}
   a.wme{display:inline-block;background:var(--accent);color:#08131f;font-weight:600;
         padding:5px 11px;border-radius:7px;text-decoration:none;font-size:.85rem;white-space:nowrap}
   a.wme:hover{filter:brightness(1.1)}
@@ -66,6 +70,8 @@
       <option value="largo">Orden: más largos primero</option>
       <option value="edr">Orden: edición más reciente</option>
       <option value="eda">Orden: edición más antigua</option>
+      <option value="esr">Orden: escaneo más reciente</option>
+      <option value="esa">Orden: escaneo más antiguo</option>
     </select>
     <span class="chip" id="resumen-chip" style="display:none"></span>
   </div>
@@ -94,7 +100,14 @@
   const permalink=r=>`https://www.waze.com/editor?env=usa&lat=${r.lat}&lon=${r.lon}&zoomLevel=17&segments=${r.id}`;
   const fechaDe=v=>v.includes('T')?new Date(v+':00Z'):new Date(v+'T12:00:00Z');
   // cada segmento llega como lista: id, lat, lon, tipo, metros, ciudad más cercana, celda, editor, fecha de edición, primera vez que se vio
-  const aObj=d=>(d.segmentos||[]).map(f=>({id:f[0],lat:f[1],lon:f[2],rt:f[3],m:f[4]||0,zona:f[5],ed:f[7],ef:f[8],v:f[9]}));
+  const aObj=d=>(d.segmentos||[]).map(f=>({id:f[0],lat:f[1],lon:f[2],rt:f[3],m:f[4]||0,zona:f[5],c:f[6],ed:f[7],ef:f[8],v:f[9]}));
+  // Último escaneo: el escáner apunta cuándo leyó cada celda del mapa (celdas.json); un segmento
+  // se escaneó por última vez cuando se leyó su celda. Se carga aparte para no frenar la lista.
+  let CELDAS=null;
+  const escDe=r=>{const x=CELDAS&&CELDAS[r.c];return (x&&x[1])||'';};
+  const fechaHora=v=>v?fechaDe(v).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
+  fetch('../data-na/celdas.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();})
+    .then(d=>{CELDAS=d.celdas||{};if(datos)filtrar(true);}).catch(()=>{CELDAS={};if(datos)pintar();});
   const largoTxt=m=>m>=1000?(m/1000).toLocaleString('es-MX',{maximumFractionDigits:1})+' km':fmt(m)+' m';
 
   async function cargarEstado(slug){
@@ -136,7 +149,7 @@
     filtrar();
   }
 
-  function filtrar(){
+  function filtrar(misma){
     if(!datos)return;
     const t=$('sel-tipo').value, f=$('sel-fecha').value;
     lista=Object.values(datos.segmentos||{}).filter(r=>{
@@ -152,24 +165,29 @@
     const o=$('sel-orden').value;
     // por fecha de la última edición; lo que no la trae va hasta abajo
     const porEd=(a,b,d)=>{const x=a.ef||'',y=b.ef||'';return (!x||!y)?(x?0:1)-(y?0:1):d*x.localeCompare(y);};
+    const porEsc=(a,b,d)=>{const x=escDe(a),y=escDe(b);return (!x||!y)?(x?0:1)-(y?0:1):d*x.localeCompare(y);};
     if(o==='edr'||o==='eda'){
       lista.sort((a,b)=>porEd(a,b,o==='edr'?-1:1)||a.id-b.id);
+    }else if(o==='esr'||o==='esa'){
+      lista.sort((a,b)=>porEsc(a,b,o==='esr'?-1:1)||a.id-b.id);
     }else if(o==='largo'){
       lista.sort((a,b)=>b.m-a.m||a.id-b.id);
     }else{
       // los que no tienen ciudad cerca van hasta abajo
       lista.sort((a,b)=>(a.zona?0:1)-(b.zona?0:1)||(a.zona||'').localeCompare(b.zona||'','es')||a.rt-b.rt||b.m-a.m||a.id-b.id);
     }
-    pagina=0;
+    if(misma!==true)pagina=0;
     pintar();
   }
 
   function pintar(){
     const total=lista.length;
     const ini=pagina*porPagina, fin=Math.min(ini+porPagina,total);
-    let html=`<table><thead><tr><th>Tipo de vía</th><th>Cerca de</th><th>Largo</th><th>Última edición</th><th></th></tr></thead><tbody>`;
+    const ordAct=$('sel-orden').value;
+    const fl=(rec,ant)=>ordAct===rec?' <span class="flecha">▼</span>':(ordAct===ant?' <span class="flecha">▲</span>':'');
+    let html=`<table><thead><tr><th>Tipo de vía</th><th>Cerca de</th><th>Largo</th><th class="orden" data-o="ed" title="Clic para ordenar por última edición">Última edición${fl('edr','eda')}</th><th class="orden" data-o="es" title="Clic para ordenar por último escaneo">Escaneado${fl('esr','esa')}</th><th></th></tr></thead><tbody>`;
     if(!total){
-      html+='<tr><td colspan="5" class="cargando">No hay segmentos con esos filtros. 🎉</td></tr>';
+      html+='<tr><td colspan="6" class="cargando">No hay segmentos con esos filtros. 🎉</td></tr>';
     }
     lista.slice(ini,fin).forEach(r=>{
       const vis=visitados.has(String(r.id));
@@ -177,6 +195,7 @@
         <td>${r.zona||'<span class="chip">sin ciudad cerca</span>'}${r.est?' <span class="chip">'+r.est+'</span>':''}</td>
         <td style="white-space:nowrap">${largoTxt(r.m)}</td>
         <td>${window.ultEd?ultEd(r):''}</td>
+        <td class="nw">${CELDAS?fechaHora(escDe(r)):'…'}</td>
         <td><a class="wme${vis?' hecho':''}" data-id="${r.id}" target="wme" href="${permalink(r)}">${vis?'✓ Abierto':'Abrir en WME'}</a>${vis?`<span class="quitar" data-quitar="${r.id}" title="Desmarcar">✕</span>`:''}</td></tr>`;
     });
     html+='</tbody></table>';
@@ -194,6 +213,12 @@
   }
 
   $('contenido').addEventListener('click',e=>{
+    const th=e.target.closest('th.orden');
+    if(th){  // reciente -> antiguo -> el orden normal
+      const s=$('sel-orden'), rec=th.dataset.o+'r', ant=th.dataset.o+'a';
+      s.value = s.value===rec ? ant : (s.value===ant ? '' : rec);
+      filtrar(); return;
+    }
     const q=e.target.closest('.quitar');
     if(q){visitados.delete(String(q.dataset.quitar));guardar();pintar();return;}
     marcarVisto(e);
