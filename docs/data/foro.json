@@ -1,11 +1,21 @@
 {
- "actualizado": "2026-12-23T21:44:12+00:00",
+ "actualizado": "2026-12-24T20:14:16+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 93,
- "peticiones": 98,
+ "temas_revisados": 96,
+ "peticiones": 101,
  "errores": 0,
  "champs": {
+  "arturoae": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 7
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
   "hector_hf": {
    "desbloqueos": {
     "temas": 1,
@@ -30,16 +40,6 @@
    "desbloqueos": {
     "temas": 0,
     "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 1
-   }
-  },
-  "arturoae": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 5
    },
    "otras": {
     "temas": 0,
@@ -75,22 +75,42 @@
     "temas": 0,
     "respuestas": 1
    }
-  },
-  "davidabarca": {
+  }
+ },
+ "usuarios": {
+  "TheSammirs": {
    "desbloqueos": {
+    "temas": 12,
+    "respuestas": 2
+   },
+   "otras": {
     "temas": 0,
     "respuestas": 0
+   }
+  },
+  "world_t2kl04so": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "arturoae": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 7
    },
    "otras": {
     "temas": 0,
     "respuestas": 1
    }
-  }
- },
- "usuarios": {
-  "world_t2kl04so": {
+  },
+  "JorgeLAB": {
    "desbloqueos": {
-    "temas": 1,
+    "temas": 3,
     "respuestas": 0
    },
    "otras": {
@@ -102,16 +122,6 @@
    "desbloqueos": {
     "temas": 1,
     "respuestas": 1
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "JorgeLAB": {
-   "desbloqueos": {
-    "temas": 4,
-    "respuestas": 0
    },
    "otras": {
     "temas": 0,
@@ -168,16 +178,6 @@
     "respuestas": 0
    }
   },
-  "arturoae": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 5
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 1
-   }
-  },
   "world_f5v8r16u": {
    "desbloqueos": {
     "temas": 1,
@@ -202,16 +202,6 @@
    "desbloqueos": {
     "temas": 3,
     "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "TheSammirs": {
-   "desbloqueos": {
-    "temas": 8,
-    "respuestas": 2
    },
    "otras": {
     "temas": 0,
@@ -547,29 +537,19 @@
     "temas": 0,
     "respuestas": 0
    }
-  },
-  "DavidAbarca": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 1
-   }
   }
  },
  "otros_frecuentes": {
   "xl45": 47,
-  "TheSammirs": 10,
+  "TheSammirs": 14,
   "jcog69": 7,
   "world_yeh8sazm": 6,
   "DINSA_CENTRO": 5,
-  "JorgeLAB": 4,
   "world_8et9xpqb": 4,
   "world_flc51nw2": 4,
   "world_r6y4yry5": 4,
   "LuisCav29": 4,
+  "JorgeLAB": 3,
   "gouproducciones": 3,
   "JosLpz": 3,
   "lilloscar": 3,
