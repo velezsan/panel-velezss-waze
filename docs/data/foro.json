@@ -1,15 +1,15 @@
 {
- "actualizado": "2026-12-24T20:14:16+00:00",
+ "actualizado": "2026-12-25T18:25:34+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 96,
- "peticiones": 101,
+ "temas_revisados": 95,
+ "peticiones": 100,
  "errores": 0,
  "champs": {
   "arturoae": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 7
+    "respuestas": 8
    },
    "otras": {
     "temas": 0,
@@ -88,6 +88,16 @@
     "respuestas": 0
    }
   },
+  "arturoae": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 8
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
   "world_t2kl04so": {
    "desbloqueos": {
     "temas": 1,
@@ -96,16 +106,6 @@
    "otras": {
     "temas": 0,
     "respuestas": 0
-   }
-  },
-  "arturoae": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 7
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 1
    }
   },
   "JorgeLAB": {
@@ -526,16 +526,6 @@
    "otras": {
     "temas": 0,
     "respuestas": 1
-   }
-  },
-  "JadPort": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 1
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
    }
   }
  },
