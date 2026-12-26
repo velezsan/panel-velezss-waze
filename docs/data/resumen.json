@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-26T21:15:56+00:00",
+ "actualizado": "2026-12-26T21:56:52+00:00",
  "env": "row",
- "total": 108562,
+ "total": 108573,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -54,7 +54,7 @@
   {
    "estado": "Colima",
    "slug": "colima",
-   "total": 669,
+   "total": 679,
    "ciudades": 30
   },
   {
@@ -102,7 +102,7 @@
   {
    "estado": "México",
    "slug": "mexico",
-   "total": 9585,
+   "total": 9586,
    "ciudades": 393
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 25.8,
+  "porcentaje_vuelta": 26.4,
   "modo": "completo"
  },
  "aviso": "",
