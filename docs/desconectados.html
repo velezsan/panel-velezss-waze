@@ -381,7 +381,9 @@
     $('resumen-chip').innerHTML=`<b>${fmt(total)}</b> ${total===1?'segmento':'segmentos'}${tipoSel!==''?' · '+esc(tipoTxt(Number(tipoSel)).toLowerCase()):''} · ${esc(edoSel==='__todos'?TODO:edoSel)}`;
     const ordAct=$('sel-orden').value;
     const flecha=ordAct==='escaneo'?' <span class="flecha">▼</span>':(ordAct==='escaneo-ant'?' <span class="flecha">▲</span>':'');
-    let html='<div class="t-scroll"><table><thead><tr><th>Tipo</th><th>Calle</th><th>Dónde</th><th>Largo</th><th>Última edición</th><th class="orden" title="Clic para ordenar por fecha de escaneo">Escaneado'+flecha+'</th><th></th></tr></thead><tbody>';
+    // sin elegir nada, la lista ya viene por última edición (lo más reciente arriba)
+    const flechaEd=ordAct===''?' <span class="flecha">▼</span>':(ordAct==='viejo'?' <span class="flecha">▲</span>':'');
+    let html='<div class="t-scroll"><table><thead><tr><th>Tipo</th><th>Calle</th><th>Dónde</th><th>Largo</th><th class="orden" data-o="ed" title="Clic para ordenar por última edición">Última edición'+flechaEd+'</th><th class="orden" data-o="es" title="Clic para ordenar por fecha de escaneo">Escaneado'+flecha+'</th><th></th></tr></thead><tbody>';
     if(!total)html+=`<tr><td colspan="7" class="cargando">${L.length?'No hay segmentos con esos filtros. 🎉':'Todavía no aparece ninguno. El escáner va en '+esc($('cob-avance').textContent)+' de su vuelta.'}</td></tr>`;
     lista.slice(ini,fin).forEach(u=>{
       const k=String(u[0]), vis=visitados.has(k);
@@ -427,7 +429,8 @@
     const th=e.target.closest('th.orden');
     if(th){  // reciente -> antiguo -> el orden normal
       const s=$('sel-orden');
-      s.value = s.value==='escaneo' ? 'escaneo-ant' : (s.value==='escaneo-ant' ? '' : 'escaneo');
+      if(th.dataset.o==='ed') s.value = s.value==='' ? 'viejo' : '';   // reciente <-> antiguo
+      else s.value = s.value==='escaneo' ? 'escaneo-ant' : (s.value==='escaneo-ant' ? '' : 'escaneo');
       filtrar(); return;
     }
     const q=e.target.closest('.quitar');
