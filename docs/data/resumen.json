@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-26T18:15:34+00:00",
+ "actualizado": "2026-12-26T18:56:28+00:00",
  "env": "row",
- "total": 108558,
+ "total": 108564,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -96,7 +96,7 @@
   {
    "estado": "Morelos",
    "slug": "morelos",
-   "total": 2557,
+   "total": 2563,
    "ciudades": 135
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 23.4,
+  "porcentaje_vuelta": 23.9,
   "modo": "completo"
  },
  "aviso": "",
