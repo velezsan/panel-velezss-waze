@@ -186,3 +186,91 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vestir); else vestir();
 })();
+
+// ---- Clic en los títulos de fecha para ordenar, igual en todas las secciones ----
+// No ordena por su cuenta: mueve el menú "Orden" de la página a la opción que ya existe
+// (edición más reciente / más antigua, escaneo más reciente / más antiguo…) y la página se
+// acomoda sola. Los títulos que una página ya maneja ella misma (th.orden) no se tocan.
+(function () {
+  var MAPA = {                       // título -> [opción "lo más reciente", opción "lo más antiguo"]
+    'última edición': ['edr', 'eda'],
+    'escaneado': ['rec', 'ant'],
+    'detectado': ['nuevo', ''], 'pedido': ['nuevo', ''], 'reportado': ['nuevo', ''],
+    'última actividad': ['act', null],
+    'venció': [null, 'fin']
+  };
+  // en URs el orden "normal" cambia según la vista, así que ahí no se pinta flecha sin elegir
+  var esUrs = /(^|\/)urs\.html$/.test(location.pathname);
+  function menu() { return document.getElementById('sel-orden'); }
+  function tiene(s, v) { return [].some.call(s.options, function (o) { return o.value === v; }); }
+  function par(s, th) {
+    var m = MAPA[th.getAttribute('data-ot') || ''];
+    if (!m) return null;
+    var rec = m[0] != null && tiene(s, m[0]) ? m[0] : null;
+    var ant = m[1] != null && tiene(s, m[1]) ? m[1] : null;
+    if (rec == null && (ant == null || ant === '')) return null;
+    return [rec, ant];
+  }
+  function vestir() {
+    var s = menu();
+    if (!s) return;
+    var ths = document.querySelectorAll('th');
+    for (var i = 0; i < ths.length; i++) {
+      var th = ths[i];
+      if (th.classList.contains('orden') || th.classList.contains('ord')) continue;   // la página ya lo hace
+      if (th.closest('.grupo')) continue;   // candados y pases agrupan por vía: ahí el orden es de los grupos, no de la tabla
+      var t = th.getAttribute('data-ot');
+      if (t == null) {
+        t = th.textContent.replace(/[▼▲]/g, '').trim().toLowerCase();
+        if (!MAPA[t]) continue;
+        th.setAttribute('data-ot', t);
+      }
+      var p = par(s, th);
+      if (!p) continue;
+      var v = s.value, fl = '';
+      if (p[0] != null && v === p[0]) fl = '▼';
+      else if (p[1] != null && v === p[1] && !(p[1] === '' && esUrs)) fl = '▲';
+      if (th.classList.contains('ordb') && th.getAttribute('data-of') === fl) continue;   // ya está al día
+      th.classList.add('ordb');
+      th.title = 'Clic para ordenar por esta fecha';
+      var sp = th.querySelector('.flecha');
+      if (sp) sp.remove();
+      if (fl) { sp = document.createElement('span'); sp.className = 'flecha'; sp.textContent = ' ' + fl; th.appendChild(sp); }
+      th.setAttribute('data-of', fl);
+    }
+  }
+  var pendiente = false;
+  function luego() {
+    if (pendiente) return;
+    pendiente = true;
+    setTimeout(function () { pendiente = false; vestir(); }, 30);
+  }
+  function arrancar() {
+    var st = document.createElement('style');
+    st.textContent = 'th.ordb{cursor:pointer;user-select:none;-webkit-user-select:none;white-space:nowrap}' +
+      'th.ordb:hover{color:var(--accent,#4da3ff)}th.ordb .flecha{color:var(--accent,#4da3ff);font-size:.8rem}';
+    document.head.appendChild(st);
+    document.addEventListener('click', function (e) {
+      var th = e.target.closest && e.target.closest('th.ordb');
+      var s = menu();
+      if (!th || !s) return;
+      var p = par(s, th);
+      if (!p) return;
+      var v = s.value, n;
+      if (p[0] != null && p[1] != null) n = v === p[0] ? p[1] : ((v === p[1] && p[1] !== '') ? '' : p[0]);   // reciente -> antiguo -> normal
+      else if (p[0] != null) n = v === p[0] ? '' : p[0];
+      else n = v === p[1] ? '' : p[1];
+      // en el celular la tabla se recorre de lado: que al ordenar no se regrese a la primera columna
+      var caja = th.closest('.t-scroll'), lado = caja ? caja.scrollLeft : 0, cont = caja && caja.parentNode;
+      s.value = n;
+      s.dispatchEvent(new Event('change', { bubbles: true }));
+      if (lado && cont) { var nueva = cont.querySelector('.t-scroll'); if (nueva) nueva.scrollLeft = lado; }
+      luego();
+    });
+    new MutationObserver(luego).observe(document.body, { childList: true, subtree: true });
+    var s = menu();
+    if (s) s.addEventListener('change', luego);
+    vestir();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
+})();
