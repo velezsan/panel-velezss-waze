@@ -395,7 +395,11 @@
         <td class="acc"><a class="wme${vis?' hecho':''}" data-id="${esc(k)}" target="wme" href="${permalink(u)}">${vis?'✓ Abierto':'Abrir en WME'}</a>${vis?`<span class="quitar" data-quitar="${esc(k)}" title="Desmarcar">✕</span>`:''}</td></tr>`;
     });
     html+='</tbody></table></div>';
+    // en el celular la tabla se recorre de lado: al volver a pintarla (ordenar, cambiar de página)
+    // se queda en la misma columna, en vez de regresarse al principio
+    const cajaAntes=$('contenido').querySelector('.t-scroll'), ladoAntes=cajaAntes?cajaAntes.scrollLeft:0;
     $('contenido').innerHTML=html;
+    if(ladoAntes){const caja=$('contenido').querySelector('.t-scroll');if(caja)caja.scrollLeft=ladoAntes;}
     const pgs=Math.max(1,Math.ceil(total/POR));
     $('pager').style.display=total>POR?'flex':'none';
     $('pg-info').textContent=`${fmt(ini+1)}–${fmt(fin)} de ${fmt(total)} · pág.`;
