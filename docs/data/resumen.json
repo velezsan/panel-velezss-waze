@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-27T07:25:26+00:00",
+ "actualizado": "2026-12-27T07:31:09+00:00",
  "env": "row",
- "total": 108590,
+ "total": 108589,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -138,7 +138,7 @@
   {
    "estado": "Quintana Roo",
    "slug": "quintana-roo",
-   "total": 2027,
+   "total": 2026,
    "ciudades": 43
   },
   {
