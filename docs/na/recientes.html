@@ -52,6 +52,13 @@
   th.ord{cursor:pointer;user-select:none;white-space:nowrap}
   th.ord:hover{color:var(--text)}
   th.ord.act{color:var(--accent)}
+  .temas-sel{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+  .tsel{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 13px;
+        font-size:.9rem;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .tsel b{color:var(--muted);font-weight:600;margin-left:4px}
+  .tsel:hover{border-color:var(--accent)}
+  .tsel.on{background:#3a2c18;border-color:var(--warn);color:var(--warn)}
+  .tsel.on b{color:var(--warn)}
 </style>
 <link rel="stylesheet" href="../estilo.css">
 <script src="../barra.js" defer></script>
@@ -63,8 +70,8 @@
     <a href="index.html">← Volver al panel</a></p>
 </header>
 <main>
+  <div class="temas-sel" id="temas-sel"></div>
   <div class="controls">
-    <select id="sel-tema"><option value="">Todos los pendientes</option></select>
     <select id="sel-editor"><option value="">Todos los editores</option></select>
     <select id="sel-clase">
       <option value="">Segmentos y places</option>
@@ -87,6 +94,9 @@
   const ENV='usa';
   const GIROS='https://raw.githubusercontent.com/velezsan/escaner-desconectados-waze/main/datos/giros.json';
   let info=null, todos=[], filas=[], visibles=PASO;
+  // solo entra lo que se editó en este plazo; y los pendientes elegidos (varios a la vez; ninguno = todos)
+  const DIAS_VENTANA=21;
+  const temasSel=new Set();
   // orden de la tabla: por fecha de edición (ef) o por hora de escaneo (esc); -1 = lo más nuevo arriba
   let ordCol='ef', ordDir=-1;
   function ordenar(){
@@ -114,13 +124,14 @@
     const orden=Object.keys(info.temas||{});
     const porTema={}, porEd={};
     todos.forEach(r=>{r.temas.forEach(t=>{porTema[t]=(porTema[t]||0)+1;});porEd[r.ed]=(porEd[r.ed]||0)+1;});
-    $('sel-tema').innerHTML='<option value="">Todos los pendientes</option>'+orden.filter(t=>porTema[t]).map(t=>`<option value="${esc(t)}">${esc(temaTxt(t))}</option>`).join('');
+    $('temas-sel').innerHTML=`<button type="button" class="tsel${temasSel.size?'':' on'}" data-t="">Todos <b>${fmt(todos.length)}</b></button>`
+      +orden.filter(t=>porTema[t]).map(t=>`<button type="button" class="tsel${temasSel.has(t)?' on':''}" data-t="${esc(t)}">${esc(temaTxt(t))} <b>${fmt(porTema[t])}</b></button>`).join('');
     $('sel-editor').innerHTML='<option value="">Todos los editores</option>'+Object.keys(porEd).sort((a,b)=>porEd[b]-porEd[a]||a.localeCompare(b,'es')).map(e=>`<option value="${esc(e)}">${esc(e)} (${fmt(porEd[e])})</option>`).join('');
   }
 
   function filtrar(){
-    const t=$('sel-tema').value, e=$('sel-editor').value, k=$('sel-clase').value;
-    filas=todos.filter(r=>(!t||r.temas.includes(t))&&(!e||r.ed===e)&&(!k||r.k===k));
+    const e=$('sel-editor').value, k=$('sel-clase').value;
+    filas=todos.filter(r=>(!temasSel.size||r.temas.some(t=>temasSel.has(t)))&&(!e||r.ed===e)&&(!k||r.k===k));
     ordenar();
     visibles=PASO;
     pintar();
@@ -163,7 +174,14 @@
   $('contenido').addEventListener('contextmenu',marcarVisto);
   $('contenido').addEventListener('auxclick',marcarVisto);
   $('mas').addEventListener('click',()=>{visibles+=PASO;pintar();});
-  ['sel-tema','sel-editor','sel-clase'].forEach(id=>$(id).addEventListener('change',filtrar));
+  ['sel-editor','sel-clase'].forEach(id=>$(id).addEventListener('change',filtrar));
+  $('temas-sel').addEventListener('click',e=>{
+    const b=e.target.closest('.tsel'); if(!b)return;
+    const t=b.dataset.t;
+    if(!t)temasSel.clear(); else if(temasSel.has(t))temasSel.delete(t); else temasSel.add(t);
+    $('temas-sel').querySelectorAll('.tsel').forEach(x=>x.classList.toggle('on',x.dataset.t?temasSel.has(x.dataset.t):!temasSel.size));
+    filtrar();
+  });
 
   fetch('../data-na/recientes.json',{cache:'no-store'})
     .then(r=>{if(!r.ok)throw 0;return r.json();})
@@ -175,7 +193,8 @@
       todos=(d.lista||[]).map(f=>({k:f[0],id:f[1],lat:f[2],lon:f[3],ef:f[4],ed:f[5],estado:f[6],ciudad:f[7],nombre:f[8],rt:f[9],esc:f[11]||'',
         temas:(f[10]||[]).filter(t=>t!=='ancho').sort((a,b)=>orden.indexOf(a)-orden.indexOf(b))})).filter(r=>r.temas.length);
       // se suman los desconectados editados en el mismo plazo; si el segmento ya estaba, solo se le agrega el pendiente
-      const corte=new Date(new Date(d.actualizado||Date.now()).getTime()-(d.dias||60)*864e5).toISOString().slice(0,10);
+      const corte=new Date(new Date(d.actualizado||Date.now()).getTime()-DIAS_VENTANA*864e5).toISOString().slice(0,10);
+      todos=todos.filter(r=>r.ef>=corte);
       const porId=new Map(todos.filter(r=>r.k==='s').map(r=>[String(r.id),r]));
       [[dc,'desc'],[dg,'giro']].forEach(([x,tema])=>{
         ((x&&x.lista)||[]).forEach(u=>{
@@ -190,8 +209,7 @@
       const chip=$('resumen-chip');
       chip.style.display='inline-block';
       const act=d.actualizado?new Date(d.actualizado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
-      const hace7=new Date(new Date(d.actualizado||Date.now()).getTime()-7*864e5).toISOString().slice(0,10);
-      chip.textContent=`${fmt(todos.filter(r=>r.ef>=hace7).length)} editados en 7 días con pendientes · actualizado ${act}`;
+      chip.textContent=`${fmt(todos.length)} editados en 3 semanas con pendientes · actualizado ${act}`;
       opciones();
       filtrar();
     })
