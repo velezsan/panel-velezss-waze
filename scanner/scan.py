@@ -1582,7 +1582,9 @@ def publicar_lista_por_estado(carpeta, campos, info, estados_mx, nombres_mx, pan
 # se publican (ver aplicar_pendientes) y cómo se llama cada pendiente. "Sin Road
 # Width" no entra: son demasiados y tapaban lo demás (tiene su propia sección).
 VENTANA_RECIENTES_DIAS = 60
-MAX_RECIENTES = 5000
+# De este plazo se publican todos: la página de Recién editados muestra tres semanas.
+DIAS_COMPLETOS_RECIENTES = 21
+MAX_RECIENTES = 8000
 MIN_RECIENTES = 300
 POR_TEMA_RECIENTES = 100
 TEMAS_RECIENTES = {
@@ -3421,6 +3423,7 @@ def main():
         _ahora_rec = datetime.now(timezone.utc)
         _corte_rec = (_ahora_rec - timedelta(days=VENTANA_RECIENTES_DIAS)).strftime("%Y-%m-%d")
         _sem_rec = (_ahora_rec - timedelta(days=7)).strftime("%Y-%m-%d")
+        _comp_rec = (_ahora_rec - timedelta(days=DIAS_COMPLETOS_RECIENTES)).strftime("%Y-%m-%d")
         _tope_rec = (_ahora_rec + timedelta(days=1)).strftime("%Y-%m-%d")
         _recientes = {}
 
@@ -3473,7 +3476,7 @@ def main():
                                    _r.get("nom"), _r.get("ciudad"))
         _lista_rec = sorted(_recientes.values(),
                             key=lambda e: (e[4], len(e[10]), str(e[1])), reverse=True)
-        # se publican: los de la última semana (todos, hasta el tope), y de ahí
+        # se publican: los de las últimas tres semanas (todos, hasta el tope), y de ahí
         # para atrás lo necesario para que haya al menos MIN_RECIENTES en total
         # y POR_TEMA_RECIENTES de cada pendiente
         _ya_rec = set()
@@ -3481,7 +3484,7 @@ def main():
         _por_tema_rec = {}
         for _n_rec, e in enumerate(_lista_rec):
             _entra = (_n_rec < MIN_RECIENTES
-                      or (e[4] >= _sem_rec and len(_pub_rec) < MAX_RECIENTES))
+                      or (e[4] >= _comp_rec and len(_pub_rec) < MAX_RECIENTES))
             for _t in e[10]:
                 if _por_tema_rec.get(_t, 0) < POR_TEMA_RECIENTES:
                     _por_tema_rec[_t] = _por_tema_rec.get(_t, 0) + 1
