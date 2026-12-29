@@ -76,6 +76,18 @@
     <div class="marco"><div class="cargando">Cargando mapa…</div><canvas style="display:none"></canvas></div>
     <p class="sub pie" style="margin-top:10px"></p>
   </section>
+  <section class="mapa" id="m-giros">
+    <h2>Escáner de flechas rojas (sin salida o sin entrada)</h2>
+    <div class="controles" style="display:none">
+      <button class="b-menos" title="Alejar">−</button>
+      <span class="nivel">×1</span>
+      <button class="b-mas" title="Acercar">+</button>
+      <button class="b-reset" title="Ver todo México">⟲ Todo</button>
+      <span>· rueda del mouse = zoom · arrastra para moverte · doble clic = acercar</span>
+    </div>
+    <div class="marco"><div class="cargando">Cargando mapa…</div><canvas style="display:none"></canvas></div>
+    <p class="sub pie" style="margin-top:10px"></p>
+  </section>
 </main>
 <div id="tip"></div>
 <script>
@@ -286,6 +298,30 @@
     pinta(porV[vuelta]||[]);     // …y encima lo que ya lleva la actual
     return out;
   }
+  // Las flechas rojas llevan su propio cursor sobre el mismo orden y van mucho más despacio.
+  // Sus marcas son [celda del orden, minuto]; al llegar al final del orden siguen desde el principio.
+  function celdasDeGMarcas(orden, marcas){
+    const out={}, n=orden.length;
+    for(let i=0;i+1<marcas.length;i++){
+      const [c1,t1]=marcas[i], [c2,t2]=marcas[i+1], adv=((c2-c1)%n+n)%n;
+      for(let k=0;k<adv;k++){
+        const t=t1+(t2-t1)*(k+1)/adv;
+        out[orden[(c1+k)%n]]=[null,new Date(Math.round(t)*60000).toISOString().slice(0,16)];
+      }
+    }
+    return out;
+  }
+  // Para la página de NA: se queda solo con la franja de la frontera.
+  function recortarAFranja(o, meta, celdas, hecha){
+    const franja={}; let total=0, van=0;
+    o.orden.forEach((idx,p)=>{
+      const f=Math.floor(idx/meta.cols), c=idx%meta.cols;
+      if(aFrontera(meta.bbox[0]+(c+.5)*meta.celda, meta.bbox[1]+(f+.5)*meta.celda)>=FRANJA_GRADOS) return;
+      total++; if(hecha(p,idx)) van++;
+      franja[idx]=celdas[idx]||[null,null,'#243150'];   // de la franja y todavía sin revisar
+    });
+    return {celdas:franja, total, van};
+  }
   async function leerGz(url){
     const r=await fetch(url); if(!r.ok) throw 0;
     const buf=new Uint8Array(await r.arrayBuffer());
@@ -294,7 +330,7 @@
     return JSON.parse(new TextDecoder().decode(buf));
   }
   (function(){
-    const sec=$('m-desc');
+    const sec=$('m-desc'), secG=$('m-giros');
     const opc=u=>fetch(DESC+u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
     Promise.all([leerGz(DESC+'estado/orden.json.gz'), opc('datos/mapa.json'), opc('datos/desconectados.json'), geoP])
     .then(([o,m,d,g])=>{
@@ -308,19 +344,30 @@
       const meta={bbox:(m&&m.bbox)||[-118.45,14.5,-86.65,32.75], cols:o.malla[0], filas:o.malla[1], celda:o.malla[2]};
       let celdas=celdasDeMarcas(o.orden, vuelta, marcas), total=o.orden.length, donde='de México', sinDato='';
       if(SOLO_FRANJA){
-        const franja={}; total=0; let van=0;
-        o.orden.forEach((idx,p)=>{
-          const f=Math.floor(idx/meta.cols), c=idx%meta.cols;
-          if(aFrontera(meta.bbox[0]+(c+.5)*meta.celda, meta.bbox[1]+(f+.5)*meta.celda)>=FRANJA_GRADOS) return;
-          total++; if(p<hechas) van++;
-          franja[idx]=celdas[idx]||[null,null,'#243150'];   // de la franja y todavía sin revisar
-        });
-        celdas=franja; hechas=van; donde='de la franja de la frontera'; sinDato='Fuera de la franja que se revisa en el servidor NA';
+        const tope=hechas, r=recortarAFranja(o, meta, celdas, p=>p<tope);
+        celdas=r.celdas; total=r.total; hechas=r.van; donde='de la franja de la frontera'; sinDato='Fuera de la franja que se revisa en el servidor NA';
       }
       crearMapa(sec, meta, celdas, g, sinDato);
       sec.querySelector('.pie').textContent=`Vuelta ${vuelta}: ${num(hechas)} de ${num(total)} celdas ${donde} · actualizado ${fecha(act+':00Z')} (tu hora)`;
+
+      // ---- 3) las flechas rojas (mismo escáner, cursor aparte)
+      const gm=m&&Array.isArray(m.g_marcas)?m.g_marcas:[];
+      if(gm.length<2){ secG.querySelector('.cargando').textContent='Este mapa aparece cuando el escáner publique por dónde van las flechas rojas.'; return; }
+      const todas=celdasDeGMarcas(o.orden, gm);
+      let cg=todas, totG=o.orden.length, vanG=Object.keys(todas).length;
+      if(SOLO_FRANJA){
+        const r=recortarAFranja(o, meta, todas, (p,idx)=>!!todas[idx]);
+        cg=r.celdas; totG=r.total; vanG=r.van;
+      }
+      crearMapa(secG, meta, cg, g, sinDato);
+      let ult=gm[0][1];
+      for(let i=1;i<gm.length;i++) if(gm[i][0]!==gm[i-1][0]) ult=gm[i][1];
+      secG.querySelector('.pie').textContent=`${num(vanG)} de ${num(totG)} celdas ${donde} · última lectura ${fecha(ult*60000)} (tu hora)`;
     }).catch(()=>{
-      sec.querySelector('.cargando').textContent='Este escáner todavía no publica su avance.';
+      for(const s of [sec, secG]){
+        const c=s.querySelector('.cargando');
+        if(c.style.display!=='none') c.textContent='Este escáner todavía no publica su avance.';
+      }
     });
   })();
 })();
