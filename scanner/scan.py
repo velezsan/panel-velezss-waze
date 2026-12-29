@@ -2092,7 +2092,7 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
     _sin_calle_r = sum(1 for s in _segs_para_places if s.get("primaryStreetID") is None)
     if _restr != "TODO" and _sin_calle_r and not (
             _sin_calle_r > 30 and _sin_calle_r == len(_segs_para_places)):
-        _con_ciudad = None  # (lon, lat, ciudad) de las vías vecinas; solo si hace falta
+        _con_ciudad = None  # (lon, lat, ciudad, estado) de las vías vecinas; solo si hace falta
         for seg in _segs_para_places:
             if seg.get("primaryStreetID") is not None or seg.get("id") is None:
                 continue
@@ -2112,8 +2112,8 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
                     _lo2, _la2 = punto_medio(_s2)
                     if _lo2 is None or (_restr and en_area_restringida(_restr, _lo2, _la2)):
                         continue
-                    _con_ciudad.append((_lo2, _la2, _ciu2))
-            zona_r = ""
+                    _con_ciudad.append((_lo2, _la2, _ciu2, _edo2))
+            zona_r = edo_r = ""
             if _con_ciudad:
                 _cos_r = math.cos(math.radians(lat_r)) or 1.0
                 _cerca = min(_con_ciudad, key=lambda p: ((p[0] - lon_r) * _cos_r) ** 2
@@ -2121,10 +2121,11 @@ def analizar_respuesta(data, tipos_con_nombre, min_metros=0):
                 # a más de ~3 km ya no se puede decir que está "cerca de" esa ciudad
                 if (((_cerca[0] - lon_r) * _cos_r) ** 2 + (_cerca[1] - lat_r) ** 2) ** 0.5 <= 0.027:
                     zona_r = _cerca[2]
+                    edo_r = _cerca[3]   # el estado de esa vía vecina, según Waze
             _rojos_celda[seg.get("id")] = {
                 "id": seg.get("id"), "lat": round(lat_r, 5), "lon": round(lon_r, 5),
                 "rt": seg.get("roadType"), "m": int(round(largo_metros(seg))),
-                "zona": zona_r,
+                "zona": zona_r, "edo": edo_r,
             }
 
     # sin límite de velocidad, con cámara de velocidad promedio y con
@@ -3310,11 +3311,16 @@ def main():
             _pub_l[_carp_l] = publicar_lista_por_estado(_carp_l, _campos_l, _info_l,
                                                         estados_mx, nombres_mx, panel_na)
         # segmentos en rojo (sin confirmar): reagrupar por estado. No traen
-        # calle ni ciudad, así que el estado sale de dónde caen en el mapa.
+        # calle ni ciudad: el estado es el de la vía con nombre más cercana (el que
+        # dice Waze) y, si no hay ninguna cerca, sale de dónde caen en el mapa.
+        # (29-dic-2026: el contorno de los estados es burdo y mandaba al Estado de
+        # México segmentos de Álvaro Obregón, CDMX, a unos 3 km del límite.)
         rojos_por_estado = {}
         for _idx_r, regs in rojos_info.items():
             for r in regs:
-                est_r = estados_mx.estado_de(r["lon"], r["lat"])
+                est_r = normalizar_estado(r.get("edo", ""), estados_mx)
+                if est_r not in nombres_mx:
+                    est_r = estados_mx.estado_de(r["lon"], r["lat"])
                 if panel_na:
                     if est_r not in nombres_mx:
                         continue  # del lado de EUA: no se incluye
