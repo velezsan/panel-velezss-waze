@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-29T11:36:34+00:00",
+ "actualizado": "2026-12-29T11:42:18+00:00",
  "env": "row",
- "total": 108589,
+ "total": 108588,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -156,7 +156,7 @@
   {
    "estado": "Sonora",
    "slug": "sonora",
-   "total": 391,
+   "total": 390,
    "ciudades": 34
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 91.6,
+  "porcentaje_vuelta": 91.9,
   "modo": "completo"
  },
  "aviso": "",

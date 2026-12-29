@@ -1,11 +1,21 @@
 {
- "actualizado": "2026-12-28T13:18:43+00:00",
+ "actualizado": "2026-12-29T11:44:40+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 95,
- "peticiones": 100,
+ "temas_revisados": 96,
+ "peticiones": 103,
  "errores": 0,
  "champs": {
+  "camachista": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 30
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
   "arturoae": {
    "desbloqueos": {
     "temas": 0,
@@ -56,16 +66,6 @@
     "respuestas": 0
    }
   },
-  "camachista": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 30
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
   "maalrivba": {
    "desbloqueos": {
     "temas": 0,
@@ -78,6 +78,26 @@
   }
  },
  "usuarios": {
+  "nadrelaxe": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
+  "camachista": {
+   "desbloqueos": {
+    "temas": 0,
+    "respuestas": 30
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 1
+   }
+  },
   "TheSammirs": {
    "desbloqueos": {
     "temas": 12,
@@ -252,16 +272,6 @@
    "desbloqueos": {
     "temas": 3,
     "respuestas": 4
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "camachista": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 30
    },
    "otras": {
     "temas": 0,
