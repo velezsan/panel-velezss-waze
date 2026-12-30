@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-30T17:31:47+00:00",
+ "actualizado": "2026-12-30T18:24:42+00:00",
  "env": "row",
- "total": 108592,
+ "total": 108593,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -186,7 +186,7 @@
   {
    "estado": "Yucatán",
    "slug": "yucatan",
-   "total": 2466,
+   "total": 2467,
    "ciudades": 155
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 31.8,
+  "porcentaje_vuelta": 32.3,
   "modo": "completo"
  },
  "aviso": "",
