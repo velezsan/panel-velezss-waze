@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-30T19:46:30+00:00",
+ "actualizado": "2026-12-30T20:27:28+00:00",
  "env": "row",
- "total": 108599,
+ "total": 108598,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -138,7 +138,7 @@
   {
    "estado": "Quintana Roo",
    "slug": "quintana-roo",
-   "total": 2026,
+   "total": 2025,
    "ciudades": 43
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 33.4,
+  "porcentaje_vuelta": 34.0,
   "modo": "completo"
  },
  "aviso": "",
