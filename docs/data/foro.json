@@ -1,9 +1,9 @@
 {
- "actualizado": "2026-12-29T11:44:40+00:00",
+ "actualizado": "2026-12-30T10:05:43+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 96,
- "peticiones": 103,
+ "temas_revisados": 94,
+ "peticiones": 101,
  "errores": 0,
  "champs": {
   "camachista": {
@@ -29,7 +29,7 @@
   "hector_hf": {
    "desbloqueos": {
     "temas": 1,
-    "respuestas": 1
+    "respuestas": 0
    },
    "otras": {
     "temas": 0,
@@ -85,7 +85,7 @@
    },
    "otras": {
     "temas": 0,
-    "respuestas": 1
+    "respuestas": 2
    }
   },
   "camachista": {
@@ -130,7 +130,7 @@
   },
   "JorgeLAB": {
    "desbloqueos": {
-    "temas": 3,
+    "temas": 2,
     "respuestas": 0
    },
    "otras": {
@@ -141,7 +141,7 @@
   "Hector_HF": {
    "desbloqueos": {
     "temas": 1,
-    "respuestas": 1
+    "respuestas": 0
    },
    "otras": {
     "temas": 0,
@@ -500,42 +500,12 @@
   },
   "akron25": {
    "desbloqueos": {
-    "temas": 1,
-    "respuestas": 1
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "world_e8qai1pb": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 1,
-    "respuestas": 0
-   }
-  },
-  "DanielAragnR": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "world_9jx5hsnm": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 0
-   },
-   "otras": {
     "temas": 0,
     "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
    }
   }
  },
@@ -548,12 +518,12 @@
   "world_flc51nw2": 4,
   "world_r6y4yry5": 4,
   "LuisCav29": 4,
-  "JorgeLAB": 3,
   "gouproducciones": 3,
   "JosLpz": 3,
   "lilloscar": 3,
   "world_t766j8xl": 3,
-  "arecruz": 2,
-  "tataamiranda": 2
+  "nadrelaxe": 2,
+  "JorgeLAB": 2,
+  "arecruz": 2
  }
 }

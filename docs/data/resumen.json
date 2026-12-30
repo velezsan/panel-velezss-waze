@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-30T09:57:46+00:00",
+ "actualizado": "2026-12-30T10:03:16+00:00",
  "env": "row",
- "total": 108596,
+ "total": 108595,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -180,7 +180,7 @@
   {
    "estado": "Veracruz",
    "slug": "veracruz",
-   "total": 7434,
+   "total": 7433,
    "ciudades": 709
   },
   {
