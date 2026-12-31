@@ -1,0 +1,77 @@
+name: Mapa público
+
+# Arma el mapa público (solo segmentos, sin editores) y lo sube a Cloudflare Pages.
+# Lo publicado NO apunta a este repositorio: el sitio solo lee sus propios archivos.
+# Pasos para echarlo a andar: public_map/README.md
+
+on:
+  schedule:
+    - cron: "35 */2 * * *"     # cada 2 horas
+  workflow_dispatch:
+    inputs:
+      crear_proyecto:
+        description: "Crear el proyecto en Cloudflare Pages (solo la primera vez)"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "docs/data/rojos/**.json"
+      - "docs/data-na/rojos/**.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mapa-publico
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # solo lo que hace falta: el repositorio completo es grande
+          sparse-checkout: |
+            public_map
+            docs/data/rojos
+            docs/data-na/rojos
+
+      - name: Armar el mapa y revisar que no se fugue nada
+        # Si la revisión encuentra algo que no debe publicarse, este paso falla
+        # y no se sube nada: en Cloudflare se queda la versión anterior.
+        run: python3 public_map/build_public_map.py
+
+      - name: ¿Están los datos de Cloudflare?
+        id: cf
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROYECTO: ${{ secrets.CF_PAGES_PROJECT }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$CUENTA" ] && [ -n "$PROYECTO" ]; then
+            echo "listo=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Faltan los secretos de Cloudflare: el mapa se armó y pasó la revisión, pero no se publicó. Pasos en public_map/README.md"
+          fi
+
+      - name: Crear el proyecto en Cloudflare Pages (solo la primera vez)
+        if: steps.cf.outputs.listo == 'true' && github.event_name == 'workflow_dispatch' && inputs.crear_proyecto
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ secrets.CF_PAGES_PROJECT }} --production-branch=main
+
+      - name: Publicar dist_public en Cloudflare Pages
+        if: steps.cf.outputs.listo == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Se sube ÚNICAMENTE la carpeta dist_public. No se usa gitHubToken a propósito:
+          # así GitHub no guarda ningún enlace hacia el sitio publicado.
+          command: pages deploy dist_public --project-name=${{ secrets.CF_PAGES_PROJECT }} --branch=main --commit-dirty=true --commit-message=actualizacion
