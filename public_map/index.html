@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://unpkg.com; style-src 'unsafe-inline' https://unpkg.com; img-src data: https://*.basemaps.cartocdn.com https://unpkg.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Mapa de errores de Waze · México</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+      integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous">
+<style>
+  :root{
+    color-scheme: light;
+    --surface:#ffffff; --plane:#f9f9f9; --ink:#191919; --ink2:#666666; --line:#e7e7e7; --axis:#c2c2c2;
+    --giros:#257de0; --desconectados:#f47230; --rojos:#00b894;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       color:var(--ink);background:var(--plane);display:flex;flex-direction:column;font-size:15px;line-height:1.35}
+  header{background:var(--surface);border-bottom:1px solid var(--line);padding:10px 14px;
+         display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;z-index:2}
+  h1{font-size:1.02rem;margin:0;font-weight:700;white-space:nowrap}
+  .grupo{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}
+  .servidor{display:inline-flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden}
+  .servidor button{border:0;background:var(--surface);color:var(--ink);padding:7px 12px;font:inherit;cursor:pointer}
+  .servidor button+button{border-left:1px solid var(--axis)}
+  .servidor button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  label.capa{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+  label.capa input{margin:0;width:16px;height:16px;accent-color:var(--ink)}
+  label.capa svg{flex:none}
+  label.capa .n{color:var(--ink2);font-variant-numeric:tabular-nums}
+  select,input[type=search],.boton{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--axis);
+       border-radius:8px;padding:7px 10px;height:36px}
+  input[type=search]{width:210px;max-width:100%}
+  .boton{cursor:pointer}
+  .boton:hover,.servidor button:hover{border-color:var(--ink)}
+  select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--giros);outline-offset:1px}
+  #nota{color:var(--ink2);font-size:.86rem;margin-left:auto;white-space:nowrap}
+  #mapa{flex:1;min-height:0;background:#e9ecec}
+  #aviso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1000;background:var(--surface);
+         border:1px solid var(--axis);border-radius:10px;padding:12px 16px;color:var(--ink);display:none;max-width:80%;text-align:center}
+  .contenedor{position:relative;flex:1;min-height:0;display:flex}
+  .pin{filter:drop-shadow(0 0 1.2px rgba(0,0,0,.65))}
+  .cumulo{background:rgba(25,25,25,.86);color:#fff;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;
+          justify-content:center;font-weight:600;font-size:12.5px;font-variant-numeric:tabular-nums;box-shadow:0 0 2px rgba(0,0,0,.5)}
+  .leaflet-popup-content{margin:12px 14px;font-size:14px;line-height:1.4;color:var(--ink);min-width:200px}
+  .pop .tipo{display:flex;align-items:center;gap:7px;font-weight:700;margin-bottom:4px}
+  .pop .lugar{margin-bottom:8px}
+  .pop .lugar small{color:var(--ink2);display:block;font-size:13px}
+  .pop table{border-collapse:collapse;margin-bottom:10px;font-size:13px}
+  .pop td{padding:1px 0;vertical-align:top}
+  .pop td:first-child{color:var(--ink2);padding-right:12px;white-space:nowrap}
+  .pop a.wme{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;border-radius:8px;padding:7px 12px;font-weight:600}
+  .pop a.wme:hover{background:#000}
+  .leaflet-tooltip{font-size:13px;color:var(--ink)}
+  @media (max-width:720px){
+    body{font-size:14px}
+    header{padding:8px 10px;gap:6px 8px}
+    h1{font-size:.95rem;flex:1 1 100%}
+    .servidor button{padding:6px 9px}
+    select,input[type=search],.boton{height:34px;padding:5px 8px}
+    select{max-width:46vw}
+    #capas{flex:1 1 100%;gap:4px 12px;order:2;font-size:13px}
+    .buscar{order:3}
+    #nota{order:4}
+    .buscar{flex:1 1 100%;flex-wrap:nowrap}
+    .buscar input[type=search]{flex:1 1 auto;width:auto;min-width:0}
+    #nota{margin-left:0;flex:1 1 100%;font-size:.8rem;white-space:normal}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mapa de errores de Waze · México</h1>
+  <div class="servidor" role="group" aria-label="Servidor">
+    <button type="button" data-srv="row" aria-pressed="true">México ROW</button>
+    <button type="button" data-srv="usa" aria-pressed="false">Frontera NA</button>
+  </div>
+  <div class="grupo" id="capas" role="group" aria-label="Capas"></div>
+  <div class="grupo">
+    <select id="estado" aria-label="Estado"><option value="">Todos los estados</option></select>
+  </div>
+  <div class="grupo buscar">
+    <input type="search" id="buscar" placeholder="Buscar calle o zona…" aria-label="Buscar calle o zona" autocomplete="off">
+    <button type="button" class="boton" id="centrar">Centrar</button>
+  </div>
+  <span id="nota" aria-live="polite"></span>
+</header>
+<div class="contenedor">
+  <div id="mapa"></div>
+  <div id="aviso" role="status"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
+        integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
+<script>
+(function(){
+  'use strict';
+  // Solo se leen archivos de este mismo sitio (rutas relativas). Nada de fuera.
+  const DATOS = './datos/';
+  const MEXICO = [[14.5, -118.4], [32.75, -86.7]];
+  // Cada capa tiene su color Y su forma, para que no dependa solo del color.
+  const CAPAS = [
+    { id: 'giros',         nombre: 'Giros en rojo',     uno: 'Giro en rojo',          color: '#257de0', forma: 'circulo' },
+    { id: 'desconectados', nombre: 'Desconectados',     uno: 'Segmento desconectado', color: '#f47230', forma: 'cuadro' },
+    { id: 'rojos',         nombre: 'Segmentos en rojo', uno: 'Segmento en rojo',      color: '#00b894', forma: 'triangulo' }
+  ];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const llano = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const num = n => Number(n).toLocaleString('es-MX');
+
+  function dibujo(capa, lado) {
+    const f = { circulo: '<circle cx="10" cy="10" r="7"/>', cuadro: '<rect x="3.5" y="3.5" width="13" height="13" rx="2"/>',
+                triangulo: '<path d="M10 2.6 17.6 16.4H2.4Z" stroke-linejoin="round"/>' }[capa.forma];
+    return '<svg class="pin" width="' + lado + '" height="' + lado + '" viewBox="0 0 20 20" aria-hidden="true" fill="' + capa.color +
+           '" stroke="#fff" stroke-width="2">' + f + '</svg>';
+  }
+  const ICONO = {};
+  for (const c of CAPAS) ICONO[c.id] = L.divIcon({ className: '', html: dibujo(c, 20), iconSize: [20, 20], iconAnchor: [10, 10], popupAnchor: [0, -8], tooltipAnchor: [9, 0] });
+
+  // ---- controles de capas (hacen también de leyenda)
+  const visibles = { giros: true, desconectados: true, rojos: true };
+  $('capas').innerHTML = CAPAS.map(c =>
+    '<label class="capa"><input type="checkbox" data-capa="' + c.id + '" checked>' + dibujo(c, 16) +
+    '<span>' + esc(c.nombre) + '</span> <span class="n" id="n-' + c.id + '"></span></label>').join('');
+
+  // ---- mapa
+  const mapa = L.map('mapa', { preferCanvas: false, worldCopyJump: true, zoomControl: true }).fitBounds(MEXICO);
+  mapa.attributionControl.setPrefix(false);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    subdomains: 'abcd', maxZoom: 20,
+    attribution: 'Sitio independiente, no afiliado a Waze · &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" rel="noopener noreferrer" target="_blank">CARTO</a>'
+  }).addTo(mapa);
+  const cumulos = L.markerClusterGroup({
+    showCoverageOnHover: false, maxClusterRadius: 46, disableClusteringAtZoom: 16, spiderfyOnMaxZoom: true, chunkedLoading: true,
+    iconCreateFunction: g => { const n = g.getChildCount(), d = n < 10 ? 30 : n < 100 ? 36 : n < 1000 ? 42 : 48;
+      return L.divIcon({ className: '', html: '<div class="cumulo" style="width:' + d + 'px;height:' + d + 'px">' + num(n) + '</div>', iconSize: [d, d] }); }
+  }).addTo(mapa);
+
+  // ---- datos
+  const cache = {};          // servidor -> { capa: {tipos, que, actualizado, puntos: [...] } }
+  let srv = 'row', pedido = 0, enMapa = [];
+
+  function aviso(txt) { const a = $('aviso'); a.textContent = txt || ''; a.style.display = txt ? 'block' : 'none'; }
+
+  async function cargar(s) {
+    if (cache[s]) return cache[s];
+    const out = {};
+    await Promise.all(CAPAS.map(async c => {
+      const r = await fetch(DATOS + s + '/' + c.id + '.json', { cache: 'no-cache' });
+      if (!r.ok) throw new Error(c.id + ' ' + r.status);
+      const d = await r.json(), k = {};
+      (d.campos || []).forEach((n, i) => { k[n] = i; });
+      out[c.id] = {
+        tipos: d.tipos || {}, que: d.que || {}, actualizado: d.actualizado || '',
+        puntos: (d.lista || []).map(f => ({
+          capa: c, id: f[k.id], lat: f[k.lat], lon: f[k.lon], rt: f[k.rt], m: f[k.m], estado: f[k.estado] || '',
+          lugar: f[k.lugar] || '', nombre: f[k.nombre] || '', fecha: f[k.fecha] || '', que: k.que == null ? 0 : f[k.que],
+          busca: llano((f[k.nombre] || '') + ' ' + (f[k.lugar] || '')), marca: null
+        }))
+      };
+    }));
+    cache[s] = out;
+    return out;
+  }
+
+  function fechaLarga(f) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f || '');
+    if (!m) return '';
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  }
+  function tipoDe(p) {
+    const d = cache[srv][p.capa.id];
+    return p.capa.id === 'giros' && d.que[p.que] ? p.capa.uno + ' · ' + d.que[p.que] : p.capa.uno;
+  }
+  function lugarDe(p) { return [p.lugar, p.estado].filter(Boolean).join(', '); }
+  function globo(p) {
+    const d = cache[srv][p.capa.id];
+    const wme = 'https://www.waze.com/es-419/editor?env=' + encodeURIComponent(srv) + '&lat=' + p.lat + '&lon=' + p.lon +
+                '&zoomLevel=19&segments=' + encodeURIComponent(p.id);
+    const filas = [['Tipo de vía', d.tipos[p.rt] || 'Sin dato'], ['Largo', num(p.m) + ' m']];
+    const f = fechaLarga(p.fecha); if (f) filas.push(['Última edición', f]);
+    return '<div class="pop"><div class="tipo">' + dibujo(p.capa, 16) + '<span>' + esc(tipoDe(p)) + '</span></div>' +
+      '<div class="lugar">' + esc(p.nombre || 'Sin nombre de calle') + '<small>' + esc(lugarDe(p) || 'Sin ubicación registrada') + '</small></div>' +
+      '<table>' + filas.map(x => '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td></tr>').join('') + '</table>' +
+      '<a class="wme" href="' + esc(wme) + '" target="_blank" rel="noopener noreferrer">Abrir en WME</a></div>';
+  }
+  function marcaDe(p) {
+    if (!p.marca) {
+      p.marca = L.marker([p.lat, p.lon], { icon: ICONO[p.capa.id], keyboard: true, title: '' });
+      p.marca.bindPopup(() => globo(p), { maxWidth: 300 });
+      p.marca.bindTooltip(() => esc(tipoDe(p)) + (p.nombre || p.lugar ? '<br>' + esc(p.nombre || p.lugar) : ''), { direction: 'right', opacity: 0.95 });
+    }
+    return p.marca;
+  }
+
+  function llenarEstados(datos) {
+    const sel = $('estado'), antes = sel.value, cuenta = {};
+    for (const c of CAPAS) for (const p of datos[c.id].puntos) if (p.estado) cuenta[p.estado] = (cuenta[p.estado] || 0) + 1;
+    const nombres = Object.keys(cuenta).sort((a, b) => a.localeCompare(b, 'es'));
+    sel.innerHTML = '<option value="">Todos los estados</option>' + nombres.map(e => '<option value="' + esc(e) + '">' + esc(e) + ' (' + num(cuenta[e]) + ')</option>').join('');
+    sel.value = nombres.includes(antes) ? antes : '';
+  }
+
+  function pintar(encuadrar) {
+    const datos = cache[srv]; if (!datos) return;
+    const edo = $('estado').value, q = llano($('buscar').value.trim());
+    const pasa = p => (!edo || p.estado === edo) && (!q || p.busca.includes(q));
+    const marcas = []; let total = 0;
+    for (const c of CAPAS) {
+      const lista = datos[c.id].puntos.filter(pasa);
+      $('n-' + c.id).textContent = '(' + num(lista.length) + ')';
+      if (visibles[c.id]) { total += lista.length; for (const p of lista) marcas.push(marcaDe(p)); }
+    }
+    cumulos.clearLayers(); cumulos.addLayers(marcas); enMapa = marcas;
+    aviso(total ? '' : 'No hay segmentos con esos filtros.');
+    const fechas = CAPAS.map(c => datos[c.id].actualizado).filter(Boolean).sort();
+    let cuando = '';
+    if (fechas.length) { const d = new Date(fechas[fechas.length - 1] + ':00Z');
+      if (!isNaN(d)) cuando = ' · actualizado ' + d.toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
+    $('nota').textContent = num(total) + (total === 1 ? ' segmento' : ' segmentos') + cuando;
+    if (encuadrar) centrar();
+  }
+
+  function centrar() {
+    if (!enMapa.length) { mapa.fitBounds(MEXICO); return; }
+    const b = L.latLngBounds(enMapa.map(m => m.getLatLng()));
+    mapa.fitBounds(b.pad(0.08), { maxZoom: 15 });
+  }
+
+  async function elegir(s) {
+    srv = s; const mio = ++pedido;
+    document.querySelectorAll('.servidor button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.srv === s)));
+    aviso('Cargando…'); cumulos.clearLayers(); enMapa = [];
+    try {
+      const datos = await cargar(s);
+      if (mio !== pedido) return;
+      llenarEstados(datos); pintar(true);
+    } catch (e) {
+      if (mio !== pedido) return;
+      $('nota').textContent = ''; aviso('No se pudieron cargar los datos. Intenta de nuevo en unos minutos.');
+    }
+  }
+
+  // ---- eventos
+  document.querySelectorAll('.servidor button').forEach(b => b.addEventListener('click', () => { if (b.dataset.srv !== srv) elegir(b.dataset.srv); }));
+  $('capas').addEventListener('change', e => { const c = e.target.dataset.capa; if (c) { visibles[c] = e.target.checked; pintar(false); } });
+  $('estado').addEventListener('change', () => pintar(true));
+  let espera = 0;
+  $('buscar').addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => pintar(false), 180); });
+  $('buscar').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(espera); pintar(true); } });
+  $('centrar').addEventListener('click', centrar);
+  window.addEventListener('resize', () => mapa.invalidateSize());
+
+  elegir('row');
+})();
+</script>
+</body>
+</html>
