@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-31T21:54:24+00:00",
+ "actualizado": "2026-12-31T22:35:31+00:00",
  "env": "row",
- "total": 108569,
+ "total": 108571,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -114,7 +114,7 @@
   {
    "estado": "Nuevo León",
    "slug": "nuevo-leon",
-   "total": 5153,
+   "total": 5154,
    "ciudades": 181
   },
   {
@@ -150,7 +150,7 @@
   {
    "estado": "Sinaloa",
    "slug": "sinaloa",
-   "total": 1744,
+   "total": 1745,
    "ciudades": 137
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 61.2,
+  "porcentaje_vuelta": 61.8,
   "modo": "completo"
  },
  "aviso": "",
