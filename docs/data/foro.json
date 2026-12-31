@@ -1,9 +1,9 @@
 {
- "actualizado": "2026-12-30T10:05:43+00:00",
+ "actualizado": "2026-12-31T08:27:00+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 94,
- "peticiones": 101,
+ "temas_revisados": 93,
+ "peticiones": 100,
  "errores": 0,
  "champs": {
   "camachista": {
@@ -23,7 +23,7 @@
    },
    "otras": {
     "temas": 0,
-    "respuestas": 1
+    "respuestas": 0
    }
   },
   "hector_hf": {
@@ -39,7 +39,7 @@
   "gwm_": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 49
+    "respuestas": 48
    },
    "otras": {
     "temas": 0,
@@ -59,7 +59,7 @@
   "eumirgarciac2": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 22
+    "respuestas": 21
    },
    "otras": {
     "temas": 0,
@@ -78,6 +78,16 @@
   }
  },
  "usuarios": {
+  "jcog69": {
+   "desbloqueos": {
+    "temas": 4,
+    "respuestas": 4
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
   "nadrelaxe": {
    "desbloqueos": {
     "temas": 0,
@@ -115,7 +125,7 @@
    },
    "otras": {
     "temas": 0,
-    "respuestas": 1
+    "respuestas": 0
    }
   },
   "world_t2kl04so": {
@@ -161,7 +171,7 @@
   "GWM": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 49
+    "respuestas": 48
    },
    "otras": {
     "temas": 0,
@@ -251,7 +261,7 @@
   "EumirGarciaC2": {
    "desbloqueos": {
     "temas": 0,
-    "respuestas": 22
+    "respuestas": 21
    },
    "otras": {
     "temas": 0,
@@ -265,16 +275,6 @@
    },
    "otras": {
     "temas": 1,
-    "respuestas": 0
-   }
-  },
-  "jcog69": {
-   "desbloqueos": {
-    "temas": 3,
-    "respuestas": 4
-   },
-   "otras": {
-    "temas": 0,
     "respuestas": 0
    }
   },
@@ -497,22 +497,12 @@
     "temas": 0,
     "respuestas": 1
    }
-  },
-  "akron25": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 1
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
   }
  },
  "otros_frecuentes": {
   "xl45": 47,
   "TheSammirs": 14,
-  "jcog69": 7,
+  "jcog69": 8,
   "world_yeh8sazm": 6,
   "world_8et9xpqb": 4,
   "world_flc51nw2": 4,
