@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-30T23:27:20+00:00",
+ "actualizado": "2026-12-31T00:08:12+00:00",
  "env": "row",
- "total": 108599,
+ "total": 108600,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -108,7 +108,7 @@
   {
    "estado": "Nayarit",
    "slug": "nayarit",
-   "total": 3557,
+   "total": 3558,
    "ciudades": 184
   },
   {
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 36.4,
+  "porcentaje_vuelta": 37.0,
   "modo": "completo"
  },
  "aviso": "",
