@@ -1,11 +1,21 @@
 {
- "actualizado": "2026-12-31T08:27:00+00:00",
+ "actualizado": "2027-01-01T06:45:55+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 93,
- "peticiones": 100,
+ "temas_revisados": 94,
+ "peticiones": 101,
  "errores": 0,
  "champs": {
+  "hector_hf": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
   "camachista": {
    "desbloqueos": {
     "temas": 0,
@@ -20,16 +30,6 @@
    "desbloqueos": {
     "temas": 0,
     "respuestas": 9
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "hector_hf": {
-   "desbloqueos": {
-    "temas": 1,
-    "respuestas": 0
    },
    "otras": {
     "temas": 0,
@@ -78,6 +78,26 @@
   }
  },
  "usuarios": {
+  "world_2t2h1um0": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 0
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
+  "Hector_HF": {
+   "desbloqueos": {
+    "temas": 1,
+    "respuestas": 1
+   },
+   "otras": {
+    "temas": 0,
+    "respuestas": 0
+   }
+  },
   "jcog69": {
    "desbloqueos": {
     "temas": 4,
@@ -141,16 +161,6 @@
   "JorgeLAB": {
    "desbloqueos": {
     "temas": 2,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 0
-   }
-  },
-  "Hector_HF": {
-   "desbloqueos": {
-    "temas": 1,
     "respuestas": 0
    },
    "otras": {
