@@ -1,7 +1,7 @@
 {
- "actualizado": "2027-01-02T08:37:20+00:00",
+ "actualizado": "2027-01-02T08:44:40+00:00",
  "env": "row",
- "total": 108512,
+ "total": 108511,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -120,7 +120,7 @@
   {
    "estado": "Oaxaca",
    "slug": "oaxaca",
-   "total": 7688,
+   "total": 7687,
    "ciudades": 500
   },
   {
