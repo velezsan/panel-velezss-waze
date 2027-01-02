@@ -1,7 +1,7 @@
 {
- "actualizado": "2027-01-02T05:54:45+00:00",
+ "actualizado": "2027-01-02T06:35:24+00:00",
  "env": "row",
- "total": 108510,
+ "total": 108512,
  "estados": [
   {
    "estado": "Aguascalientes",
@@ -120,8 +120,8 @@
   {
    "estado": "Oaxaca",
    "slug": "oaxaca",
-   "total": 7686,
-   "ciudades": 499
+   "total": 7688,
+   "ciudades": 500
   },
   {
    "estado": "Puebla",
@@ -201,7 +201,7 @@
   "celdas_escaneadas": 161650,
   "celdas_total": 161650,
   "porcentaje": 100.0,
-  "porcentaje_vuelta": 12.0,
+  "porcentaje_vuelta": 12.7,
   "modo": "completo"
  },
  "aviso": "",
