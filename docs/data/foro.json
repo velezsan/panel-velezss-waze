@@ -1,9 +1,9 @@
 {
- "actualizado": "2027-01-01T06:45:55+00:00",
+ "actualizado": "2027-01-02T05:04:29+00:00",
  "ventana_dias": 60,
  "categoria_desbloqueos": 4571,
- "temas_revisados": 94,
- "peticiones": 101,
+ "temas_revisados": 93,
+ "peticiones": 100,
  "errores": 0,
  "champs": {
   "hector_hf": {
@@ -496,16 +496,6 @@
    "otras": {
     "temas": 1,
     "respuestas": 0
-   }
-  },
-  "DINSA_CENTRO": {
-   "desbloqueos": {
-    "temas": 0,
-    "respuestas": 0
-   },
-   "otras": {
-    "temas": 0,
-    "respuestas": 1
    }
   }
  },
